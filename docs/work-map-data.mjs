@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-01T15:51:13+00:00';
+export const reviewedAt = '2026-12-01T16:00:30+00:00';
 
 export const projects = [
  {name:"Bazel Skylib",nextAction:"Prepare the qualified contribution for maintainer review.",repo:"bazelbuild/bazel-skylib",number:641,head:"0d67032913356f4e43f700a5e04b1efa20af96ae",draft:true,summary:"Helper, collection, partial, provider and rule contracts.",checks:"RBE 14d05b98: 88 root files and five Gazelle files pass with zero errors (two root warnings).",followup:"The qualified Sty 14d05b98 workflow update is published. GitHub CI and review observations are recorded separately below.",dependencies:[['Skylib #643','https://github.com/bazelbuild/bazel-skylib/pull/643'],['Skylib #647','https://github.com/bazelbuild/bazel-skylib/pull/647'],['Skylib #644','https://github.com/bazelbuild/bazel-skylib/pull/644']],evidence:[{"label": "14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -514,7 +514,7 @@ export const upstream = [
     "title": "[ty] Widen builtins with falsy fallbacks",
     "state": "Submitted",
     "source": "7b148056cd81a79c3b67ce5afcfdcfba1e6f565a",
-    "summary": "The approved revision widens inferred or expressions with matching fallbacks. Explicit truthiness unions retain their precision.",
+    "summary": "The approved inferred-or revision is published, but the PR description still describes global union normalization. Alex’s November 25 discussion and five outdated Carl threads have no author reply. The proposed description and replies are ready for one contributor decision; the maintainer-only CodSpeed rerun remains separate.",
     "qualifiedBase": "493fe0d6639f7e437e01814718ef094373a1bab3",
     "qualifiedHead": "7b148056cd81a79c3b67ce5afcfdcfba1e6f565a",
     "qualifiedCommitCount": 1,
@@ -776,6 +776,15 @@ export const upstream = [
       "checkId": "CR_kwDOHy0Bzc8AAAAgeiDTVw",
       "jobURL": "https://github.com/astral-sh/ruff/actions/runs/45690571854/job/139478207847",
       "nextAction": "A Ruff maintainer with Actions write access needs to rerun the ty x86_64 walltime job. If CodSpeed repeats the 5.23% regression, decide whether the cost is acceptable. Matched RBE timings were 37.775 → 38.568 ms with overlapping rounds. Checking the fallback literal earlier did not improve timings."
+    },
+    "contributorReview": {
+      "kind": "review",
+      "status": "pending",
+      "head": "7b148056cd81a79c3b67ce5afcfdcfba1e6f565a",
+      "url": "https://github.com/astral-sh/ruff/pull/30761",
+      "title": "Update #30761 description and post these replies?",
+      "summary": "Approve the inferred-or description, the reply to Alex and five thread-specific replies. No source change or CodSpeed action is included.",
+      "body": "Approve updating the PR description and posting the replies below on the current head, `7b148056cd81a79c3b67ce5afcfdcfba1e6f565a`. This decision covers prose only; it does not authorize a source update, thread resolution, merge, or CodSpeed action. Nothing below has been posted. The maintainer-only CodSpeed rerun remains a separate task.\n\n## PR description\n\nWhen an `or` expression has no expected type, widen a truthy `str`, `bytes`, or `int` combined with its matching fallback (`\"\"`, `b\"\"`, or `0`) to the corresponding builtin. This gives `(s or \"\").split()` type `list[str]` while preserving the precision of explicitly annotated unions.\n\nDeveloped with Codex assistance.\n\n## Reply to Alex\n\n[Typeshed and ecosystem discussion](https://github.com/astral-sh/ruff/pull/30761#issuecomment-7167004660) · [Explicit-union precision](https://github.com/astral-sh/ruff/pull/30761#issuecomment-7167092595)\n\nI think the typeshed annotations are right. Splitting a `LiteralString` really does preserve literal strings. Dropping that overload fixes the fallback example but loses that guarantee. The concrete ecosystem fix I found is pytest-autoprofile; I don’t have a confirmed example outside the split family. In 7b14805 the widening happens at `or`, so an explicit union still excludes falsy subclass values. Developed with Codex assistance.\n\n## One review with five thread-specific replies\n\n### Partial calls\n\n[Original thread](https://github.com/astral-sh/ruff/pull/30761#discussion_r4659214352)\n\nThe receiver-binding merge is gone in 7b14805. Each partial keeps its receiver’s binding, so this PR no longer changes the return-type union or which arguments the partial accepts.\n\n### Property accessors\n\n[Original thread](https://github.com/astral-sh/ruff/pull/30761#discussion_r4659214358)\n\nThe binding modification is removed. Property instances keep their individual accessors; this PR no longer changes getter types or setter validation.\n\n### Receiver and overload correlation\n\n[Original thread](https://github.com/astral-sh/ruff/pull/30761#discussion_r4659214368)\n\nThe binding modification is removed, so each receiver still selects its own overload. This PR no longer combines them into a receiver that can select the fallback overload.\n\n### Receiver expansion\n\n[Original thread](https://github.com/astral-sh/ruff/pull/30761#discussion_r4659214372)\n\nThe binding modification is removed. Enum expansion and the per-receiver expansion budget follow the existing behavior; this PR no longer combines receiver alternatives before expanding the arguments.\n\n### Tuple insertion order\n\n[Original thread](https://github.com/astral-sh/ruff/pull/30761#discussion_r4672859828)\n\n7b14805 no longer normalizes these unions globally. Both tuple orders still reject the list[str] assignment. Widening is limited to inferred or expressions without an expected type, so these tuple-indexed unions retain their precision.\n\nDeveloped with Codex assistance."
     }
   },
   {
