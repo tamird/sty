@@ -1718,9 +1718,14 @@ const reviewedTyWork = [
   },
   {
     "id": "ty-host-parser",
-    "title": "Host parser and semantic file identity",
-    "state": "Host-extension design",
-    "summary": "Expose custom parsing, annotation parsing and literal decoding without changing Python defaults. Preserve namespace-sensitive identities for the same physical file.",
+    "title": "Host interfaces for ty: source or stub semantics",
+    "state": "Agent preparing the host interface",
+    "summary": "Sty opens defs.bzli as a Bazel stub. A standard Starlark caller loading the same physical file sees executable source. The editor fixture verified both roles. Local Ruff commit 76fbfe4d1a on fbabe4c5e1 passed the core, semantic and Markdown suites. Its accessor still returns Python’s filename-based answer. The parser, annotation parsing and literal decoding remain separate design work.",
+    "evidence": [
+      { "label": "Two-document editor and loader test", "url": "https://app.buildbuddy.io/invocation/4fe79743-af87-4c5c-9bac-8afbc4ab92fa" },
+      { "label": "Ruff accessor qualification", "url": "https://app.buildbuddy.io/invocation/ac42d5dc-43b3-4203-9a59-a704747b0876" },
+      { "label": "Definition resolution on the upstream parent", "url": "https://github.com/astral-sh/ruff/blob/fbabe4c5e1cecd9d5df65c027a4bfb81606a578a/crates/ty_python_semantic/src/types/definition_resolution.rs#L72-L76" }
+    ],
     "sources": [
       {
         "commit": "dbaf2b63ba2a5bdcd51cfb4e0bdbc03cdd3ebda4",
@@ -1765,7 +1770,7 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Reconcile the public extension boundary with current ty; qualify unchanged Python parsing plus sty comment offsets and host identity."
+    "nextAction": "Make indexing and definition resolution use the same host-supplied role for an annotation-only name. Qualify that change before asking Tamir to review it."
   },
   {
     "id": "ty-host-contracts",
