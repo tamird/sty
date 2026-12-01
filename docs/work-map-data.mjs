@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-01T16:00:30+00:00';
+export const reviewedAt = '2026-12-01T19:34:59+00:00';
 
 export const projects = [
  {name:"Bazel Skylib",nextAction:"Prepare the qualified contribution for maintainer review.",repo:"bazelbuild/bazel-skylib",number:641,head:"0d67032913356f4e43f700a5e04b1efa20af96ae",draft:true,summary:"Helper, collection, partial, provider and rule contracts.",checks:"RBE 14d05b98: 88 root files and five Gazelle files pass with zero errors (two root warnings).",followup:"The qualified Sty 14d05b98 workflow update is published. GitHub CI and review observations are recorded separately below.",dependencies:[['Skylib #643','https://github.com/bazelbuild/bazel-skylib/pull/643'],['Skylib #647','https://github.com/bazelbuild/bazel-skylib/pull/647'],['Skylib #644','https://github.com/bazelbuild/bazel-skylib/pull/644']],evidence:[{"label": "14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -50,23 +50,23 @@ export const upstream = [
   {
     "id": "host-program-file-kind",
     "ref": "review/program-file-stub-semantics",
-    "title": "[ty] Let a program file use stub semantics",
+    "title": "[ty] Let the database classify a file as a stub",
     "state": "Awaiting Tamir review",
-    "source": "f3afeac75a822e2b8abcc31f02b4d1bde6ad6c24",
-    "summary": "Let a host select source or stub semantics for a ProgramFile. Indexing, definition resolution and editor navigation use the same classification.",
+    "source": "b5a83a09ce5be6c3c0609e75de0d36ea90fe1857",
+    "summary": "Let the database classify a ProgramFile as source or stub. A module containing only x: int provides x in .pyi but leaves it unbound in .py; indexing, inference and editor navigation need the same answer.",
     "qualifiedBase": "fbabe4c5e1cecd9d5df65c027a4bfb81606a578a",
-    "qualifiedHead": "f3afeac75a822e2b8abcc31f02b4d1bde6ad6c24",
+    "qualifiedHead": "b5a83a09ce5be6c3c0609e75de0d36ea90fe1857",
     "qualifiedCommitCount": 1,
-    "qualifiedURL": "https://github.com/tamird/ruff/commit/f3afeac75a822e2b8abcc31f02b4d1bde6ad6c24",
+    "qualifiedURL": "https://github.com/tamird/ruff/commit/b5a83a09ce5be6c3c0609e75de0d36ea90fe1857",
     "qualification": {
-      "summary": "The exact commit passes six native Ruff targets covering core, IDE, semantic and Markdown suites, formatting and strict Clippy. The exact-head focused probe checks .py as stub and .pyi as source, reaching definitions, required constructor arguments and restoration of Python defaults in the same database. Separately, 140 Sty CLI and editor tests pass on Sty\u2019s pinned fork with the new API; one adapter test exercises the same file in two roles. Matched optimized tomllib medians were 46.35 ms upstream and 46.08 ms for the candidate cold, and 1.983 ms upstream and 1.948 ms incremental. Two 30-sample phases per variant ran on the same CPU in ABBA order. No material regression was observed; these measurements do not establish a speedup.",
+      "summary": "Only the commit message changed from f3afeac75a to b5a83a09ce; both commits have the same parent and source tree. The six native Ruff targets and focused source/stub override probe ran on f3afeac75a. Separately, 140 Sty CLI and editor adoption tests ran on Sty’s pinned fork with the new API; one adapter test exercises the same file in two roles. The matched optimized tomllib comparison remains applicable to the unchanged source: cold medians 46.35 to 46.08 ms and incremental medians 1.983 to 1.948 ms, two 30-sample phases per variant on the same CPU in ABBA order. No material regression was observed; no speedup is claimed.",
       "evidence": [
         {
-          "label": "Exact-head six native Ruff targets",
+          "label": "Six native Ruff targets on f3afeac (unchanged source)",
           "url": "https://app.buildbuddy.io/invocation/74e424c1-bcab-4648-9eba-7d8505610cba"
         },
         {
-          "label": "Exact-head source/stub overrides, navigation and constructor defaults",
+          "label": "Source/stub override and navigation probe on f3afeac (unchanged source)",
           "url": "https://app.buildbuddy.io/invocation/87aa00e2-1de0-4a55-a843-db467ecd4dbe"
         },
         {
@@ -82,12 +82,20 @@ export const upstream = [
     "contributorReview": {
       "kind": "proposal",
       "status": "pending",
-      "head": "f3afeac75a822e2b8abcc31f02b4d1bde6ad6c24",
+      "head": "b5a83a09ce5be6c3c0609e75de0d36ea90fe1857",
       "baseHead": "fbabe4c5e1cecd9d5df65c027a4bfb81606a578a",
-      "url": "https://github.com/tamird/ruff/commit/f3afeac75a822e2b8abcc31f02b4d1bde6ad6c24",
+      "url": "https://github.com/tamird/ruff/commit/b5a83a09ce5be6c3c0609e75de0d36ea90fe1857",
       "title": "Submit the host file-kind interface upstream?",
-      "summary": "Let a host select source or stub semantics for a ProgramFile. Indexing, definition resolution and editor navigation use the same classification.",
-      "body": "Sty can open the same .bzli file as a type interface and load it as executable code. An annotation-only name binds a value in a stub but leaves it unbound in source. This commit lets the database supply a source or stub role for ProgramFile, and uses that role in indexing, inference, definition resolution and editor navigation. Python retains its filename-based default. Dataclass field annotations still require constructor arguments.\n\nThe exact commit passes six native Ruff targets covering core, IDE, semantic and Markdown suites, formatting and strict Clippy. The exact-head focused probe checks .py as stub and .pyi as source, reaching definitions, required constructor arguments and restoration of Python defaults in the same database. Separately, 140 Sty CLI and editor tests pass on Sty\u2019s pinned fork with the new API; one adapter test exercises the same file in two roles. Matched optimized tomllib medians were 46.35 ms upstream and 46.08 ms for the candidate cold, and 1.983 ms upstream and 1.948 ms incremental. Two 30-sample phases per variant ran on the same CPU in ABBA order. No material regression was observed; these measurements do not establish a speedup.\n\nReview this exact commit and decide whether to submit it upstream. Nothing has been submitted upstream."
+      "summary": "Let the database classify a ProgramFile as source or stub. A module containing only x: int provides x in .pyi but leaves it unbound in .py; indexing, inference and editor navigation need the same answer.",
+      "body": "Consider a module containing only `x: int`. In a `.pyi` file it tells an importer that the module provides an `int` named `x`. In a `.py` file the annotation alone leaves `x` unbound.\n\nLet the database classify a `ProgramFile` as source or stub. The semantic index and the consumers of its bindings use that answer, including required dataclass fields and Go to Implementation. Python keeps the existing physical-file classification by default. Looking for a corresponding `.py` on disk still requires a physical stub path.\n\nOnly the commit message changed from f3afeac75a to b5a83a09ce; both commits have the same parent and source tree. The six native Ruff targets and focused source/stub override probe ran on f3afeac75a. Separately, 140 Sty CLI and editor adoption tests ran on Sty’s pinned fork with the new API; one adapter test exercises the same file in two roles. The matched optimized tomllib comparison remains applicable to the unchanged source: cold medians 46.35 to 46.08 ms and incremental medians 1.983 to 1.948 ms, two 30-sample phases per variant on the same CPU in ABBA order. No material regression was observed; no speedup is claimed.\n\nReview this exact commit and decide whether to submit it upstream. No host-interface PR has been submitted.\n\n## Changes from the previous review candidate\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 f3afeac75a822e2b8abcc31f02b4d1bde6ad6c24^! b5a83a09ce5be6c3c0609e75de0d36ea90fe1857^!\n```\n\n```diff\n1:  f3afeac75a ! 1:  b5a83a09ce [ty] Let a program file use stub semantics\n    @@ Metadata\n     Author: Tamir Duberstein <tamird@gmail.com>\n     \n      ## Commit message ##\n    -    [ty] Let a program file use stub semantics\n    -\n    -    Sty can open the same .bzli file as a Bazel type interface and load it\n    -    as executable code from a standard Starlark module. An annotation such\n    -    as `x: int` binds x in the interface. In executable code it declares a\n    -    type and leaves x unbound. The filename alone cannot tell ty which\n    -    answer to give.\n    -\n    -    Let the database supply a source or stub role for a ProgramFile. Python\n    -    uses the existing filename classification by default. Ask for the role\n    -    when indexing bindings, inferring their types and resolving their\n    -    definitions. The distinction also matters for dataclass fields: a stub\n    -    binding for an annotated field does not give it a constructor default.\n    -\n    -    Use the same role when navigating to implementations. Mapping a Python\n    -    stub to a sibling source file still requires a physical stub path.\n    +    [ty] Let the database classify a file as a stub\n    +\n    +    Consider a module containing only `x: int`. In a .pyi file that\n    +    declaration tells an importer that the module provides an int named x.\n    +    In a .py file the annotation alone leaves x unbound.\n    +\n    +    ty decided which rule to apply from the physical file. A caller that\n    +    checks the same file as an interface in one program and as executable\n    +    source in another therefore got the same answer for both.\n    +\n    +    Ask the database whether a ProgramFile is source or a stub. By default\n    +    ty uses the existing File classification. Both the semantic index and\n    +    the consumers of its bindings need the program's answer. For example,\n    +    when the index records a stub binding for an annotated dataclass field,\n    +    inference still needs to recognize that the field has no default.\n    +\n    +    Go to Implementation uses the program's answer to decide whether a\n    +    definition is already an implementation. Looking for a corresponding\n    +    .py file on disk still uses the physical stub path.\n     \n      ## crates/ty_ide/src/completion.rs ##\n     @@ crates/ty_ide/src/completion.rs: impl Relevance {\n```"
+    },
+    "refinement": {
+      "before": {
+        "head": "f3afeac75a822e2b8abcc31f02b4d1bde6ad6c24"
+      },
+      "after": {
+        "head": "b5a83a09ce5be6c3c0609e75de0d36ea90fe1857"
+      }
     }
   },
   {
@@ -514,7 +522,7 @@ export const upstream = [
     "title": "[ty] Widen builtins with falsy fallbacks",
     "state": "Submitted",
     "source": "7b148056cd81a79c3b67ce5afcfdcfba1e6f565a",
-    "summary": "The approved inferred-or revision is published, but the PR description still describes global union normalization. Alex’s November 25 discussion and five outdated Carl threads have no author reply. The proposed description and replies are ready for one contributor decision; the maintainer-only CodSpeed rerun remains separate.",
+    "summary": "The approved inferred-or revision, corrected PR description, reply to Alex and five thread-specific replies are published. All five replies were submitted in one review on 7b14805; the threads remain unresolved. The maintainer-only CodSpeed rerun remains open separately.",
     "qualifiedBase": "493fe0d6639f7e437e01814718ef094373a1bab3",
     "qualifiedHead": "7b148056cd81a79c3b67ce5afcfdcfba1e6f565a",
     "qualifiedCommitCount": 1,
@@ -522,6 +530,14 @@ export const upstream = [
     "qualification": {
       "summary": "The reduced pytest-autoprofile case and explicit-annotation controls pass on RBE. Native suites, all 532 mdtests, formatting and strict Clippy pass. The two conditional and tuple split probes still produce the invariant-list error.",
       "evidence": [
+        {
+          "label": "Approved reply to Alex, posted",
+          "url": "https://github.com/astral-sh/ruff/pull/30761#issuecomment-7322971473"
+        },
+        {
+          "label": "Five approved thread replies, submitted in one review",
+          "url": "https://github.com/astral-sh/ruff/pull/30761#pullrequestreview-6138538928"
+        },
         {
           "label": "CodSpeed simple_script report on delivered head",
           "url": "https://github.com/astral-sh/ruff/pull/30761#issuecomment-7173586551"
@@ -762,6 +778,18 @@ export const upstream = [
         "outcome": "posted",
         "postedAt": "2026-11-25T19:59:53+00:00",
         "postedURL": "https://github.com/astral-sh/ruff/pull/30761"
+      },
+      {
+        "kind": "review",
+        "status": "approved",
+        "head": "7b148056cd81a79c3b67ce5afcfdcfba1e6f565a",
+        "url": "https://github.com/astral-sh/ruff/pull/30761",
+        "title": "Update #30761 description and post these replies?",
+        "summary": "Approve the inferred-or description, the reply to Alex and five thread-specific replies. No source change or CodSpeed action is included.",
+        "body": "Approve updating the PR description and posting the replies below on the current head, `7b148056cd81a79c3b67ce5afcfdcfba1e6f565a`. This decision covers prose only; it does not authorize a source update, thread resolution, merge, or CodSpeed action. Nothing below has been posted. The maintainer-only CodSpeed rerun remains a separate task.\n\n## PR description\n\nWhen an `or` expression has no expected type, widen a truthy `str`, `bytes`, or `int` combined with its matching fallback (`\"\"`, `b\"\"`, or `0`) to the corresponding builtin. This gives `(s or \"\").split()` type `list[str]` while preserving the precision of explicitly annotated unions.\n\nDeveloped with Codex assistance.\n\n## Reply to Alex\n\n[Typeshed and ecosystem discussion](https://github.com/astral-sh/ruff/pull/30761#issuecomment-7167004660) · [Explicit-union precision](https://github.com/astral-sh/ruff/pull/30761#issuecomment-7167092595)\n\nI think the typeshed annotations are right. Splitting a `LiteralString` really does preserve literal strings. Dropping that overload fixes the fallback example but loses that guarantee. The concrete ecosystem fix I found is pytest-autoprofile; I don’t have a confirmed example outside the split family. In 7b14805 the widening happens at `or`, so an explicit union still excludes falsy subclass values. Developed with Codex assistance.\n\n## One review with five thread-specific replies\n\n### Partial calls\n\n[Original thread](https://github.com/astral-sh/ruff/pull/30761#discussion_r4659214352)\n\nThe receiver-binding merge is gone in 7b14805. Each partial keeps its receiver’s binding, so this PR no longer changes the return-type union or which arguments the partial accepts.\n\n### Property accessors\n\n[Original thread](https://github.com/astral-sh/ruff/pull/30761#discussion_r4659214358)\n\nThe binding modification is removed. Property instances keep their individual accessors; this PR no longer changes getter types or setter validation.\n\n### Receiver and overload correlation\n\n[Original thread](https://github.com/astral-sh/ruff/pull/30761#discussion_r4659214368)\n\nThe binding modification is removed, so each receiver still selects its own overload. This PR no longer combines them into a receiver that can select the fallback overload.\n\n### Receiver expansion\n\n[Original thread](https://github.com/astral-sh/ruff/pull/30761#discussion_r4659214372)\n\nThe binding modification is removed. Enum expansion and the per-receiver expansion budget follow the existing behavior; this PR no longer combines receiver alternatives before expanding the arguments.\n\n### Tuple insertion order\n\n[Original thread](https://github.com/astral-sh/ruff/pull/30761#discussion_r4672859828)\n\n7b14805 no longer normalizes these unions globally. Both tuple orders still reject the list[str] assignment. Widening is limited to inferred or expressions without an expected type, so these tuple-indexed unions retain their precision.\n\nDeveloped with Codex assistance.",
+        "outcome": "posted",
+        "postedAt": "2026-12-01T19:33:14Z",
+        "postedURL": "https://github.com/astral-sh/ruff/pull/30761#pullrequestreview-6138538928"
       }
     ],
     "refinement": {
@@ -776,15 +804,6 @@ export const upstream = [
       "checkId": "CR_kwDOHy0Bzc8AAAAgeiDTVw",
       "jobURL": "https://github.com/astral-sh/ruff/actions/runs/45690571854/job/139478207847",
       "nextAction": "A Ruff maintainer with Actions write access needs to rerun the ty x86_64 walltime job. If CodSpeed repeats the 5.23% regression, decide whether the cost is acceptable. Matched RBE timings were 37.775 → 38.568 ms with overlapping rounds. Checking the fallback literal earlier did not improve timings."
-    },
-    "contributorReview": {
-      "kind": "review",
-      "status": "pending",
-      "head": "7b148056cd81a79c3b67ce5afcfdcfba1e6f565a",
-      "url": "https://github.com/astral-sh/ruff/pull/30761",
-      "title": "Update #30761 description and post these replies?",
-      "summary": "Approve the inferred-or description, the reply to Alex and five thread-specific replies. No source change or CodSpeed action is included.",
-      "body": "Approve updating the PR description and posting the replies below on the current head, `7b148056cd81a79c3b67ce5afcfdcfba1e6f565a`. This decision covers prose only; it does not authorize a source update, thread resolution, merge, or CodSpeed action. Nothing below has been posted. The maintainer-only CodSpeed rerun remains a separate task.\n\n## PR description\n\nWhen an `or` expression has no expected type, widen a truthy `str`, `bytes`, or `int` combined with its matching fallback (`\"\"`, `b\"\"`, or `0`) to the corresponding builtin. This gives `(s or \"\").split()` type `list[str]` while preserving the precision of explicitly annotated unions.\n\nDeveloped with Codex assistance.\n\n## Reply to Alex\n\n[Typeshed and ecosystem discussion](https://github.com/astral-sh/ruff/pull/30761#issuecomment-7167004660) · [Explicit-union precision](https://github.com/astral-sh/ruff/pull/30761#issuecomment-7167092595)\n\nI think the typeshed annotations are right. Splitting a `LiteralString` really does preserve literal strings. Dropping that overload fixes the fallback example but loses that guarantee. The concrete ecosystem fix I found is pytest-autoprofile; I don’t have a confirmed example outside the split family. In 7b14805 the widening happens at `or`, so an explicit union still excludes falsy subclass values. Developed with Codex assistance.\n\n## One review with five thread-specific replies\n\n### Partial calls\n\n[Original thread](https://github.com/astral-sh/ruff/pull/30761#discussion_r4659214352)\n\nThe receiver-binding merge is gone in 7b14805. Each partial keeps its receiver’s binding, so this PR no longer changes the return-type union or which arguments the partial accepts.\n\n### Property accessors\n\n[Original thread](https://github.com/astral-sh/ruff/pull/30761#discussion_r4659214358)\n\nThe binding modification is removed. Property instances keep their individual accessors; this PR no longer changes getter types or setter validation.\n\n### Receiver and overload correlation\n\n[Original thread](https://github.com/astral-sh/ruff/pull/30761#discussion_r4659214368)\n\nThe binding modification is removed, so each receiver still selects its own overload. This PR no longer combines them into a receiver that can select the fallback overload.\n\n### Receiver expansion\n\n[Original thread](https://github.com/astral-sh/ruff/pull/30761#discussion_r4659214372)\n\nThe binding modification is removed. Enum expansion and the per-receiver expansion budget follow the existing behavior; this PR no longer combines receiver alternatives before expanding the arguments.\n\n### Tuple insertion order\n\n[Original thread](https://github.com/astral-sh/ruff/pull/30761#discussion_r4672859828)\n\n7b14805 no longer normalizes these unions globally. Both tuple orders still reject the list[str] assignment. Widening is limited to inferred or expressions without an expected type, so these tuple-indexed unions retain their precision.\n\nDeveloped with Codex assistance."
     }
   },
   {
@@ -1772,11 +1791,11 @@ const reviewedTyWork = [
     "id": "ty-host-parser",
     "title": "Host interfaces for ty: source or stub semantics",
     "state": "Host interface ready for Tamir review",
-    "summary": "Ruff commit f3afeac75a supplies a shared source or stub role for indexing, inference, definition resolution and editor navigation. Native exact-head checks and source/stub override probes pass; separate Sty adoption tests pass on its pinned fork with the new API. Matched optimized tomllib timings show no material regression. The exact commit is ready for Tamir\u2019s upstream-submission decision. Parsing, detached annotations and literal decoding remain separate work.",
+    "summary": "Ruff commit b5a83a09ce supplies a shared source or stub role for indexing, inference, definition resolution and editor navigation. The message-only amendment retains the parent and source tree tested as f3afeac75a; separate Sty adoption tests pass on its pinned fork with the new API. Matched optimized tomllib timings show no material regression. The exact commit is ready for Tamir\u2019s upstream-submission decision. Parsing, detached annotations and literal decoding remain separate work.",
     "evidence": [
       {"label": "Exact-head source/stub overrides, navigation and constructor defaults", "url": "https://app.buildbuddy.io/invocation/87aa00e2-1de0-4a55-a843-db467ecd4dbe"},
       {"label": "Matched optimized tomllib timings against the actual upstream parent", "url": "https://app.buildbuddy.io/invocation/693224c6-9f08-4b84-a22b-0dc3a451319d"},
-      {"label": "Current candidate correctness checks", "url": "https://app.buildbuddy.io/invocation/74e424c1-bcab-4648-9eba-7d8505610cba"},
+      {"label": "Native correctness checks on the unchanged f3afeac source", "url": "https://app.buildbuddy.io/invocation/74e424c1-bcab-4648-9eba-7d8505610cba"},
       {"label": "Current Sty editor and loader adapter tests", "url": "https://app.buildbuddy.io/invocation/efe5a29a-8bf9-43f0-ad83-028c97baac04"},
       { "label": "Two-document editor and loader test", "url": "https://app.buildbuddy.io/invocation/4fe79743-af87-4c5c-9bac-8afbc4ab92fa" },
       { "label": "Earlier accessor qualification", "url": "https://app.buildbuddy.io/invocation/ac42d5dc-43b3-4203-9a59-a704747b0876" },
