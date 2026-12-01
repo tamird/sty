@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-01T12:33:07+00:00';
+export const reviewedAt = '2026-12-01T15:51:13+00:00';
 
 export const projects = [
  {name:"Bazel Skylib",nextAction:"Prepare the qualified contribution for maintainer review.",repo:"bazelbuild/bazel-skylib",number:641,head:"0d67032913356f4e43f700a5e04b1efa20af96ae",draft:true,summary:"Helper, collection, partial, provider and rule contracts.",checks:"RBE 14d05b98: 88 root files and five Gazelle files pass with zero errors (two root warnings).",followup:"The qualified Sty 14d05b98 workflow update is published. GitHub CI and review observations are recorded separately below.",dependencies:[['Skylib #643','https://github.com/bazelbuild/bazel-skylib/pull/643'],['Skylib #647','https://github.com/bazelbuild/bazel-skylib/pull/647'],['Skylib #644','https://github.com/bazelbuild/bazel-skylib/pull/644']],evidence:[{"label": "14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -47,6 +47,49 @@ export const goals = [
 ];
 
 export const upstream = [
+  {
+    "id": "host-program-file-kind",
+    "ref": "review/program-file-stub-semantics",
+    "title": "[ty] Let a program file use stub semantics",
+    "state": "Awaiting Tamir review",
+    "source": "f3afeac75a822e2b8abcc31f02b4d1bde6ad6c24",
+    "summary": "Let a host select source or stub semantics for a ProgramFile. Indexing, definition resolution and editor navigation use the same classification.",
+    "qualifiedBase": "fbabe4c5e1cecd9d5df65c027a4bfb81606a578a",
+    "qualifiedHead": "f3afeac75a822e2b8abcc31f02b4d1bde6ad6c24",
+    "qualifiedCommitCount": 1,
+    "qualifiedURL": "https://github.com/tamird/ruff/commit/f3afeac75a822e2b8abcc31f02b4d1bde6ad6c24",
+    "qualification": {
+      "summary": "The exact commit passes six native Ruff targets covering core, IDE, semantic and Markdown suites, formatting and strict Clippy. The exact-head focused probe checks .py as stub and .pyi as source, reaching definitions, required constructor arguments and restoration of Python defaults in the same database. Separately, 140 Sty CLI and editor tests pass on Sty\u2019s pinned fork with the new API; one adapter test exercises the same file in two roles. Matched optimized tomllib medians were 46.35 ms upstream and 46.08 ms for the candidate cold, and 1.983 ms upstream and 1.948 ms incremental. Two 30-sample phases per variant ran on the same CPU in ABBA order. No material regression was observed; these measurements do not establish a speedup.",
+      "evidence": [
+        {
+          "label": "Exact-head six native Ruff targets",
+          "url": "https://app.buildbuddy.io/invocation/74e424c1-bcab-4648-9eba-7d8505610cba"
+        },
+        {
+          "label": "Exact-head source/stub overrides, navigation and constructor defaults",
+          "url": "https://app.buildbuddy.io/invocation/87aa00e2-1de0-4a55-a843-db467ecd4dbe"
+        },
+        {
+          "label": "140 Sty CLI and editor adoption tests on its pinned fork with the new API",
+          "url": "https://app.buildbuddy.io/invocation/efe5a29a-8bf9-43f0-ad83-028c97baac04"
+        },
+        {
+          "label": "Matched optimized tomllib timings against the actual upstream parent",
+          "url": "https://app.buildbuddy.io/invocation/693224c6-9f08-4b84-a22b-0dc3a451319d"
+        }
+      ]
+    },
+    "contributorReview": {
+      "kind": "proposal",
+      "status": "pending",
+      "head": "f3afeac75a822e2b8abcc31f02b4d1bde6ad6c24",
+      "baseHead": "fbabe4c5e1cecd9d5df65c027a4bfb81606a578a",
+      "url": "https://github.com/tamird/ruff/commit/f3afeac75a822e2b8abcc31f02b4d1bde6ad6c24",
+      "title": "Submit the host file-kind interface upstream?",
+      "summary": "Let a host select source or stub semantics for a ProgramFile. Indexing, definition resolution and editor navigation use the same classification.",
+      "body": "Sty can open the same .bzli file as a type interface and load it as executable code. An annotation-only name binds a value in a stub but leaves it unbound in source. This commit lets the database supply a source or stub role for ProgramFile, and uses that role in indexing, inference, definition resolution and editor navigation. Python retains its filename-based default. Dataclass field annotations still require constructor arguments.\n\nThe exact commit passes six native Ruff targets covering core, IDE, semantic and Markdown suites, formatting and strict Clippy. The exact-head focused probe checks .py as stub and .pyi as source, reaching definitions, required constructor arguments and restoration of Python defaults in the same database. Separately, 140 Sty CLI and editor tests pass on Sty\u2019s pinned fork with the new API; one adapter test exercises the same file in two roles. Matched optimized tomllib medians were 46.35 ms upstream and 46.08 ms for the candidate cold, and 1.983 ms upstream and 1.948 ms incremental. Two 30-sample phases per variant ran on the same CPU in ABBA order. No material regression was observed; these measurements do not establish a speedup.\n\nReview this exact commit and decide whether to submit it upstream. Nothing has been submitted upstream."
+    }
+  },
   {
     "id": "intersection-attribute-presence",
     "ref": "review/intersection-warning-presence-20261128",
@@ -1719,11 +1762,16 @@ const reviewedTyWork = [
   {
     "id": "ty-host-parser",
     "title": "Host interfaces for ty: source or stub semantics",
-    "state": "Agent preparing the host interface",
-    "summary": "Sty opens defs.bzli as a Bazel stub. A standard Starlark caller loading the same physical file sees executable source. The editor fixture verified both roles. Local Ruff commit 76fbfe4d1a on fbabe4c5e1 passed the core, semantic and Markdown suites. Its accessor still returns Python’s filename-based answer. The parser, annotation parsing and literal decoding remain separate design work.",
+    "state": "Host interface ready for Tamir review",
+    "summary": "Ruff commit f3afeac75a supplies a shared source or stub role for indexing, inference, definition resolution and editor navigation. Native exact-head checks and source/stub override probes pass; separate Sty adoption tests pass on its pinned fork with the new API. Matched optimized tomllib timings show no material regression. The exact commit is ready for Tamir\u2019s upstream-submission decision. Parsing, detached annotations and literal decoding remain separate work.",
     "evidence": [
+      {"label": "Exact-head source/stub overrides, navigation and constructor defaults", "url": "https://app.buildbuddy.io/invocation/87aa00e2-1de0-4a55-a843-db467ecd4dbe"},
+      {"label": "Matched optimized tomllib timings against the actual upstream parent", "url": "https://app.buildbuddy.io/invocation/693224c6-9f08-4b84-a22b-0dc3a451319d"},
+      {"label": "Current candidate correctness checks", "url": "https://app.buildbuddy.io/invocation/74e424c1-bcab-4648-9eba-7d8505610cba"},
+      {"label": "Current Sty editor and loader adapter tests", "url": "https://app.buildbuddy.io/invocation/efe5a29a-8bf9-43f0-ad83-028c97baac04"},
       { "label": "Two-document editor and loader test", "url": "https://app.buildbuddy.io/invocation/4fe79743-af87-4c5c-9bac-8afbc4ab92fa" },
-      { "label": "Ruff accessor qualification", "url": "https://app.buildbuddy.io/invocation/ac42d5dc-43b3-4203-9a59-a704747b0876" },
+      { "label": "Earlier accessor qualification", "url": "https://app.buildbuddy.io/invocation/ac42d5dc-43b3-4203-9a59-a704747b0876" },
+      { "label": "Pre-navigation-fix probe", "url": "https://app.buildbuddy.io/invocation/01d1ba2c-215f-4fd3-b91b-148f67b333da" },
       { "label": "Definition resolution on the upstream parent", "url": "https://github.com/astral-sh/ruff/blob/fbabe4c5e1cecd9d5df65c027a4bfb81606a578a/crates/ty_python_semantic/src/types/definition_resolution.rs#L72-L76" }
     ],
     "sources": [
@@ -1770,7 +1818,7 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Make indexing and definition resolution use the same host-supplied role for an annotation-only name. Qualify that change before asking Tamir to review it."
+    "nextAction": "Review the exact file-kind commit and decide whether to submit it upstream; no upstream submission is authorized yet."
   },
   {
     "id": "ty-host-contracts",
