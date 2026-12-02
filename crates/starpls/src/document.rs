@@ -1345,6 +1345,9 @@ impl FileLoader for DefaultFileLoader {
         }
         let (path, info, repository) = match dialect {
             Dialect::Standard => {
+                if Path::new(path).extension().is_some_and(|ext| ext == "bzli") {
+                    bail!("cannot load a type interface from executable Starlark");
+                }
                 // Find the importing file's directory.
                 let mut from_path = from.path(db).to_path_buf();
                 assert!(from_path.pop());
@@ -2544,6 +2547,15 @@ pub(crate) mod source_tests {
             .unwrap();
         let source = analysis.file(&source_path, Dialect::Bazel, None).unwrap();
         let stub = analysis.file(&stub_path, Dialect::Bazel, None).unwrap();
+        let script = analysis
+            .open_document(
+                &workspace.join("caller.star"),
+                Dialect::Standard,
+                None,
+                "load('shared.bzli', 'Row')\n".into(),
+                0,
+            )
+            .unwrap();
         analysis.set_type_interfaces([(source, stub)]).unwrap();
         {
             let snapshot = analysis.snapshot();
@@ -2558,6 +2570,14 @@ pub(crate) mod source_tests {
                 panic!("{resolution:?}");
             };
             assert_eq!(error, "cannot load a non-bzl file");
+            let resolution = snapshot.resolve_load(script, "shared.bzli").unwrap();
+            let LoadResolution::Failed(error) = resolution else {
+                panic!("{resolution:?}");
+            };
+            assert_eq!(
+                error,
+                "cannot load a type interface from executable Starlark"
+            );
             let resolution = snapshot.resolve_load(stub, ":defs.bzl").unwrap();
             assert!(
                 matches!(resolution, LoadResolution::Resolved(_)),
