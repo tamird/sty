@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-02T17:42:20+00:00';
+export const reviewedAt = '2026-12-02T17:55:07+00:00';
 
 export const projects = [
  {name:"Bazel Skylib",nextAction:"Prepare the qualified contribution for maintainer review.",repo:"bazelbuild/bazel-skylib",number:641,head:"0d67032913356f4e43f700a5e04b1efa20af96ae",draft:true,summary:"Helper, collection, partial, provider and rule contracts.",checks:"RBE 14d05b98: 88 root files and five Gazelle files pass with zero errors (two root warnings).",followup:"The qualified Sty 14d05b98 workflow update is published. GitHub CI and review observations are recorded separately below.",dependencies:[['Skylib #643','https://github.com/bazelbuild/bazel-skylib/pull/643'],['Skylib #647','https://github.com/bazelbuild/bazel-skylib/pull/647'],['Skylib #644','https://github.com/bazelbuild/bazel-skylib/pull/644']],evidence:[{"label": "14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -51,9 +51,9 @@ export const upstream = [
     "id": "host-program-file-kind",
     "ref": "review/program-file-stub-semantics",
     "title": "[ty] Let the database classify a file as a stub",
-    "state": "Held: contract not established",
+    "state": "Held: submission withdrawn",
     "source": "b5a83a09ce5be6c3c0609e75de0d36ea90fe1857",
-    "summary": "Submission decision withdrawn; source held. The .bzli declaration-file contract never permits executable loads. The mixed-dialect probe exercised a missing Standard relative-loader guard, not a required two-role file contract. The production fix belongs in that loader.",
+    "summary": "Submission decision withdrawn; source held. The .bzli declaration-file contract never permits executable loads. The mixed-dialect probe exposed a missing Standard relative-loader guard; published Sty fix 784aeb3a restores that boundary and the CLI test target passes. This does not establish a need for the proposed two-role file interface.",
     "qualifiedBase": "fbabe4c5e1cecd9d5df65c027a4bfb81606a578a",
     "qualifiedHead": "b5a83a09ce5be6c3c0609e75de0d36ea90fe1857",
     "qualifiedCommitCount": 1,
@@ -61,6 +61,14 @@ export const upstream = [
     "qualification": {
       "summary": "Historical implementation checks only; they do not establish that the proposed host contract is required. Only the commit message changed from f3afeac75a to b5a83a09ce; both commits have the same parent and source tree. The six native Ruff targets and focused source/stub override probe ran on f3afeac75a. Separately, 140 Sty CLI and editor adoption tests ran on Sty’s pinned fork with the new API; one adapter test exercises the same file in two roles. The matched optimized tomllib comparison remains applicable to the unchanged source: cold medians 46.35 to 46.08 ms and incremental medians 1.983 to 1.948 ms, two 30-sample phases per variant on the same CPU in ABBA order. No material regression was observed; no speedup is claimed.",
       "evidence": [
+        {
+          "label": "Published Standard loader guard fix",
+          "url": "https://github.com/tamird/sty/commit/784aeb3a88cc7ee8508b704157396bf456b88f9e"
+        },
+        {
+          "label": "Passing Sty CLI test target for the loader fix",
+          "url": "https://app.buildbuddy.io/invocation/4a03b8c7-0712-40da-8a28-3560c074a797"
+        },
         {
           "label": "Original .bzli declaration-file contract",
           "url": "https://github.com/tamird/sty/commit/eb6106bd573ef8316a254ab5b72369c2b3fd2554"
@@ -91,7 +99,7 @@ export const upstream = [
         "head": "b5a83a09ce5be6c3c0609e75de0d36ea90fe1857"
       }
     },
-    "nextAction": "Keep b5a83a09ce held. Qualify the loader guard against the existing declaration-file contract before deciding whether any upstream host interface is needed."
+    "nextAction": "Keep b5a83a09ce held while investigating a Ruff replacement grounded in required host behavior."
   },
   {
     "id": "intersection-attribute-presence",
@@ -1785,9 +1793,17 @@ const reviewedTyWork = [
   {
     "id": "ty-host-parser",
     "title": "Host interfaces for ty: source or stub semantics",
-    "state": "Agent investigation: qualify the declaration-file contract",
-    "summary": "The source/stub submission proposal is withdrawn. The original .bzli contract never permits executable loads; the mixed-dialect probe exposed a missing Standard relative-loader guard. An agent is fixing and qualifying that production boundary. Preserve b5a83a09ce and historical implementation evidence as held source, without an approval request.",
+    "state": "Agent investigation: Ruff replacement in progress",
+    "summary": "The source/stub submission proposal is withdrawn. Published Sty fix 784aeb3a rejects executable loads of .bzli declaration files through the Standard relative loader; the CLI test target passes. The mixed-dialect probe exercised a missing guard rather than a required two-role contract. A Ruff replacement remains under investigation; b5a83a09ce is held without an approval request.",
     "evidence": [
+      {
+        "label": "Published Standard loader guard fix",
+        "url": "https://github.com/tamird/sty/commit/784aeb3a88cc7ee8508b704157396bf456b88f9e"
+      },
+      {
+        "label": "Passing Sty CLI test target for the loader fix",
+        "url": "https://app.buildbuddy.io/invocation/4a03b8c7-0712-40da-8a28-3560c074a797"
+      },
       {
         "label": "Original .bzli declaration-file contract",
         "url": "https://github.com/tamird/sty/commit/eb6106bd573ef8316a254ab5b72369c2b3fd2554"
@@ -1869,7 +1885,7 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Qualify the Standard relative-loader guard and investigate whether a real host requirement remains. Do not request approval of b5a83a09ce."
+    "nextAction": "Investigate the Ruff replacement against the established declaration-file contract. Do not request approval of the withdrawn b5a83a09ce proposal."
   },
   {
     "id": "ty-host-contracts",
