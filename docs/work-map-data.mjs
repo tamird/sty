@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-01T19:34:59+00:00';
+export const reviewedAt = '2026-12-02T17:42:20+00:00';
 
 export const projects = [
  {name:"Bazel Skylib",nextAction:"Prepare the qualified contribution for maintainer review.",repo:"bazelbuild/bazel-skylib",number:641,head:"0d67032913356f4e43f700a5e04b1efa20af96ae",draft:true,summary:"Helper, collection, partial, provider and rule contracts.",checks:"RBE 14d05b98: 88 root files and five Gazelle files pass with zero errors (two root warnings).",followup:"The qualified Sty 14d05b98 workflow update is published. GitHub CI and review observations are recorded separately below.",dependencies:[['Skylib #643','https://github.com/bazelbuild/bazel-skylib/pull/643'],['Skylib #647','https://github.com/bazelbuild/bazel-skylib/pull/647'],['Skylib #644','https://github.com/bazelbuild/bazel-skylib/pull/644']],evidence:[{"label": "14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -51,16 +51,20 @@ export const upstream = [
     "id": "host-program-file-kind",
     "ref": "review/program-file-stub-semantics",
     "title": "[ty] Let the database classify a file as a stub",
-    "state": "Awaiting Tamir review",
+    "state": "Held: contract not established",
     "source": "b5a83a09ce5be6c3c0609e75de0d36ea90fe1857",
-    "summary": "Let the database classify a ProgramFile as source or stub. A module containing only x: int provides x in .pyi but leaves it unbound in .py; indexing, inference and editor navigation need the same answer.",
+    "summary": "Submission decision withdrawn; source held. The .bzli declaration-file contract never permits executable loads. The mixed-dialect probe exercised a missing Standard relative-loader guard, not a required two-role file contract. The production fix belongs in that loader.",
     "qualifiedBase": "fbabe4c5e1cecd9d5df65c027a4bfb81606a578a",
     "qualifiedHead": "b5a83a09ce5be6c3c0609e75de0d36ea90fe1857",
     "qualifiedCommitCount": 1,
     "qualifiedURL": "https://github.com/tamird/ruff/commit/b5a83a09ce5be6c3c0609e75de0d36ea90fe1857",
     "qualification": {
-      "summary": "Only the commit message changed from f3afeac75a to b5a83a09ce; both commits have the same parent and source tree. The six native Ruff targets and focused source/stub override probe ran on f3afeac75a. Separately, 140 Sty CLI and editor adoption tests ran on Sty’s pinned fork with the new API; one adapter test exercises the same file in two roles. The matched optimized tomllib comparison remains applicable to the unchanged source: cold medians 46.35 to 46.08 ms and incremental medians 1.983 to 1.948 ms, two 30-sample phases per variant on the same CPU in ABBA order. No material regression was observed; no speedup is claimed.",
+      "summary": "Historical implementation checks only; they do not establish that the proposed host contract is required. Only the commit message changed from f3afeac75a to b5a83a09ce; both commits have the same parent and source tree. The six native Ruff targets and focused source/stub override probe ran on f3afeac75a. Separately, 140 Sty CLI and editor adoption tests ran on Sty’s pinned fork with the new API; one adapter test exercises the same file in two roles. The matched optimized tomllib comparison remains applicable to the unchanged source: cold medians 46.35 to 46.08 ms and incremental medians 1.983 to 1.948 ms, two 30-sample phases per variant on the same CPU in ABBA order. No material regression was observed; no speedup is claimed.",
       "evidence": [
+        {
+          "label": "Original .bzli declaration-file contract",
+          "url": "https://github.com/tamird/sty/commit/eb6106bd573ef8316a254ab5b72369c2b3fd2554"
+        },
         {
           "label": "Six native Ruff targets on f3afeac (unchanged source)",
           "url": "https://app.buildbuddy.io/invocation/74e424c1-bcab-4648-9eba-7d8505610cba"
@@ -79,16 +83,6 @@ export const upstream = [
         }
       ]
     },
-    "contributorReview": {
-      "kind": "proposal",
-      "status": "pending",
-      "head": "b5a83a09ce5be6c3c0609e75de0d36ea90fe1857",
-      "baseHead": "fbabe4c5e1cecd9d5df65c027a4bfb81606a578a",
-      "url": "https://github.com/tamird/ruff/commit/b5a83a09ce5be6c3c0609e75de0d36ea90fe1857",
-      "title": "Submit the host file-kind interface upstream?",
-      "summary": "Let the database classify a ProgramFile as source or stub. A module containing only x: int provides x in .pyi but leaves it unbound in .py; indexing, inference and editor navigation need the same answer.",
-      "body": "Consider a module containing only `x: int`. In a `.pyi` file it tells an importer that the module provides an `int` named `x`. In a `.py` file the annotation alone leaves `x` unbound.\n\nLet the database classify a `ProgramFile` as source or stub. The semantic index and the consumers of its bindings use that answer, including required dataclass fields and Go to Implementation. Python keeps the existing physical-file classification by default. Looking for a corresponding `.py` on disk still requires a physical stub path.\n\nOnly the commit message changed from f3afeac75a to b5a83a09ce; both commits have the same parent and source tree. The six native Ruff targets and focused source/stub override probe ran on f3afeac75a. Separately, 140 Sty CLI and editor adoption tests ran on Sty’s pinned fork with the new API; one adapter test exercises the same file in two roles. The matched optimized tomllib comparison remains applicable to the unchanged source: cold medians 46.35 to 46.08 ms and incremental medians 1.983 to 1.948 ms, two 30-sample phases per variant on the same CPU in ABBA order. No material regression was observed; no speedup is claimed.\n\nReview this exact commit and decide whether to submit it upstream. No host-interface PR has been submitted.\n\n## Changes from the previous review candidate\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 f3afeac75a822e2b8abcc31f02b4d1bde6ad6c24^! b5a83a09ce5be6c3c0609e75de0d36ea90fe1857^!\n```\n\n```diff\n1:  f3afeac75a ! 1:  b5a83a09ce [ty] Let a program file use stub semantics\n    @@ Metadata\n     Author: Tamir Duberstein <tamird@gmail.com>\n     \n      ## Commit message ##\n    -    [ty] Let a program file use stub semantics\n    -\n    -    Sty can open the same .bzli file as a Bazel type interface and load it\n    -    as executable code from a standard Starlark module. An annotation such\n    -    as `x: int` binds x in the interface. In executable code it declares a\n    -    type and leaves x unbound. The filename alone cannot tell ty which\n    -    answer to give.\n    -\n    -    Let the database supply a source or stub role for a ProgramFile. Python\n    -    uses the existing filename classification by default. Ask for the role\n    -    when indexing bindings, inferring their types and resolving their\n    -    definitions. The distinction also matters for dataclass fields: a stub\n    -    binding for an annotated field does not give it a constructor default.\n    -\n    -    Use the same role when navigating to implementations. Mapping a Python\n    -    stub to a sibling source file still requires a physical stub path.\n    +    [ty] Let the database classify a file as a stub\n    +\n    +    Consider a module containing only `x: int`. In a .pyi file that\n    +    declaration tells an importer that the module provides an int named x.\n    +    In a .py file the annotation alone leaves x unbound.\n    +\n    +    ty decided which rule to apply from the physical file. A caller that\n    +    checks the same file as an interface in one program and as executable\n    +    source in another therefore got the same answer for both.\n    +\n    +    Ask the database whether a ProgramFile is source or a stub. By default\n    +    ty uses the existing File classification. Both the semantic index and\n    +    the consumers of its bindings need the program's answer. For example,\n    +    when the index records a stub binding for an annotated dataclass field,\n    +    inference still needs to recognize that the field has no default.\n    +\n    +    Go to Implementation uses the program's answer to decide whether a\n    +    definition is already an implementation. Looking for a corresponding\n    +    .py file on disk still uses the physical stub path.\n     \n      ## crates/ty_ide/src/completion.rs ##\n     @@ crates/ty_ide/src/completion.rs: impl Relevance {\n```"
-    },
     "refinement": {
       "before": {
         "head": "f3afeac75a822e2b8abcc31f02b4d1bde6ad6c24"
@@ -96,7 +90,8 @@ export const upstream = [
       "after": {
         "head": "b5a83a09ce5be6c3c0609e75de0d36ea90fe1857"
       }
-    }
+    },
+    "nextAction": "Keep b5a83a09ce held. Qualify the loader guard against the existing declaration-file contract before deciding whether any upstream host interface is needed."
   },
   {
     "id": "intersection-attribute-presence",
@@ -1790,17 +1785,45 @@ const reviewedTyWork = [
   {
     "id": "ty-host-parser",
     "title": "Host interfaces for ty: source or stub semantics",
-    "state": "Host interface ready for Tamir review",
-    "summary": "Ruff commit b5a83a09ce supplies a shared source or stub role for indexing, inference, definition resolution and editor navigation. The message-only amendment retains the parent and source tree tested as f3afeac75a; separate Sty adoption tests pass on its pinned fork with the new API. Matched optimized tomllib timings show no material regression. The exact commit is ready for Tamir\u2019s upstream-submission decision. Parsing, detached annotations and literal decoding remain separate work.",
+    "state": "Agent investigation: qualify the declaration-file contract",
+    "summary": "The source/stub submission proposal is withdrawn. The original .bzli contract never permits executable loads; the mixed-dialect probe exposed a missing Standard relative-loader guard. An agent is fixing and qualifying that production boundary. Preserve b5a83a09ce and historical implementation evidence as held source, without an approval request.",
     "evidence": [
-      {"label": "Exact-head source/stub overrides, navigation and constructor defaults", "url": "https://app.buildbuddy.io/invocation/87aa00e2-1de0-4a55-a843-db467ecd4dbe"},
-      {"label": "Matched optimized tomllib timings against the actual upstream parent", "url": "https://app.buildbuddy.io/invocation/693224c6-9f08-4b84-a22b-0dc3a451319d"},
-      {"label": "Native correctness checks on the unchanged f3afeac source", "url": "https://app.buildbuddy.io/invocation/74e424c1-bcab-4648-9eba-7d8505610cba"},
-      {"label": "Current Sty editor and loader adapter tests", "url": "https://app.buildbuddy.io/invocation/efe5a29a-8bf9-43f0-ad83-028c97baac04"},
-      { "label": "Two-document editor and loader test", "url": "https://app.buildbuddy.io/invocation/4fe79743-af87-4c5c-9bac-8afbc4ab92fa" },
-      { "label": "Earlier accessor qualification", "url": "https://app.buildbuddy.io/invocation/ac42d5dc-43b3-4203-9a59-a704747b0876" },
-      { "label": "Pre-navigation-fix probe", "url": "https://app.buildbuddy.io/invocation/01d1ba2c-215f-4fd3-b91b-148f67b333da" },
-      { "label": "Definition resolution on the upstream parent", "url": "https://github.com/astral-sh/ruff/blob/fbabe4c5e1cecd9d5df65c027a4bfb81606a578a/crates/ty_python_semantic/src/types/definition_resolution.rs#L72-L76" }
+      {
+        "label": "Original .bzli declaration-file contract",
+        "url": "https://github.com/tamird/sty/commit/eb6106bd573ef8316a254ab5b72369c2b3fd2554"
+      },
+      {
+        "label": "Exact-head source/stub overrides, navigation and constructor defaults",
+        "url": "https://app.buildbuddy.io/invocation/87aa00e2-1de0-4a55-a843-db467ecd4dbe"
+      },
+      {
+        "label": "Matched optimized tomllib timings against the actual upstream parent",
+        "url": "https://app.buildbuddy.io/invocation/693224c6-9f08-4b84-a22b-0dc3a451319d"
+      },
+      {
+        "label": "Native correctness checks on the unchanged f3afeac source",
+        "url": "https://app.buildbuddy.io/invocation/74e424c1-bcab-4648-9eba-7d8505610cba"
+      },
+      {
+        "label": "Current Sty editor and loader adapter tests",
+        "url": "https://app.buildbuddy.io/invocation/efe5a29a-8bf9-43f0-ad83-028c97baac04"
+      },
+      {
+        "label": "Two-document editor and loader test",
+        "url": "https://app.buildbuddy.io/invocation/4fe79743-af87-4c5c-9bac-8afbc4ab92fa"
+      },
+      {
+        "label": "Earlier accessor qualification",
+        "url": "https://app.buildbuddy.io/invocation/ac42d5dc-43b3-4203-9a59-a704747b0876"
+      },
+      {
+        "label": "Pre-navigation-fix probe",
+        "url": "https://app.buildbuddy.io/invocation/01d1ba2c-215f-4fd3-b91b-148f67b333da"
+      },
+      {
+        "label": "Definition resolution on the upstream parent",
+        "url": "https://github.com/astral-sh/ruff/blob/fbabe4c5e1cecd9d5df65c027a4bfb81606a578a/crates/ty_python_semantic/src/types/definition_resolution.rs#L72-L76"
+      }
     ],
     "sources": [
       {
@@ -1846,7 +1869,7 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Review the exact file-kind commit and decide whether to submit it upstream; no upstream submission is authorized yet."
+    "nextAction": "Qualify the Standard relative-loader guard and investigate whether a real host requirement remains. Do not request approval of b5a83a09ce."
   },
   {
     "id": "ty-host-contracts",
