@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-02T17:55:07+00:00';
+export const reviewedAt = '2026-12-02T18:14:55+00:00';
 
 export const projects = [
  {name:"Bazel Skylib",nextAction:"Prepare the qualified contribution for maintainer review.",repo:"bazelbuild/bazel-skylib",number:641,head:"0d67032913356f4e43f700a5e04b1efa20af96ae",draft:true,summary:"Helper, collection, partial, provider and rule contracts.",checks:"RBE 14d05b98: 88 root files and five Gazelle files pass with zero errors (two root warnings).",followup:"The qualified Sty 14d05b98 workflow update is published. GitHub CI and review observations are recorded separately below.",dependencies:[['Skylib #643','https://github.com/bazelbuild/bazel-skylib/pull/643'],['Skylib #647','https://github.com/bazelbuild/bazel-skylib/pull/647'],['Skylib #644','https://github.com/bazelbuild/bazel-skylib/pull/644']],evidence:[{"label": "14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -1792,10 +1792,34 @@ const reviewedTyWork = [
   },
   {
     "id": "ty-host-parser",
-    "title": "Host interfaces for ty: source or stub semantics",
-    "state": "Agent investigation: Ruff replacement in progress",
-    "summary": "The source/stub submission proposal is withdrawn. Published Sty fix 784aeb3a rejects executable loads of .bzli declaration files through the Standard relative loader; the CLI test target passes. The mixed-dialect probe exercised a missing guard rather than a required two-role contract. A Ruff replacement remains under investigation; b5a83a09ce is held without an approval request.",
+    "title": "Honor host-reported source types",
+    "state": "Qualified replacement awaiting fork publication",
+    "summary": "Local Ruff replacement 133d250a1cce7043bf896bf5fb2d4c3194084d62 on review/system-source-type-20261202 uses the existing System source-type answer for grammar and declaration semantics, without a per-program API. On the fbabe4c5 parent, an extensionless notebook containing %pwd fails; the candidate passes. Native/style checks, stub-to-source-to-stub invalidation and no-self-navigation controls pass. The Sty adoption run reports 752 passing tests. Optimized measurements were +0.95% cold and +1.41% incremental, with the direction reversing with run order. The source is qualified but unpublished because GitHub authentication returns 401; no approval is requested for an inaccessible commit. The earlier b5a83a09ce proposal stays withdrawn.",
     "evidence": [
+      {
+        "label": "Upstream parent: extensionless notebook %pwd failure",
+        "url": "https://app.buildbuddy.io/invocation/4a220522-10a2-4897-9cf0-63631955f192"
+      },
+      {
+        "label": "Replacement: extensionless notebook %pwd passes",
+        "url": "https://app.buildbuddy.io/invocation/848f7900-5197-45f0-8d3f-0f087abe2528"
+      },
+      {
+        "label": "Replacement native suites and style checks",
+        "url": "https://app.buildbuddy.io/invocation/b5bf3458-2b9c-4029-8bd6-883bba6696a2"
+      },
+      {
+        "label": "Replacement invalidation and no-self-navigation controls",
+        "url": "https://app.buildbuddy.io/invocation/b0cc6365-8a58-4f19-8f6a-66fbe1f69e10"
+      },
+      {
+        "label": "Sty adoption: 752 passing tests",
+        "url": "https://app.buildbuddy.io/invocation/58a9be26-eea1-496b-92f4-aa1b2da6bd9b"
+      },
+      {
+        "label": "Optimized measurements with reversed run order",
+        "url": "https://app.buildbuddy.io/invocation/7238580b-a211-4807-8619-7eb5455e8064"
+      },
       {
         "label": "Published Standard loader guard fix",
         "url": "https://github.com/tamird/sty/commit/784aeb3a88cc7ee8508b704157396bf456b88f9e"
@@ -1885,7 +1909,7 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Investigate the Ruff replacement against the established declaration-file contract. Do not request approval of the withdrawn b5a83a09ce proposal."
+    "nextAction": "Publish review/system-source-type-20261202 at exact head 133d250a1cce7043bf896bf5fb2d4c3194084d62 after authentication is restored. Verify the native commit is accessible before offering a submission decision."
   },
   {
     "id": "ty-host-contracts",
