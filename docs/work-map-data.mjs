@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-03T14:56:53.267595+00:00';
+export const reviewedAt = '2026-12-03T15:07:33.465619+00:00';
 
 export const projects = [
  {name:"Bazel Skylib",nextAction:"Prepare the qualified contribution for maintainer review.",repo:"bazelbuild/bazel-skylib",number:641,head:"0d67032913356f4e43f700a5e04b1efa20af96ae",draft:true,summary:"Helper, collection, partial, provider and rule contracts.",checks:"RBE 14d05b98: 88 root files and five Gazelle files pass with zero errors (two root warnings).",followup:"The qualified Sty 14d05b98 workflow update is published. GitHub CI and review observations are recorded separately below.",dependencies:[['Skylib #643','https://github.com/bazelbuild/bazel-skylib/pull/643'],['Skylib #647','https://github.com/bazelbuild/bazel-skylib/pull/647'],['Skylib #644','https://github.com/bazelbuild/bazel-skylib/pull/644']],evidence:[{"label": "14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -250,9 +250,9 @@ export const upstream = [
     "id": "typed-dict-get-key-groups",
     "ref": "review/typed-dict-get-groups-3f63e8b",
     "title": "[ty] Group equivalent TypedDict.get keys",
-    "state": "Submitted",
+    "state": "Merged",
     "source": "abaacc85856e55869b3a772b2e7e4ba509dfbbc2",
-    "summary": "The approved amendment adds the literal-union overload filter and exercises the typed empty-dict default.",
+    "summary": "Merged December 2, 2026 at 19:27 UTC as d68383b0; the final PR head was c9ff2927 (two commits, four files). Earlier exact-head qualification and approved review history remain below.",
     "qualifiedBase": "3f63e8b368924bb58875a7590e07f667805839a5",
     "qualifiedHead": "abaacc85856e55869b3a772b2e7e4ba509dfbbc2",
     "qualifiedCommitCount": 1,
@@ -260,6 +260,10 @@ export const upstream = [
     "qualification": {
       "summary": "All 532 default Markdown fixtures, native suites, formatting and strict Clippy pass on RBE. The many-group debug benchmark takes 627 ms versus 719 ms on the upstream parent.",
       "evidence": [
+        {
+          "label": "Merged Dec 2 at 19:27 UTC",
+          "url": "https://github.com/astral-sh/ruff/commit/d68383b0fd444f0be6e85db6b219934304bceedc"
+        },
         {
           "label": "Published amendment",
           "url": "https://github.com/tamird/ruff/commit/abaacc85856e55869b3a772b2e7e4ba509dfbbc2"
@@ -343,7 +347,7 @@ export const upstream = [
         "postedURL": "https://github.com/astral-sh/ruff/pull/30897"
       }
     ],
-    "maintainerReviewRequest": "carljm"
+    "merge": "d68383b0fd444f0be6e85db6b219934304bceedc"
   },
   {
     "id": "inplace-notimplemented",
@@ -553,7 +557,7 @@ export const upstream = [
     "title": "[ty] Widen builtins with falsy fallbacks",
     "state": "Submitted",
     "source": "7b148056cd81a79c3b67ce5afcfdcfba1e6f565a",
-    "summary": "The approved inferred-or revision, corrected PR description, reply to Alex and five thread-specific replies are published. All five replies were submitted in one review on 7b14805; the threads remain unresolved. The maintainer-only CodSpeed rerun remains open separately.",
+    "summary": "The approved inferred-or change and replies are published. New discussion: Carl reports that dropping split LiteralString overloads causes a real diagnostic outside mypy-primer; Alex argues invariance-related list[str] failures affect more users. Draft #31208 measures this tradeoff, not an agreed replacement. The maintainer-only CodSpeed rerun remains separate.",
     "qualifiedBase": "493fe0d6639f7e437e01814718ef094373a1bab3",
     "qualifiedHead": "7b148056cd81a79c3b67ce5afcfdcfba1e6f565a",
     "qualifiedCommitCount": 1,
@@ -561,6 +565,26 @@ export const upstream = [
     "qualification": {
       "summary": "The reduced pytest-autoprofile case and explicit-annotation controls pass on RBE. Native suites, all 532 mdtests, formatting and strict Clippy pass. The two conditional and tuple split probes still produce the invariant-list error.",
       "evidence": [
+        {
+          "label": "Alex Dec 1: correctness versus usefulness",
+          "url": "https://github.com/astral-sh/ruff/pull/30761#issuecomment-7323056794"
+        },
+        {
+          "label": "Carl Dec 1: draft ecosystem experiment",
+          "url": "https://github.com/astral-sh/ruff/pull/30761#issuecomment-7324331969"
+        },
+        {
+          "label": "Carl Dec 1: real LiteralString regression outside mypy-primer",
+          "url": "https://github.com/astral-sh/ruff/pull/30761#issuecomment-7325792084"
+        },
+        {
+          "label": "Alex Dec 2: invariant-list tradeoff",
+          "url": "https://github.com/astral-sh/ruff/pull/30761#issuecomment-7347278328"
+        },
+        {
+          "label": "Draft #31208: split/rsplit/splitlines ecosystem experiment",
+          "url": "https://github.com/astral-sh/ruff/pull/31208"
+        },
         {
           "label": "Approved reply to Alex, posted",
           "url": "https://github.com/astral-sh/ruff/pull/30761#issuecomment-7322971473"
@@ -835,7 +859,8 @@ export const upstream = [
       "checkId": "CR_kwDOHy0Bzc8AAAAgeiDTVw",
       "jobURL": "https://github.com/astral-sh/ruff/actions/runs/45690571854/job/139478207847",
       "nextAction": "A Ruff maintainer with Actions write access needs to rerun the ty x86_64 walltime job. If CodSpeed repeats the 5.23% regression, decide whether the cost is acceptable. Matched RBE timings were 37.775 → 38.568 ms with overlapping rounds. Checking the fallback literal earlier did not improve timings."
-    }
+    },
+    "nextAction": "Assess the latest LiteralString tradeoff evidence from Alex and Carl and draft #31208 before proposing any further response or source change."
   },
   {
     "id": "residual-truthiness-guards",
