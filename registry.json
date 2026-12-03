@@ -2,7 +2,7 @@
   "meta": {
     "repo": "astral-sh/ruff",
     "owner": "tamird",
-    "updatedAt": "2026-12-03T10:53:50+00:00",
+    "updatedAt": "2026-12-03T14:56:53.267595+00:00",
     "repositories": {
       "astral-sh/ruff": "none",
       "tamird/ruff": "none",
@@ -1044,15 +1044,24 @@
       "evidence": []
     },
     {
-      "id": "branch:host-program-file-kind",
-      "type": "branch",
-      "repo": "tamird/ruff",
+      "id": "pr:31322",
+      "type": "pr",
+      "repo": "astral-sh/ruff",
+      "number": 31322,
       "title": "[ty] Honor the source type reported by the system",
       "group": "ty",
-      "status": "Awaiting Tamir review",
-      "ref": "review/system-source-type-20261202",
-      "url": "https://github.com/tamird/ruff/commit/b334b458355d3df7659e8f872603d58184dfd96e",
+      "status": "open",
+      "url": "https://github.com/astral-sh/ruff/pull/31322",
+      "summary": "Honor the System answer for parsing and semantic analysis, with a separate filename classifier for fallback and Python import pairing. The amendment fixes untitled virtual .pyi fallback and preserves raw virtual .ipynb text without decoding it as notebook JSON. Tamir approved this exact head; it is submitted as ready Ruff #31322 (one commit, six files).\n\nNative notebook/reopen, parsed virtual-text, stub/source invalidation and virtual .pyi probes pass, along with six broad native targets and 752 Sty tests (140 CLI, 612 IDE). Those native and Sty runs differ from the final commit only by an explanatory resolver comment; exact-final style passes separately. Against fbabe4c5, matched optimized tomllib measurements were 46.044→46.405 ms cold (+0.78%) and 1.9433→1.9594 ms incremental (+0.83%); both AB/BA pairs slowed. This is one workload, not a general performance result.\n\nTamir approved exact b334b458 for upstream submission; delivered as ready Ruff #31322.",
       "evidence": [
+        {
+          "label": "Submitted ready PR #31322",
+          "url": "https://github.com/astral-sh/ruff/pull/31322"
+        },
+        {
+          "label": "Approved exact native commit",
+          "url": "https://github.com/tamird/ruff/commit/b334b458355d3df7659e8f872603d58184dfd96e"
+        },
         {
           "label": "Upstream negative control: extensionless notebook",
           "url": "https://app.buildbuddy.io/invocation/4a220522-10a2-4897-9cf0-63631955f192"
@@ -1087,16 +1096,25 @@
         }
       ],
       "head": "b334b458355d3df7659e8f872603d58184dfd96e",
-      "summary": "Honor the System answer for parsing and semantic analysis, with a separate filename classifier for fallback and Python import pairing. The amendment fixes untitled virtual .pyi fallback and preserves raw virtual .ipynb text without decoding it as notebook JSON.\n\nNative notebook/reopen, parsed virtual-text, stub/source invalidation and virtual .pyi probes pass, along with six broad native targets and 752 Sty tests (140 CLI, 612 IDE). Those native and Sty runs differ from the final commit only by an explanatory resolver comment; exact-final style passes separately. Against fbabe4c5, matched optimized tomllib measurements were 46.044→46.405 ms cold (+0.78%) and 1.9433→1.9594 ms incremental (+0.83%); both AB/BA pairs slowed. This is one workload, not a general performance result.\n\nThis proposal is not approved for upstream submission.",
-      "contributorReview": {
-        "kind": "proposal",
-        "head": "b334b458355d3df7659e8f872603d58184dfd96e",
-        "baseHead": "fbabe4c5e1cecd9d5df65c027a4bfb81606a578a",
-        "url": "https://github.com/tamird/ruff/commit/b334b458355d3df7659e8f872603d58184dfd96e",
-        "title": "Submit the amended System source-type fix upstream?",
-        "summary": "Honor the System answer for parsing and semantic analysis, with a separate filename classifier for fallback and Python import pairing. The amendment fixes untitled virtual .pyi fallback and preserves raw virtual .ipynb text without decoding it as notebook JSON.",
-        "body": "An extensionless notebook identified by the editor could be decoded as a notebook but parsed with ordinary Python grammar. A host-reported stub could likewise receive ordinary Python declaration semantics.\n\nUse the existing System source-type answer for parsing and type checking. Cache only that override against the file revision; otherwise use FilePath::source_type. This also recognizes untitled virtual .pyi files. Python import pairing uses the physical filename classifier, independently of semantic overrides. A virtual .ipynb can contain raw IPython code: its filename selects the grammar, but notebook JSON decoding requires an editor override.\n\nNative notebook/reopen, parsed virtual-text, stub/source invalidation and virtual .pyi probes pass, along with six broad native targets and 752 Sty tests (140 CLI, 612 IDE). Those native and Sty runs differ from the final commit only by an explanatory resolver comment; exact-final style passes separately. Against fbabe4c5, matched optimized tomllib measurements were 46.044→46.405 ms cold (+0.78%) and 1.9433→1.9594 ms incremental (+0.83%); both AB/BA pairs slowed. This is one workload, not a general performance result.\n\nThe earlier per-program API remains withdrawn: Sty .bzli files are not executable, and the loader guard was fixed separately. This proposal adds no per-program API. No upstream PR has been submitted.\n\nChanges since the previous proposal\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 133d250a1cce7043bf896bf5fb2d4c3194084d62^! b334b458355d3df7659e8f872603d58184dfd96e^!\n```\n\n```diff\n1:  133d250a1c ! 1:  b334b45835 [ty] Honor the source type reported by the system\n    @@ Commit message\n         identified a non-.pyi file as a stub likewise got ordinary Python\n         bindings for annotation-only declarations.\n     \n    -    Use the system's source type when choosing the grammar and interpreting\n    -    declarations. Cache the result by file revision so reopening a document\n    -    can change its type. Keep Python module pairing based on .py and .pyi\n    -    paths, and skip a runtime definition if the system also marks it as a\n    -    stub.\n    +    Use the system's source type for parsing and type checking, and cache\n    +    its answer by file revision. Without an override, use the filename to\n    +    select the grammar. A virtual .ipynb can contain raw IPython code, so\n    +    only decode it as a notebook when the editor identifies it as one.\n    +\n    +    Python still uses filenames to resolve imports. When mapping a stub to\n    +    its implementation, skip a target that the system also marks as a stub.\n     \n      ## crates/ruff_db/src/files.rs ##\n     @@ crates/ruff_db/src/files.rs: struct SyncPathResult {\n    @@ crates/ruff_db/src/files.rs: struct SyncPathResult {\n          /// Reads the content of the file into a [`String`].\n          ///\n     @@ crates/ruff_db/src/files.rs: impl File {\n    -         path.ends_with(\"__init__.pyi\") || path.ends_with(\"__init__.py\")\n          }\n      \n    -+    #[salsa::tracked(returns(copy))]\n          pub fn source_type(self, db: &dyn Db) -> PySourceType {\n    --        match self.path(db) {\n    ++        self.source_type_override(db)\n    ++            .unwrap_or_else(|| self.path(db).source_type())\n    ++    }\n    ++\n    ++    #[salsa::tracked(returns(copy))]\n    ++    pub(crate) fn source_type_override(self, db: &dyn Db) -> Option<PySourceType> {\n    ++        // Opening a document can change its source type without changing its path.\n    ++        let _ = self.revision(db);\n    +         match self.path(db) {\n     -            FilePath::System(path) => path\n     -                .extension()\n     -                .map_or(PySourceType::Python, PySourceType::from_extension),\n    @@ crates/ruff_db/src/files.rs: impl File {\n     -            FilePath::SystemVirtual(path) => path\n     -                .extension()\n     -                .map_or(PySourceType::Python, PySourceType::from_extension),\n    --        }\n    -+        let path = self.path(db);\n    -+        // Opening a document can change its source type without changing its path.\n    -+        let _ = self.revision(db);\n    -+        let source_type = match path {\n     +            FilePath::System(path) => db.system().source_type(path),\n     +            FilePath::SystemVirtual(path) => db.system().virtual_path_source_type(path),\n    -+            FilePath::Vendored(_) => return PySourceType::Stub,\n    -+        };\n    -+        source_type\n    -+            .or_else(|| PySourceType::try_from_extension(path.extension()?))\n    -+            .unwrap_or_default()\n    ++            FilePath::Vendored(_) => None,\n    +         }\n          }\n      }\n    +\n    + ## crates/ruff_db/src/files/path.rs ##\n    +@@ crates/ruff_db/src/files/path.rs: use crate::Db;\n    + use crate::files::{File, system_path_to_file, vendored_path_to_file};\n    + use crate::system::{SystemPath, SystemPathBuf, SystemVirtualPath, SystemVirtualPathBuf};\n    + use crate::vendored::{VendoredPath, VendoredPathBuf};\n    ++use ruff_python_ast::PySourceType;\n    + use std::fmt::{Display, Formatter};\n    + \n    + /// Path to a file.\n    +@@ crates/ruff_db/src/files/path.rs: impl FilePath {\n    +         }\n    +     }\n      \n    ++    /// Returns the source type implied by the path, without editor overrides.\n    ++    pub fn source_type(&self) -> PySourceType {\n    ++        if self.is_vendored_path() {\n    ++            PySourceType::Stub\n    ++        } else {\n    ++            PySourceType::from(self.as_str())\n    ++        }\n    ++    }\n    ++\n    +     #[must_use]\n    +     pub fn extension(&self) -> Option<&str> {\n    +         match self {\n     \n    - ## crates/ruff_db/src/source.rs ##\n    -@@ crates/ruff_db/src/source.rs: use std::sync::Arc;\n    + ## crates/ruff_db/src/parsed.rs ##\n    +@@ crates/ruff_db/src/parsed.rs: mod tests {\n    +         let parsed = parsed_module(&db, file).load(&db);\n    + \n    +         assert!(parsed.has_valid_syntax());\n    ++        assert_eq!(parsed.syntax().body.len(), 1);\n      \n    - use ruff_diagnostics::SourceMap;\n    - use ruff_notebook::Notebook;\n    --use ruff_python_ast::PySourceType;\n    +         Ok(())\n    +     }\n    +\n    + ## crates/ruff_db/src/source.rs ##\n    +@@ crates/ruff_db/src/source.rs: use ruff_python_ast::PySourceType;\n      use ruff_source_file::LineIndex;\n      \n      use crate::Db;\n    @@ crates/ruff_db/src/source.rs: pub(crate) fn read_source_text(db: &dyn Db, file:\n          }\n      \n     -    let kind = if is_notebook_path(db.system(), path) {\n    -+    let kind = if file.source_type(db).is_ipynb() {\n    ++    let kind = if is_notebook_file(db, file) {\n              file.read_to_notebook(db)\n                  .unwrap_or_else(|error| {\n                      tracing::debug!(\"Failed to read notebook '{path}': {error}\");\n    @@ crates/ruff_db/src/source.rs: pub fn is_notebook(db: &dyn Db, file: File) -> boo\n     -    let _ = file.revision(db);\n     -\n     -    is_notebook_path(db.system(), file.path(db))\n    --}\n    --\n    ++    is_notebook_file(db, file)\n    + }\n    + \n     -fn is_notebook_path(system: &dyn System, path: &FilePath) -> bool {\n     -    let source_type = match path {\n     -        FilePath::System(path) => system.source_type(path),\n    @@ crates/ruff_db/src/source.rs: pub fn is_notebook(db: &dyn Db, file: File) -> boo\n     -        source_type.or_else(|| PySourceType::try_from_extension(path.extension()?));\n     -\n     -    with_extension_fallback == Some(PySourceType::Ipynb)\n    -+    file.source_type(db).is_ipynb()\n    ++fn is_notebook_file(db: &dyn Db, file: File) -> bool {\n    ++    // A virtual .ipynb can contain raw Python text. Only the editor knows\n    ++    // whether to read it as a notebook.\n    ++    file.source_type_override(db)\n    ++        .or_else(|| PySourceType::try_from_path(file.path(db).as_system_path()?))\n    ++        == Some(PySourceType::Ipynb)\n      }\n      \n      /// The source text of a file containing python code.\n    @@ crates/ty_module_resolver/src/resolve.rs: fn file_to_module_impl<'db, 'a>(\n              return Some(module);\n     -    } else if file.source_type(db) == PySourceType::Python\n     -        && module_file.source_type(db) == PySourceType::Stub\n    -+    } else if file_path.extension() == Some(\"py\") && module_file.path(db).extension() == Some(\"pyi\")\n    -     {\n    -         // If a .py and .pyi are both defined, the .pyi will be the one returned by `resolve_module().file`,\n    -         // which would make us erroneously believe the `.py` is *not* also this module (breaking things\n    +-    {\n    +-        // If a .py and .pyi are both defined, the .pyi will be the one returned by `resolve_module().file`,\n    +-        // which would make us erroneously believe the `.py` is *not* also this module (breaking things\n    +-        // like relative imports). So here we try `resolve_real_module().file` to cover both cases.\n    ++    } else if file_path.source_type().is_py_file() && module_file.path(db).source_type().is_stub() {\n    ++        // Typing resolution prefers foo.pyi even when the caller asked about foo.py.\n    ++        // Python uses the filenames regardless of editor overrides. Check that runtime\n    ++        // resolution finds this particular foo.py on the search path.\n    +         let module =\n    +             resolve_real_module(db, ImportingFile::ResolverFile(resolver_file), &module_name)?;\n    +         let module_file = module.file(db)?;\n     \n      ## crates/ty_server/tests/e2e/notebook.rs ##\n     @@ crates/ty_server/tests/e2e/notebook.rs: fn pull_diagnostics_for_notebook_cells() -> anyhow::Result<()> {\n```\n\nDeveloped with Codex assistance.",
-        "status": "pending"
+      "settledReviews": [
+        {
+          "kind": "proposal",
+          "head": "b334b458355d3df7659e8f872603d58184dfd96e",
+          "baseHead": "fbabe4c5e1cecd9d5df65c027a4bfb81606a578a",
+          "url": "https://github.com/tamird/ruff/commit/b334b458355d3df7659e8f872603d58184dfd96e",
+          "title": "Submit the amended System source-type fix upstream?",
+          "summary": "Tamir approved exact b334b458 for upstream submission; delivered as ready Ruff #31322.",
+          "body": "An extensionless notebook identified by the editor could be decoded as a notebook but parsed with ordinary Python grammar. A host-reported stub could likewise receive ordinary Python declaration semantics.\n\nUse the existing System source-type answer for parsing and type checking. Cache only that override against the file revision; otherwise use FilePath::source_type. This also recognizes untitled virtual .pyi files. Python import pairing uses the physical filename classifier, independently of semantic overrides. A virtual .ipynb can contain raw IPython code: its filename selects the grammar, but notebook JSON decoding requires an editor override.\n\nNative notebook/reopen, parsed virtual-text, stub/source invalidation and virtual .pyi probes pass, along with six broad native targets and 752 Sty tests (140 CLI, 612 IDE). Those native and Sty runs differ from the final commit only by an explanatory resolver comment; exact-final style passes separately. Against fbabe4c5, matched optimized tomllib measurements were 46.044→46.405 ms cold (+0.78%) and 1.9433→1.9594 ms incremental (+0.83%); both AB/BA pairs slowed. This is one workload, not a general performance result.\n\nThe earlier per-program API remains withdrawn: Sty .bzli files are not executable, and the loader guard was fixed separately. This proposal adds no per-program API. No upstream PR has been submitted.\n\nChanges since the previous proposal\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 133d250a1cce7043bf896bf5fb2d4c3194084d62^! b334b458355d3df7659e8f872603d58184dfd96e^!\n```\n\n```diff\n1:  133d250a1c ! 1:  b334b45835 [ty] Honor the source type reported by the system\n    @@ Commit message\n         identified a non-.pyi file as a stub likewise got ordinary Python\n         bindings for annotation-only declarations.\n     \n    -    Use the system's source type when choosing the grammar and interpreting\n    -    declarations. Cache the result by file revision so reopening a document\n    -    can change its type. Keep Python module pairing based on .py and .pyi\n    -    paths, and skip a runtime definition if the system also marks it as a\n    -    stub.\n    +    Use the system's source type for parsing and type checking, and cache\n    +    its answer by file revision. Without an override, use the filename to\n    +    select the grammar. A virtual .ipynb can contain raw IPython code, so\n    +    only decode it as a notebook when the editor identifies it as one.\n    +\n    +    Python still uses filenames to resolve imports. When mapping a stub to\n    +    its implementation, skip a target that the system also marks as a stub.\n     \n      ## crates/ruff_db/src/files.rs ##\n     @@ crates/ruff_db/src/files.rs: struct SyncPathResult {\n    @@ crates/ruff_db/src/files.rs: struct SyncPathResult {\n          /// Reads the content of the file into a [`String`].\n          ///\n     @@ crates/ruff_db/src/files.rs: impl File {\n    -         path.ends_with(\"__init__.pyi\") || path.ends_with(\"__init__.py\")\n          }\n      \n    -+    #[salsa::tracked(returns(copy))]\n          pub fn source_type(self, db: &dyn Db) -> PySourceType {\n    --        match self.path(db) {\n    ++        self.source_type_override(db)\n    ++            .unwrap_or_else(|| self.path(db).source_type())\n    ++    }\n    ++\n    ++    #[salsa::tracked(returns(copy))]\n    ++    pub(crate) fn source_type_override(self, db: &dyn Db) -> Option<PySourceType> {\n    ++        // Opening a document can change its source type without changing its path.\n    ++        let _ = self.revision(db);\n    +         match self.path(db) {\n     -            FilePath::System(path) => path\n     -                .extension()\n     -                .map_or(PySourceType::Python, PySourceType::from_extension),\n    @@ crates/ruff_db/src/files.rs: impl File {\n     -            FilePath::SystemVirtual(path) => path\n     -                .extension()\n     -                .map_or(PySourceType::Python, PySourceType::from_extension),\n    --        }\n    -+        let path = self.path(db);\n    -+        // Opening a document can change its source type without changing its path.\n    -+        let _ = self.revision(db);\n    -+        let source_type = match path {\n     +            FilePath::System(path) => db.system().source_type(path),\n     +            FilePath::SystemVirtual(path) => db.system().virtual_path_source_type(path),\n    -+            FilePath::Vendored(_) => return PySourceType::Stub,\n    -+        };\n    -+        source_type\n    -+            .or_else(|| PySourceType::try_from_extension(path.extension()?))\n    -+            .unwrap_or_default()\n    ++            FilePath::Vendored(_) => None,\n    +         }\n          }\n      }\n    +\n    + ## crates/ruff_db/src/files/path.rs ##\n    +@@ crates/ruff_db/src/files/path.rs: use crate::Db;\n    + use crate::files::{File, system_path_to_file, vendored_path_to_file};\n    + use crate::system::{SystemPath, SystemPathBuf, SystemVirtualPath, SystemVirtualPathBuf};\n    + use crate::vendored::{VendoredPath, VendoredPathBuf};\n    ++use ruff_python_ast::PySourceType;\n    + use std::fmt::{Display, Formatter};\n    + \n    + /// Path to a file.\n    +@@ crates/ruff_db/src/files/path.rs: impl FilePath {\n    +         }\n    +     }\n      \n    ++    /// Returns the source type implied by the path, without editor overrides.\n    ++    pub fn source_type(&self) -> PySourceType {\n    ++        if self.is_vendored_path() {\n    ++            PySourceType::Stub\n    ++        } else {\n    ++            PySourceType::from(self.as_str())\n    ++        }\n    ++    }\n    ++\n    +     #[must_use]\n    +     pub fn extension(&self) -> Option<&str> {\n    +         match self {\n     \n    - ## crates/ruff_db/src/source.rs ##\n    -@@ crates/ruff_db/src/source.rs: use std::sync::Arc;\n    + ## crates/ruff_db/src/parsed.rs ##\n    +@@ crates/ruff_db/src/parsed.rs: mod tests {\n    +         let parsed = parsed_module(&db, file).load(&db);\n    + \n    +         assert!(parsed.has_valid_syntax());\n    ++        assert_eq!(parsed.syntax().body.len(), 1);\n      \n    - use ruff_diagnostics::SourceMap;\n    - use ruff_notebook::Notebook;\n    --use ruff_python_ast::PySourceType;\n    +         Ok(())\n    +     }\n    +\n    + ## crates/ruff_db/src/source.rs ##\n    +@@ crates/ruff_db/src/source.rs: use ruff_python_ast::PySourceType;\n      use ruff_source_file::LineIndex;\n      \n      use crate::Db;\n    @@ crates/ruff_db/src/source.rs: pub(crate) fn read_source_text(db: &dyn Db, file:\n          }\n      \n     -    let kind = if is_notebook_path(db.system(), path) {\n    -+    let kind = if file.source_type(db).is_ipynb() {\n    ++    let kind = if is_notebook_file(db, file) {\n              file.read_to_notebook(db)\n                  .unwrap_or_else(|error| {\n                      tracing::debug!(\"Failed to read notebook '{path}': {error}\");\n    @@ crates/ruff_db/src/source.rs: pub fn is_notebook(db: &dyn Db, file: File) -> boo\n     -    let _ = file.revision(db);\n     -\n     -    is_notebook_path(db.system(), file.path(db))\n    --}\n    --\n    ++    is_notebook_file(db, file)\n    + }\n    + \n     -fn is_notebook_path(system: &dyn System, path: &FilePath) -> bool {\n     -    let source_type = match path {\n     -        FilePath::System(path) => system.source_type(path),\n    @@ crates/ruff_db/src/source.rs: pub fn is_notebook(db: &dyn Db, file: File) -> boo\n     -        source_type.or_else(|| PySourceType::try_from_extension(path.extension()?));\n     -\n     -    with_extension_fallback == Some(PySourceType::Ipynb)\n    -+    file.source_type(db).is_ipynb()\n    ++fn is_notebook_file(db: &dyn Db, file: File) -> bool {\n    ++    // A virtual .ipynb can contain raw Python text. Only the editor knows\n    ++    // whether to read it as a notebook.\n    ++    file.source_type_override(db)\n    ++        .or_else(|| PySourceType::try_from_path(file.path(db).as_system_path()?))\n    ++        == Some(PySourceType::Ipynb)\n      }\n      \n      /// The source text of a file containing python code.\n    @@ crates/ty_module_resolver/src/resolve.rs: fn file_to_module_impl<'db, 'a>(\n              return Some(module);\n     -    } else if file.source_type(db) == PySourceType::Python\n     -        && module_file.source_type(db) == PySourceType::Stub\n    -+    } else if file_path.extension() == Some(\"py\") && module_file.path(db).extension() == Some(\"pyi\")\n    -     {\n    -         // If a .py and .pyi are both defined, the .pyi will be the one returned by `resolve_module().file`,\n    -         // which would make us erroneously believe the `.py` is *not* also this module (breaking things\n    +-    {\n    +-        // If a .py and .pyi are both defined, the .pyi will be the one returned by `resolve_module().file`,\n    +-        // which would make us erroneously believe the `.py` is *not* also this module (breaking things\n    +-        // like relative imports). So here we try `resolve_real_module().file` to cover both cases.\n    ++    } else if file_path.source_type().is_py_file() && module_file.path(db).source_type().is_stub() {\n    ++        // Typing resolution prefers foo.pyi even when the caller asked about foo.py.\n    ++        // Python uses the filenames regardless of editor overrides. Check that runtime\n    ++        // resolution finds this particular foo.py on the search path.\n    +         let module =\n    +             resolve_real_module(db, ImportingFile::ResolverFile(resolver_file), &module_name)?;\n    +         let module_file = module.file(db)?;\n     \n      ## crates/ty_server/tests/e2e/notebook.rs ##\n     @@ crates/ty_server/tests/e2e/notebook.rs: fn pull_diagnostics_for_notebook_cells() -> anyhow::Result<()> {\n```\n\nDeveloped with Codex assistance.",
+          "status": "approved",
+          "outcome": "approved",
+          "postedURL": "https://github.com/astral-sh/ruff/pull/31322",
+          "postedAt": "2026-12-03T14:55:32Z"
+        }
+      ],
+      "followup": {
+        "owner": "Agent",
+        "sourceHead": "b334b458355d3df7659e8f872603d58184dfd96e",
+        "nextAction": "Monitor Ruff #31322 checks and maintainer feedback; preserve the approved exact-head review record."
       },
       "refinement": {
         "before": {
@@ -2291,7 +2309,7 @@
       "owner": "Tamir / Agent",
       "summary": "Use ty for inference and incrementality; qualify real implementations and intentionally incorrect callers.",
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "evidence": [
         {
           "label": "sty source",
@@ -2306,7 +2324,7 @@
       "owner": "Tamir / Agent",
       "summary": "Reduce discovered gaps to reproducible examples, distinguish host behavior from checker behavior, and prepare evidence-backed feedback.",
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "evidence": [
         {
           "label": "sty source",
@@ -2321,7 +2339,7 @@
       "owner": "Tamir / Agent",
       "summary": "Adapt isolated improvements to Python semantics and upstream architecture. Track merged work and avoid duplicating contributions already in review.",
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "evidence": [
         {
           "label": "sty source",
@@ -2336,7 +2354,7 @@
       "owner": "Tamir / Agent",
       "summary": "Prioritize prominent projects with engaged maintainers, especially active #hermeticbuild participants. Keep supported Bazel versions, source annotations, stubs, real callers, and CI consistent.",
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "evidence": [
         {
           "label": "sty source",
@@ -2351,7 +2369,7 @@
       "owner": "Tamir / Agent",
       "summary": "Keep general inference and Starlark language behavior separate from Bazel APIs and repository discovery. Investigate Buck2 as another host; support is not yet established.",
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "evidence": [
         {
           "label": "sty source",
@@ -2367,7 +2385,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Submitted upstream. Tamir approved exact 0af5b7f2e, submitted as Ruff #30898. The in-place NotImplemented correction preserves other return alternatives and uses existing ordinary/reflected dispatch.",
       "nextStep": "Reconcile the fork with the outcome of upstream PR #30898 after review and merge.",
       "findings": [
@@ -2412,7 +2430,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Python enhancement candidate. Use compatible protocol members to infer collection elements, including nested TypedDict fields. A protocol need not declare a type parameter to supply useful context. Extraction and runtime qualification remain incomplete.",
       "nextStep": "Compare with upstream #27665 before extracting; qualify aliases, unions, missing and extra fields, and incompatible index signatures.",
       "findings": [
@@ -2440,7 +2458,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Python enhancement candidate. Keep the relationship between a Boolean tag and its payload when a tuple is formed from local values. Extraction and runtime qualification remain incomplete.",
       "nextStep": "Reduce a Python example; verify mutations, loop headers, ownership of the source values and subsequent narrowing.",
       "findings": [
@@ -2485,7 +2503,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Fork correction qualified; upstream extraction pending. The published checker retains complete later contexts for empty dictionaries, lists and sets. Skylib root and Gazelle checks now pass. Thirty native cases and incremental query-order controls cover generic keys, aliases, conflicting consumers and invalid writes; current-upstream extraction and overlap review remain open.",
       "nextStep": "Reduce the correction on current upstream and compare with ibraheemdev’s draft PR27665 at e344ca6974. Its four-file patch collects context from generic calls with one tracked collection argument; do not treat it as equivalent to selecting complete later invariant contexts. Preserve invalid writes, caller variables, conflicting consumers and query-order coverage before requesting Tamir review.",
       "findings": [
@@ -2553,7 +2571,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Python enhancement candidate. Normal and reflected operator calls can use the caller's expected type. Keep dispatch order and cache identity correct. Source reviewed at dfe98a7d; extraction and runtime qualification remain incomplete.",
       "nextStep": "Reduce a Python example; test reflected subclass priority, contextual callbacks and recursive calls.",
       "findings": [
@@ -2581,7 +2599,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Python bugfix candidate. Infer omitted class parameters during construction while preserving parameters explicitly supplied by the caller. Source reviewed at dfe98a7d; extraction and runtime qualification remain incomplete.",
       "nextStep": "Compare C(...) with C[int](...) on upstream; cover both __new__ and __init__, receiver overrides and omitted constructor stages.",
       "findings": [
@@ -2639,7 +2657,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Submitted upstream. Tamir approved exact 5d2628cbb, submitted as Ruff #30897. The TypedDict.get correction groups keys only within one declared value-type and requiredness group; mixed groups keep existing fallback behavior.",
       "nextStep": "Reconcile the fork with the outcome of upstream PR #30897 after review and merge.",
       "findings": [
@@ -2684,7 +2702,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Python enhancement / host API candidate. Use the configured dictionary declarations for keys, values and items views while retaining each schema's key and value types. Source reviewed at dfe98a7d; extraction and runtime qualification remain incomplete.",
       "nextStep": "Qualify ordinary Python view classes plus open, closed and extra-item schemas; test a host with custom dictionary views.",
       "findings": [
@@ -2712,7 +2730,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Python enhancement candidate. Infer merge result values from the operand that wins each key, including additional keys and reflected operations. Source reviewed at dfe98a7d; extraction and runtime qualification remain incomplete.",
       "nextStep": "Reduce upstream failures; check both operand orders, read-only extra items and the fresh ordinary dictionary result.",
       "findings": [
@@ -2740,7 +2758,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Python bugfix candidate. Apply default specialization when checking subclasses of known generic classes. Source reviewed at dfe98a7d; extraction and runtime qualification remain incomplete.",
       "nextStep": "Produce a minimal Python regression on upstream and verify recursive subtype checks.",
       "findings": [
@@ -2768,7 +2786,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Host API design. Host-created instances need field storage whose callable values remain ordinary fields; class descriptors retain their own binding behavior. Source reviewed at dfe98a7d; extraction and runtime qualification remain incomplete.",
       "nextStep": "Agree the reusable API; qualify optional and dynamic fields, recursive types, source identity and callable field access.",
       "findings": [
@@ -2796,7 +2814,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Host adaptation not implemented. Sty currently selects Standard or Bazel dialects; native annotations and builtin extensions are tied to Bazel. Buck2 needs distinct BUCK, rule-definition and BXL environments. Existing ty parser and supplied-binding hooks are reusable boundaries, not established Buck2 support.",
       "nextStep": "Separate host file modes and builtin catalog selection from Bazel metadata; qualify native annotations and isolation between Buck2 environments.",
       "findings": [],
@@ -2822,7 +2840,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Host adaptation not implemented. Reuse Sty’s FileLoader boundary for Buck2 resolution rather than Bazel repository labels. Buck2 cells come from .buckconfig; JSON and TOML can be loaded as modules exporting value. Source lookup, exports and invalidation need the same logical module identity.",
       "nextStep": "Implement a Buck2 loader using cell-relative identities and explicit data-module exports; qualify cross-cell aliases and edits to loaded data.",
       "findings": [],
@@ -2848,7 +2866,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Host semantics require qualification. Buck2 exposes record, field and enum constructors alongside namespaced typing values. Map those values through host-supplied semantic contracts instead of assuming Bazel provider or struct behavior. Documentation differs on using record constructors directly versus .type in annotations; settle that against a pinned runtime.",
       "nextStep": "Pin the target Buck2/Starlark runtime, establish constructor and annotation behavior, then qualify field defaults, invalid values and nominal type identity.",
       "findings": [],
@@ -2874,9 +2892,9 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
-      "summary": "Qualified proposal awaiting Tamir review. Honor the System answer for parsing and semantic analysis, with a separate filename classifier for fallback and Python import pairing. The amendment fixes untitled virtual .pyi fallback and preserves raw virtual .ipynb text without decoding it as notebook JSON. Native notebook/reopen, parsed virtual-text, stub/source invalidation and virtual .pyi probes pass, along with six broad native targets and 752 Sty tests (140 CLI, 612 IDE). Those native and Sty runs differ from the final commit only by an explanatory resolver comment; exact-final style passes separately. Against fbabe4c5, matched optimized tomllib measurements were 46.044→46.405 ms cold (+0.78%) and 1.9433→1.9594 ms incremental (+0.83%); both AB/BA pairs slowed. This is one workload, not a general performance result.",
-      "nextStep": "Tamir: review the amended System source-type proposal and native range-diff; no upstream submission yet.",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
+      "summary": "Submitted upstream as Ruff #31322. Approved b334b458 is submitted as ready Ruff #31322 (one commit, six files). Honor the System answer for parsing and semantic analysis, with a separate filename classifier for fallback and Python import pairing. The amendment fixes untitled virtual .pyi fallback and preserves raw virtual .ipynb text without decoding it as notebook JSON. Native notebook/reopen, parsed virtual-text, stub/source invalidation and virtual .pyi probes pass, along with six broad native targets and 752 Sty tests (140 CLI, 612 IDE). Those native and Sty runs differ from the final commit only by an explanatory resolver comment; exact-final style passes separately. Against fbabe4c5, matched optimized tomllib measurements were 46.044→46.405 ms cold (+0.78%) and 1.9433→1.9594 ms incremental (+0.83%); both AB/BA pairs slowed. This is one workload, not a general performance result.",
+      "nextStep": "Monitor Ruff #31322 checks and maintainer review; no contributor approval is pending.",
       "findings": [
         {
           "text": "Allow explicit grammar in cached Python parses — crates/ruff_db/src/lib.rs, crates/ruff_db/src/parsed.rs, crates/ruff_python_ast/src/lib.rs",
@@ -2945,6 +2963,10 @@
         }
       ],
       "evidence": [
+        {
+          "label": "Submitted ready PR #31322",
+          "url": "https://github.com/astral-sh/ruff/pull/31322"
+        },
         {
           "label": "Published amended System source-type proposal",
           "url": "https://github.com/tamird/ruff/commit/b334b458355d3df7659e8f872603d58184dfd96e"
@@ -3062,7 +3084,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Host-extension design. Keep reusable extension points separate from Bazel providers, contexts and rule reflection. sty consumes the provided_* database contract; accepting the entire Bazel model into ty is not assumed.",
       "nextStep": "Migrate supplied bindings into the current PlaceLoadResolver owning mechanism introduced by upstream #29791; agree a maintainable host API before proposing it.",
       "findings": [
@@ -3277,7 +3299,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Host API design. Apple lipo still lacks a static ToolchainInfo field contract. An RBE aspect/cquery probe follows the selected producer, field shape and configured dependency edge through an --extra_toolchains replacement. Producer bodies remain unchecked.",
       "nextStep": "Check selected producer bodies and handle multiple configurations without label-only joins before adding keyed host bounds. Universal source contracts still require an enforced ABI. Sty integration is not implemented.",
       "findings": [
@@ -3313,7 +3335,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Requires current-upstream reconciliation. Track allocation contents, indexed writes, membership guards and finite keyword schemas. Overlaps the local and conditional keyword dictionary work already in upstream review.",
       "nextStep": "Compare current upstream and PRs29138/29141/29186, isolate remaining Python regressions, then port through shared index/inference machinery.",
       "findings": [
@@ -3509,7 +3531,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Requires current-upstream reconciliation. General constraint solving, callable/generic inference and type-variable improvements need separate Python regressions before porting. The existing LLVM callback case with a fresh list of \"ok\" and list[Literal[\"ok\"]] fails on the fork and pristine upstream. A fix passes the strengthened existing fixture; broader qualification is in progress.",
       "nextStep": "Finish qualification of the fresh-literal callback fix, including the actual LLVM corpus case, before preparing an upstream proposal. Continue isolating the remaining solver improvements.",
       "findings": [
@@ -3916,7 +3938,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Requires current-upstream reconciliation. Sty now pairs overloaded interfaces with checked source bodies and uses the same finite domains for strictness. General Python body-domain analysis still needs an upstream split and review.",
       "nextStep": "Repair with_cfg dictionary-union admission and the fork-only generic callback rejection; compare the remaining body-domain APIs with upstream.",
       "findings": [
@@ -4001,7 +4023,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Requires current-upstream reconciliation. Type-test results saved in values and tagged dictionary unions retain useful branch facts. Separate general Python flow improvements from Starlark type() string semantics.",
       "nextStep": "Reject global guard removal: full upstream Markdown has 24 new failing fixtures and current project checks add diagnostics. Fix the original string-splitting bug without discarding internal guards. Saved runtime type tests and tagged-union mechanisms still need separate reconciliation.",
       "findings": [
@@ -4103,7 +4125,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Requires current-upstream reconciliation. Empty collection defaults and call arguments can require expected-type context; the merged empty-peer change is a template, not proof this whole unit is upstream. The fresh-literal callback fix is now qualified in the fork and passes the actual LLVM corpus case. The expanded official port covers both bounded and unbounded type variables and passes native suites and all 532 default Markdown fixtures. The fork backport passes the current corpus. The official port is withheld after benchmarks found material inference overhead; a correction must preserve required return precision.",
       "nextStep": "Find a smaller callback-inference change that preserves the shared-TypeVar TypedDict case, then measure it on current upstream. Keep the stored-collection overlap with #27665 separate.",
       "findings": [
@@ -4223,7 +4245,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Requires current-upstream reconciliation. Expose reusable editor queries while keeping host resolution and presentation policy outside Python semantics.",
       "nextStep": "Compare surviving source with current upstream, classify host-only policy separately, and reproduce each general improvement before preparing a qualified proposal.",
       "findings": [
@@ -4273,7 +4295,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Requires current-upstream reconciliation. Separate host diagnostic selection and suppression policy from shared diagnostic production.",
       "nextStep": "Compare surviving source with current upstream, classify host-only policy separately, and reproduce each general improvement before preparing a qualified proposal.",
       "findings": [
@@ -4305,7 +4327,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Requires current-upstream reconciliation. Reconcile host runtime differences with Python defaults and keep Starlark behavior explicit.",
       "nextStep": "Compare surviving source with current upstream, classify host-only policy separately, and reproduce each general improvement before preparing a qualified proposal.",
       "findings": [
@@ -4356,7 +4378,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Requires current-upstream reconciliation. Check surviving structural relation changes against current TypedDict and protocol behavior.",
       "nextStep": "Compare surviving source with current upstream, classify host-only policy separately, and reproduce each general improvement before preparing a qualified proposal.",
       "findings": [
@@ -4406,7 +4428,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Requires current-upstream reconciliation. Reconcile expected-type inference for lambdas and callbacks with current upstream inference.",
       "nextStep": "Compare surviving source with current upstream, classify host-only policy separately, and reproduce each general improvement before preparing a qualified proposal.",
       "findings": [
@@ -4538,7 +4560,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Requires current-upstream reconciliation. Determine which source return-inference refinements remain necessary on current upstream.",
       "nextStep": "Compare surviving source with current upstream, classify host-only policy separately, and reproduce each general improvement before preparing a qualified proposal.",
       "findings": [
@@ -4561,7 +4583,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Old-fork candidate; current-upstream reproduction pending. certifies_predicate and initial_binding_implies_empty preserve an initial binding when a proven untouched empty list and coordinated assignments rule it out after a loop. This is a bounded tracked proof, not general loop invariant inference.",
       "nextStep": "Reproduce the coordinated-update example on current ty; retain partial-write, allocation-mutation, cycle/query-order and incremental edit negatives from loop_bindings.rs. Compare current loop reachability ownership before porting.",
       "findings": [
@@ -4584,7 +4606,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Old-fork candidate; current-upstream reproduction pending. AttributeWriteRequirement::is_definitely_bound lets a required intersection component establish member presence without treating dynamic getters or Any bases as declared storage. AssignmentAttributeWriteEvaluator preserves Final and union diagnostics.",
       "nextStep": "Review the qualified presence fix. The existing intersection-write test caught the false warning and required only removing its obsolete TODO and error expectation.",
       "findings": [
@@ -4607,7 +4629,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Old-fork candidate; current-upstream reproduction pending. SplitBoundMethodReceiver separates the actual instance used for __self__/typing.Self from the signature receiver used to check an alternative of a bounded union. Its call/methods and legacy generic fixtures are old-fork evidence.",
       "nextStep": "Reproduce bound-union receiver, Self and subscript/typevar examples on current ty. Qualify method binding and generic suites and inspect current descriptor/member policy before extracting a proposal.",
       "findings": [
@@ -4647,7 +4669,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Old-fork candidate; current-upstream reproduction pending. Upstream 19cb997763936be5bd7f3f791965366a99b3989b carries the same #29026 change title. The fork also contains later protocol and constraint changes: this lineage is not proof that the complete instance/protocol/visitor delta is equivalent.",
       "nextStep": "Compare the #29026 patches and subtract their equivalent behavior; benchmark any residual recursive specialization changes using the added recursive protocol microbenchmarks and incremental member-edit test.",
       "findings": [
@@ -4675,7 +4697,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Old-fork candidate; current-upstream reproduction pending. VendoredFileSystem::read_directory treats normalized empty paths as the archive root instead of prefixing a slash. read_directory_root checks empty, dot, slash and normalized-parent spellings.",
       "nextStep": "Review the qualified root-listing fix and coordinate the overlap with the draft archive rewrite #29829.",
       "findings": [
@@ -4698,7 +4720,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Old-fork candidate; current-upstream reproduction pending. TypeGuardArgument distinguishes a mapped call argument, an omitted target and unavailable mapping. bind_type_guard_return_type uses parameter provenance rather than guessing another argument after expansion. Later ambiguous-call changes share this boundary.",
       "nextStep": "Reproduce starred/keyword expansion, omitted targets, bound receivers and overload disagreement on current ty; retain identity-function forwarding and provisional inference negatives before extracting any still-needed change.",
       "findings": [
@@ -4753,7 +4775,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Upstream reproduced; fix not qualified. Structural comparison accepts Result[str] as Result[int] when a generic first_or method returns its payload or a caller-supplied fallback. The same false acceptance occurs with nested recursive payloads. Direct recursive payload comparison rejects correctly. Baseline and deferred-receiver experiments agree in both generic syntaxes, so this is a separate signature-comparison defect.",
       "nextStep": "Reconcile existing upstream reports #2924 and #2323, binder PR #29027 and the closed higher-rank attempt #26638 before preparing feedback or extracting another binder implementation. Keep the scoped-binder prerequisite under ty-scoped-witness-proofs. Resolve capture avoidance, bounded mapping and complete versus incomplete witness families at the actual decision boundary. Then qualify caller variables, constrained domains and recursive comparisons before requesting Tamir review.",
       "findings": [],
@@ -4795,7 +4817,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Reconciliation in progress. Qualified Sty 14d05b98 pins Ruff 07a4f30c on official 75fabee2. Eight native targets, the optimized build and all 148 unchanged corpus cases pass. All 20 community checks execute with unchanged outcomes: 11 strict passes, six advisory completions and three known failures. All eight qualified workflow refreshes are published. Full Ruff Markdown retains 507 passing and 31 unchanged failing fixtures. Ruff’s maintained build branch now pins Bazel rustfmt to Rust 1.100.0 in 928316fb; Cargo inputs and Rust sources are unchanged.",
       "nextStep": "Follow current-head CI and maintainer feedback on submitted PRs #30761, #30848, #30897 and #30898, then reconcile their outcomes with the fork. Continue the existing Apple/LLVM contract work and smaller-contribution redesign of the withdrawn fresh-collection proposal.",
       "findings": [
@@ -4851,7 +4873,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Python enhancement candidate. Track specialized bounds in TypeVar identity while preserving materialized views and exact ParamSpec components.",
       "nextStep": "Reduce domain identity and substitution cases; qualify captured binders and compare upstream #29555.",
       "findings": [
@@ -4941,7 +4963,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Python solver design. Keep local binders, declared domains and correlated witnesses together through inference, replay and bounded proof. Unknown proofs remain incomplete.",
       "nextStep": "Compare upstream PR #29027 before extracting the binder representation. Reduce the remaining quantified-domain, witness-correlation and budget differences for design review.",
       "findings": [
@@ -5757,7 +5779,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Python bugfix candidate. A sibling branch can negate a rolled-back consequence while its antecedents still hold. Retriggering cached rules detects the conflict.",
       "nextStep": "Reproduce against clean upstream and qualify both single and pair implication regressions.",
       "findings": [
@@ -5795,7 +5817,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Python bugfix candidate. Exhausted generic witness proof must remain unknown instead of producing an upper-bound violation.",
       "nextStep": "Qualify the native exhausted-witness regression and reduce a Python diagnostic example.",
       "findings": [
@@ -5833,7 +5855,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Python enhancement candidate. Preserve strict callable relations while solving finite source domains, covering union inputs and comparing nested protocol receivers.",
       "nextStep": "Reduce strict callable cases; qualify domain replay and receiver progress against upstream #29555.",
       "findings": [
@@ -5919,7 +5941,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Python enhancement candidate. Specialize generic implementation inputs before declaration coverage checks. Broader implementation return annotations are permitted; body checking has a separate owner.",
       "nextStep": "Correct the invalid nullable-return assertion, then qualify generic declaration consistency.",
       "findings": [
@@ -5971,7 +5993,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Python enhancement candidate. Preserve callable-local binders under outer substitution and project captured callback variables before they reach ordinary results.",
       "nextStep": "Reconcile binder ownership with upstream #29553 and #29555; qualify partial and captured-return cases.",
       "findings": [
@@ -6047,7 +6069,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Python bugfix candidate. Keep overload expansion available when some generic specialization accepts an argument, including provisional arity mismatches.",
       "nextStep": "Qualify the bound-method starred-union fixture and reduce the generic expansion precheck.",
       "findings": [
@@ -6085,7 +6107,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Python enhancement candidate. Use finite member facts for getattr results and fresh empty defaults. Immutable storage guarantees have a separate host contract.",
       "nextStep": "Reduce ordinary Python lookup cases; compare collection context with upstream #27665.",
       "findings": [
@@ -6151,7 +6173,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Host API design. Distinguish accepted keyword parameters from received keyword dictionaries, then verify complete ParamSpec witnesses against the original call relation.",
       "nextStep": "Specify host annotation and capture semantics before proposing shared solver APIs.",
       "findings": [
@@ -6247,7 +6269,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T10:53:50+00:00",
+      "updatedAt": "2026-12-03T14:56:53.267595+00:00",
       "summary": "Host API design. Keep source definitions or ranges through parameter specialization, default presentation and hidden internal keyword handling.",
       "nextStep": "Review the public source-location contract and qualify navigation and signature presentation.",
       "findings": [
