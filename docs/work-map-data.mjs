@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-03T18:42:15.852207+00:00';
+export const reviewedAt = '2026-12-03T19:13:47.033165+00:00';
 
 export const projects = [
  {name:"Bazel Skylib",nextAction:"Prepare the qualified contribution for maintainer review.",repo:"bazelbuild/bazel-skylib",number:641,head:"0d67032913356f4e43f700a5e04b1efa20af96ae",draft:true,summary:"Helper, collection, partial, provider and rule contracts.",checks:"RBE 14d05b98: 88 root files and five Gazelle files pass with zero errors (two root warnings).",followup:"The qualified Sty 14d05b98 workflow update is published. GitHub CI and review observations are recorded separately below.",dependencies:[['Skylib #643','https://github.com/bazelbuild/bazel-skylib/pull/643'],['Skylib #647','https://github.com/bazelbuild/bazel-skylib/pull/647'],['Skylib #644','https://github.com/bazelbuild/bazel-skylib/pull/644']],evidence:[{"label": "14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -51,9 +51,9 @@ export const upstream = [
     "id": "parser-type-params-range",
     "ref": "review/parser-type-params-range-20261203",
     "title": "Parse bracketed type parameters at a source range",
-    "state": "Awaiting Tamir review",
+    "state": "Held for parser boundary reassessment",
     "source": "ca69522a1fe3db6590146b2d866bdc750e5cdf62",
-    "summary": "Expose the existing bracketed type-parameter grammar at a source range with the caller’s full ParseOptions, for external parsers such as Sty. Python declarations keep their existing parser path.",
+    "summary": "Held at Tamir’s request. Reassess the parser API boundary before proposing this change again. Existing source and qualification receipts describe ca69522a; they do not establish approval or readiness for submission.",
     "qualifiedBase": "ca6904d1a13d4963f7e66f121254529bcac5ea3e",
     "qualifiedHead": "ca69522a1fe3db6590146b2d866bdc750e5cdf62",
     "qualifiedCommitCount": 1,
@@ -87,16 +87,7 @@ export const upstream = [
         }
       ]
     },
-    "contributorReview": {
-      "kind": "proposal",
-      "status": "pending",
-      "head": "ca69522a1fe3db6590146b2d866bdc750e5cdf62",
-      "baseHead": "ca6904d1a13d4963f7e66f121254529bcac5ea3e",
-      "url": "https://github.com/tamird/ruff/commit/ca69522a1fe3db6590146b2d866bdc750e5cdf62",
-      "title": "Submit the type-parameter source-range parser API upstream?",
-      "summary": "Expose the existing bracketed type-parameter grammar at a source range with the caller’s full ParseOptions, for external parsers such as Sty. Python declarations keep their existing parser path.",
-      "body": "Sty reads generic Starlark signatures from comments such as `# type: [T: str](T) -> T`. It attaches the native type parameters to the function so ty can bind T and report diagnostics at the original locations. Parsing the bracketed range as an expression fails at the bound; a synthetic function would require an enclosing statement while preserving comment offsets.\n\nExpose the existing type-parameter grammar at a source range. Apply the caller’s full ParseOptions in expression mode and retain the token, error and target-version handling used by function type parameters. This is an external-parser API proposal; ordinary Python declarations keep their existing parser path. The native commit changes three parser files, adding 44 lines and removing six.\n\nThe full options matter in a real `.bzl` case: `# type: [T: Literal[\"é\"]](T) -> T` accepts `identity(\"é\")` with the caller’s full options but not with options reconstructed from the Python version alone. Both reject `identity(\"z\")`. [Paired real Sty control](https://app.buildbuddy.io/invocation/03fbbb20-2f20-41b8-8eb9-6d3c33967682).\n\nExact-head public doctests pass 11/11. Native 236 existing tests plus one scratch offsets/version/malformed/lexical control and style checks passed on the unchanged implementation before a final rustdoc clarification. Real Sty fixtures pass. A real .bzl signature with Literal[\"é\"] accepts identity(\"é\") only with full ParseOptions; both full options and version-only reconstruction reject identity(\"z\"). No upstream PR has been submitted.\n\n[Exact-head doctests](https://app.buildbuddy.io/invocation/93667dca-6085-4a30-bd04-cf0d9d9f5e68) · [Native parser and style qualification](https://app.buildbuddy.io/invocation/4fe5911f-93bf-4401-b19b-5952165ca1e3) · [Real Sty fixture](https://app.buildbuddy.io/invocation/fb7a2c9d-7867-4799-a2c4-66f0ddff33b5). An [existing external-only lexer API](https://github.com/astral-sh/ruff/pull/13509#issuecomment-2376305379) is precedent, not approval of this proposal.\n\nReview this exact native commit and decide whether to submit it upstream. Developed with Codex assistance."
-    }
+    "nextAction": "Reassess the parser boundary and the caller’s requirements before preparing any revised proposal. No contributor approval is pending."
   },
   {
     "id": "host-program-file-kind",
