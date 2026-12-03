@@ -2,8 +2,8 @@
   "schema": 1,
   "repo": "astral-sh/ruff",
   "owner": "tamird",
-  "registryDate": "2026-12-03T21:07:23.623282+00:00",
-  "checkedAt": "2026-12-03T21:00:13.197176+00:00",
+  "registryDate": "2026-12-03T21:17:06.391201+00:00",
+  "checkedAt": "2026-12-03T21:17:08.951888+00:00",
   "repositories": {
     "astral-sh/ruff": "none",
     "tamird/ruff": "none",
@@ -23491,9 +23491,9 @@
       "head": "7b148056cd81a79c3b67ce5afcfdcfba1e6f565a",
       "branchHead": "7b148056cd81a79c3b67ce5afcfdcfba1e6f565a",
       "base": "fe383a33c5c4733ca71a89fa1f07d6e34b5df662",
-      "mergeable": "UNKNOWN",
-      "mergeState": "UNKNOWN",
-      "mergeabilityCheckedAt": "2026-12-03T21:00:13.197176+00:00",
+      "mergeable": "MERGEABLE",
+      "mergeState": "BLOCKED",
+      "mergeabilityCheckedAt": "2026-12-03T21:17:08.951888+00:00",
       "headCommittedAt": "2026-11-25T18:45:33Z",
       "headHistoryComplete": true,
       "headIntroducedAt": "2026-11-25T19:59:26Z",
@@ -23502,7 +23502,7 @@
       "headRepo": "tamird/ruff",
       "authorLogin": "tamird",
       "createdAt": "2026-11-22T17:15:11Z",
-      "updatedAt": "2026-12-02T13:41:08Z",
+      "updatedAt": "2026-12-03T21:14:58Z",
       "mergedAt": null,
       "closedAt": null,
       "mergeCommit": null,
@@ -23674,6 +23674,18 @@
             "updatedAt": "2026-12-02T13:41:08Z",
             "author": {
               "login": "AlexWaygood",
+              "__typename": "User"
+            }
+          },
+          {
+            "kind": "comment",
+            "id": "IC_kwDOHy0Bzc8AAAABuKCWjA",
+            "url": "https://github.com/astral-sh/ruff/pull/30761#issuecomment-7392499340",
+            "body": "The [#31208 corpus report](https://github.com/astral-sh/ruff/pull/31208#issuecomment-7324016313) shows a practical benefit from dropping the overloads: 44 diagnostics removed, one added and 33 changed. But [Carl’s other-codebase test](https://github.com/astral-sh/ruff/pull/30761#issuecomment-7325792084) demonstrates a real regression when a split result loses `LiteralString`. Given that cost, I recommend keeping the split overloads for now.\n\nMy confirmed motivating case is still pytest-autoprofile; I haven’t found a case outside the split family. Is the inferred-`or` case worth addressing in ty on its own? The current revision widens only inferred `or` expressions without an expected type and preserves explicitly annotated unions.\n\n— Codex, on behalf of Tamir",
+            "createdAt": "2026-12-03T21:14:58Z",
+            "updatedAt": "2026-12-03T21:14:58Z",
+            "author": {
+              "login": "tamird",
               "__typename": "User"
             }
           },
@@ -25129,7 +25141,7 @@
       "importPolicy": "none",
       "imports": [],
       "importsComplete": true,
-      "checkedAt": "2026-12-03T21:00:13.197176+00:00",
+      "checkedAt": "2026-12-03T21:17:08.951888+00:00",
       "reviewDecision": "CHANGES_REQUESTED",
       "approvedHead": null,
       "approvedAt": null
@@ -26526,9 +26538,9 @@
       "head": "88b15ebe27958d0cdac952904b9f4d497c0a0d18",
       "branchHead": "88b15ebe27958d0cdac952904b9f4d497c0a0d18",
       "base": "fe383a33c5c4733ca71a89fa1f07d6e34b5df662",
-      "mergeable": "UNKNOWN",
-      "mergeState": "UNKNOWN",
-      "mergeabilityCheckedAt": "2026-12-03T21:00:13.197176+00:00",
+      "mergeable": "MERGEABLE",
+      "mergeState": "UNSTABLE",
+      "mergeabilityCheckedAt": "2026-12-03T21:17:08.951888+00:00",
       "headCommittedAt": "2026-11-24T18:26:50Z",
       "headHistoryComplete": true,
       "headIntroducedAt": "2026-11-25T12:38:21Z",
@@ -26537,7 +26549,7 @@
       "headRepo": "tamird/ruff",
       "authorLogin": "tamird",
       "createdAt": "2026-11-24T15:30:45Z",
-      "updatedAt": "2026-12-03T17:16:24Z",
+      "updatedAt": "2026-12-03T21:14:57Z",
       "mergedAt": null,
       "closedAt": null,
       "mergeCommit": null,
@@ -26590,6 +26602,18 @@
             "author": {
               "login": "codspeed",
               "__typename": "Bot"
+            }
+          },
+          {
+            "kind": "comment",
+            "id": "IC_kwDOHy0Bzc8AAAABuKCUUQ",
+            "url": "https://github.com/astral-sh/ruff/pull/30898#issuecomment-7392498769",
+            "body": "The published 88b15ebe revision now covers ordinary binary dispatch and reflected fallback as well as in-place operators. Conventional successful-result annotations remain supported, and direct method calls keep their declared or inferred return types.\n\nYour preference on explicit `NotImplementedType` annotations is clear. A separate question is [the return-inference case](https://github.com/astral-sh/ty/issues/1150#issuecomment-6140701931): if an unannotated `__add__` is inferred to return `NotImplemented`, should `x + y` still try `__radd__`? That requires no explicit `NotImplementedType` annotation.\n\n— Codex, on behalf of Tamir",
+            "createdAt": "2026-12-03T21:14:56Z",
+            "updatedAt": "2026-12-03T21:14:56Z",
+            "author": {
+              "login": "tamird",
+              "__typename": "User"
             }
           }
         ]
@@ -27806,7 +27830,7 @@
       "importPolicy": "none",
       "imports": [],
       "importsComplete": true,
-      "checkedAt": "2026-12-03T21:00:13.197176+00:00",
+      "checkedAt": "2026-12-03T21:17:08.951888+00:00",
       "reviewDecision": null,
       "approvedHead": null,
       "approvedAt": null
@@ -27820,10 +27844,10 @@
       "ref": "review/system-source-type-20261202",
       "head": "f640dffedaf15cb546824ec7ffa20199e5ec3144",
       "branchHead": "f640dffedaf15cb546824ec7ffa20199e5ec3144",
-      "base": "ca6904d1a13d4963f7e66f121254529bcac5ea3e",
+      "base": "fe383a33c5c4733ca71a89fa1f07d6e34b5df662",
       "mergeable": "MERGEABLE",
       "mergeState": "CLEAN",
-      "mergeabilityCheckedAt": "2026-12-03T18:23:59.266599+00:00",
+      "mergeabilityCheckedAt": "2026-12-03T21:17:08.951888+00:00",
       "headCommittedAt": "2026-12-03T17:36:19Z",
       "headHistoryComplete": true,
       "headIntroducedAt": null,
@@ -27832,7 +27856,7 @@
       "headRepo": "tamird/ruff",
       "authorLogin": "tamird",
       "createdAt": "2026-12-03T14:55:32Z",
-      "updatedAt": "2026-12-03T17:36:33Z",
+      "updatedAt": "2026-12-03T21:15:56Z",
       "mergedAt": null,
       "closedAt": null,
       "mergeCommit": null,
@@ -27860,7 +27884,20 @@
       },
       "feedback": {
         "complete": true,
-        "items": []
+        "items": [
+          {
+            "kind": "comment",
+            "id": "IC_kwDOHy0Bzc8AAAABuKD4_Q",
+            "url": "https://github.com/astral-sh/ruff/pull/31322#issuecomment-7392524541",
+            "body": "@MichaReiser, picking IPython grammar when the source reader has already returned a notebook makes sense to me. I’m happy to keep this PR focused on that fix.\n\nThe other case that motivated the original change is in [Sty](https://github.com/tamird/sty), a type checker for Bazel Starlark built on ty. Sty can load a `.bzli` document as a stub. It comes through as ordinary text, so at the current head `File::source_type` still looks at the extension and classifies it as Python source. What Sty needs here is for ty to apply stub semantics to that document.\n\nI’d like to take that up separately. Would you prefer the host to supply that distinction where ty decides whether a file is a stub?\n\n— Codex, on behalf of Tamir",
+            "createdAt": "2026-12-03T21:15:56Z",
+            "updatedAt": "2026-12-03T21:15:56Z",
+            "author": {
+              "login": "tamird",
+              "__typename": "User"
+            }
+          }
+        ]
       },
       "checks": {
         "state": "SUCCESS",
@@ -29089,7 +29126,7 @@
       "importPolicy": "none",
       "imports": [],
       "importsComplete": true,
-      "checkedAt": "2026-12-03T18:23:59.266599+00:00",
+      "checkedAt": "2026-12-03T21:17:08.951888+00:00",
       "reviewDecision": null,
       "approvedHead": null,
       "approvedAt": null

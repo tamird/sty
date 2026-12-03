@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-03T21:07:23.623282+00:00';
+export const reviewedAt = '2026-12-03T21:17:06.391201+00:00';
 
 export const projects = [
  {name:"Bazel Skylib",nextAction:"Prepare the qualified contribution for maintainer review.",repo:"bazelbuild/bazel-skylib",number:641,head:"0d67032913356f4e43f700a5e04b1efa20af96ae",draft:true,summary:"Helper, collection, partial, provider and rule contracts.",checks:"RBE 14d05b98: 88 root files and five Gazelle files pass with zero errors (two root warnings).",followup:"The qualified Sty 14d05b98 workflow update is published. GitHub CI and review observations are recorded separately below.",dependencies:[['Skylib #643','https://github.com/bazelbuild/bazel-skylib/pull/643'],['Skylib #647','https://github.com/bazelbuild/bazel-skylib/pull/647'],['Skylib #644','https://github.com/bazelbuild/bazel-skylib/pull/644']],evidence:[{"label": "14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -98,14 +98,22 @@ export const upstream = [
     "title": "[ty] Honor the source type reported by the system",
     "state": "Submitted",
     "source": "f640dffedaf15cb546824ec7ffa20199e5ec3144",
-    "summary": "Ruff #31322 now publishes f640dffe: Micha added d3fdc05 to select IPython grammar when parsing notebook cells, then f640dffe to qualify the test JSON macro after an import conflict with main. These maintainer-authored changes are preserved. Current required checks, walltime jobs and CodSpeed pass; earlier local qualification and Tamir approvals retain their original 05d1/b334 scope.",
+    "summary": "Actual f640dffe disposition: the cumulative upstream diff changes only the notebook parse branch and an E2E test. Notebook cells use IPython grammar; non-notebooks retain path-based file.source_type(db). The original System override from 05d1 is gone. No .bzli host support was delivered. Tamir posted this distinction and the separate host-stub-classification question to Micha.",
     "qualifiedBase": "fbabe4c5e1cecd9d5df65c027a4bfb81606a578a",
     "qualifiedHead": "05d1e81b9ee51e8971f5ba831fce8e20e686dc5b",
     "qualifiedCommitCount": 1,
     "qualifiedURL": "https://github.com/tamird/ruff/commit/05d1e81b9ee51e8971f5ba831fce8e20e686dc5b",
     "qualification": {
-      "summary": "Exact05d1e81 passes the full ruff_db unit target and formatting/precommit. Earlier broad native/Sty checks and optimized tomllib measurements below belong to b334, not a repeated 05 run. A prior CodSpeed check on b334 versus ce56588 passed (433 untouched, 16 skipped); it is not a 05 benchmark result. Native notebook/reopen, parsed virtual-text, stub/source invalidation and virtual .pyi probes pass, along with six broad native targets and 752 Sty tests (140 CLI, 612 IDE). Those native and Sty runs differ from the final commit only by an explanatory resolver comment; exact-final style passes separately. Against fbabe4c5, matched optimized tomllib measurements were 46.044→46.405 ms cold (+0.78%) and 1.9433→1.9594 ms incremental (+0.83%); both AB/BA pairs slowed. This is one workload, not a general performance result.",
+      "summary": "Current public checks pass at f640dffe for the notebook-only cumulative change. The local 05d1/b334 qualification, System-override controls and tomllib measurements below are historical; they do not describe current delivered host support.",
       "evidence": [
+        {
+          "label": "Published notebook-only disposition and host-boundary question to Micha",
+          "url": "https://github.com/astral-sh/ruff/pull/31322#issuecomment-7392524541"
+        },
+        {
+          "label": "Current cumulative two-file upstream diff",
+          "url": "https://github.com/astral-sh/ruff/pull/31322/files"
+        },
         {
           "label": "Micha: IPython grammar for notebook cells",
           "url": "https://github.com/astral-sh/ruff/commit/d3fdc05b0573da8d3777ed89dbfaf51b418c09fb"
@@ -226,6 +234,18 @@ export const upstream = [
         "body": "PR #31322 still publishes `b334b458`. Its cargo-hawk job reports that `PySourceType::from_extension` has no reachable caller outside ruff_python_ast. This replacement changes only `FilePath::source_type`: use each native path extension with the existing public from_extension API, preserving vendored Stub classification. This restores the parent’s filename fallback behavior and a real cross-crate caller without changing API visibility. The System override and its file-revision dependency remain unchanged.\n\nExact 05d1e81 passes the full ruff_db unit target and formatting/precommit checks on RBE. Earlier broad native and Sty qualification belongs to b334 and was not repeated. Cargo-hawk has not been rerun on this candidate; its upstream result is still required after any approved PR update. No new tests or benchmark claim.\n\n[ruff_db qualification](https://app.buildbuddy.io/invocation/2eb4260c-87c8-49b7-8341-ef211af1a262) · [Style checks](https://app.buildbuddy.io/invocation/45518888-14f9-492d-97e3-c2af50dc0299).\n\nApprove replacing the published head with this exact fork commit? The live PR is unchanged.\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 b334b458355d3df7659e8f872603d58184dfd96e^! 05d1e81b9ee51e8971f5ba831fce8e20e686dc5b^!\n```\n\n```diff\n1:  b334b45835 ! 1:  05d1e81b9e [ty] Honor the source type reported by the system\n    @@ crates/ruff_db/src/files/path.rs: impl FilePath {\n      \n     +    /// Returns the source type implied by the path, without editor overrides.\n     +    pub fn source_type(&self) -> PySourceType {\n    -+        if self.is_vendored_path() {\n    -+            PySourceType::Stub\n    -+        } else {\n    -+            PySourceType::from(self.as_str())\n    -+        }\n    ++        let extension = match self {\n    ++            FilePath::System(path) => path.extension(),\n    ++            FilePath::SystemVirtual(path) => path.extension(),\n    ++            FilePath::Vendored(_) => return PySourceType::Stub,\n    ++        };\n    ++        extension.map_or(PySourceType::Python, PySourceType::from_extension)\n     +    }\n     +\n          #[must_use]\n```\n\nDeveloped with Codex assistance.",
         "outcome": "posted",
         "postedURL": "https://github.com/astral-sh/ruff/pull/31322"
+      },
+      {
+        "kind": "reply",
+        "status": "settled",
+        "outcome": "posted",
+        "head": "f640dffedaf15cb546824ec7ffa20199e5ec3144",
+        "url": "https://github.com/astral-sh/ruff/pull/31322",
+        "title": "Posted the notebook-versus-host-stub distinction to Micha",
+        "summary": "Tamir authorized this clarification and separate host boundary question; the exact published text is retained.",
+        "body": "@MichaReiser, picking IPython grammar when the source reader has already returned a notebook makes sense to me. I’m happy to keep this PR focused on that fix.\n\nThe other case that motivated the original change is in [Sty](https://github.com/tamird/sty), a type checker for Bazel Starlark built on ty. Sty can load a `.bzli` document as a stub. It comes through as ordinary text, so at the current head `File::source_type` still looks at the extension and classifies it as Python source. What Sty needs here is for ty to apply stub semantics to that document.\n\nI’d like to take that up separately. Would you prefer the host to supply that distinction where ty decides whether a file is a stub?\n\n— Codex, on behalf of Tamir",
+        "postedURL": "https://github.com/astral-sh/ruff/pull/31322#issuecomment-7392524541",
+        "postedAt": "2026-12-03T21:15:56Z"
       }
     ]
   },
@@ -514,7 +534,7 @@ export const upstream = [
     "title": "[ty] Honor NotImplemented in binary operators",
     "state": "Submitted",
     "source": "88b15ebe27958d0cdac952904b9f4d497c0a0d18",
-    "summary": "Alex’s top-level comment has no direct author response. Published 88b15ebe already answers the in-place-only scope question; the convention-policy objection from ty #1150 remains open. An exact reply is prepared for posting approval. The maintainer-only performance rerun remains separate.",
+    "summary": "The approved scope/return-inference response to Alex is posted. It identifies ordinary binary and in-place support, respects his explicit-annotation preference, and asks the independent unannotated-return question. No posting approval remains. The maintainer-only performance rerun remains separate.",
     "qualifiedBase": "3f63e8b368924bb58875a7590e07f667805839a5",
     "qualifiedHead": "88b15ebe27958d0cdac952904b9f4d497c0a0d18",
     "qualifiedCommitCount": 1,
@@ -522,6 +542,10 @@ export const upstream = [
     "qualification": {
       "summary": "Native suites, all 532 Markdown tests, canonical hooks, formatting and strict Clippy pass on 88b15ebe. Both regression fixtures fail on published 0af5b7f2e.",
       "evidence": [
+        {
+          "label": "Published approved reply",
+          "url": "https://github.com/astral-sh/ruff/pull/30898#issuecomment-7392498769"
+        },
         {
           "label": "Alex: operator scope and annotation convention questions",
           "url": "https://github.com/astral-sh/ruff/pull/30898#issuecomment-7136569495"
@@ -599,6 +623,28 @@ export const upstream = [
         "approvedAt": "2026-11-25T12:41:14.101073Z",
         "postedURL": "https://github.com/astral-sh/ruff/pull/30898",
         "postedAt": "2026-11-25T12:41:14.101073Z"
+      },
+      {
+        "kind": "reply",
+        "status": "approved",
+        "head": "88b15ebe27958d0cdac952904b9f4d497c0a0d18",
+        "url": "https://github.com/astral-sh/ruff/pull/30898#issuecomment-7136569495",
+        "title": "Answer Alex’s operator scope and convention questions?",
+        "summary": "Tamir approved posting this exact response.",
+        "body": "The published 88b15ebe revision now covers ordinary binary dispatch and reflected fallback as well as in-place operators. Conventional successful-result annotations remain supported, and direct method calls keep their declared or inferred return types.\n\nYour preference on explicit `NotImplementedType` annotations is clear. A separate question is [the return-inference case](https://github.com/astral-sh/ty/issues/1150#issuecomment-6140701931): if an unannotated `__add__` is inferred to return `NotImplemented`, should `x + y` still try `__radd__`? That requires no explicit `NotImplementedType` annotation.\n\n— Codex, on behalf of Tamir",
+        "outcome": "approved"
+      },
+      {
+        "kind": "reply",
+        "status": "settled",
+        "head": "88b15ebe27958d0cdac952904b9f4d497c0a0d18",
+        "url": "https://github.com/astral-sh/ruff/pull/30898#issuecomment-7136569495",
+        "title": "Answer Alex’s operator scope and convention questions?",
+        "summary": "Published the approved exact response; no posting decision remains.",
+        "body": "The published 88b15ebe revision now covers ordinary binary dispatch and reflected fallback as well as in-place operators. Conventional successful-result annotations remain supported, and direct method calls keep their declared or inferred return types.\n\nYour preference on explicit `NotImplementedType` annotations is clear. A separate question is [the return-inference case](https://github.com/astral-sh/ty/issues/1150#issuecomment-6140701931): if an unannotated `__add__` is inferred to return `NotImplemented`, should `x + y` still try `__radd__`? That requires no explicit `NotImplementedType` annotation.\n\n— Codex, on behalf of Tamir",
+        "outcome": "posted",
+        "postedURL": "https://github.com/astral-sh/ruff/pull/30898#issuecomment-7392498769",
+        "postedAt": "2026-12-03T21:14:56Z"
       }
     ],
     "refinement": {
@@ -609,15 +655,7 @@ export const upstream = [
         "head": "88b15ebe27958d0cdac952904b9f4d497c0a0d18"
       }
     },
-    "contributorReview": {
-      "kind": "reply",
-      "status": "pending",
-      "head": "88b15ebe27958d0cdac952904b9f4d497c0a0d18",
-      "url": "https://github.com/astral-sh/ruff/pull/30898#issuecomment-7136569495",
-      "title": "Answer Alex’s operator scope and convention questions?",
-      "summary": "Answer the scope question, then ask whether an inferred NotImplemented return should trigger reflected dispatch without any explicit annotation.",
-      "body": "The published 88b15ebe revision now covers ordinary binary dispatch and reflected fallback as well as in-place operators. Conventional successful-result annotations remain supported, and direct method calls keep their declared or inferred return types.\n\nYour preference on explicit `NotImplementedType` annotations is clear. A separate question is [the return-inference case](https://github.com/astral-sh/ty/issues/1150#issuecomment-6140701931): if an unannotated `__add__` is inferred to return `NotImplemented`, should `x + y` still try `__radd__`? That requires no explicit `NotImplementedType` annotation.\n\n— Codex, on behalf of Tamir"
-    }
+    "nextAction": "Monitor maintainer responses to the published reply on Ruff #30898."
   },
   {
     "id": "fresh-collection-callback-context",
@@ -733,7 +771,7 @@ export const upstream = [
     "title": "[ty] Widen builtins with falsy fallbacks",
     "state": "Submitted",
     "source": "7b148056cd81a79c3b67ce5afcfdcfba1e6f565a",
-    "summary": "The remaining human discussion weighs practical invariant-list errors against loss of LiteralString guarantees. Draft #31208 is an experiment, not an accepted fix; its report has 44 removed, one added and 33 changed diagnostics, and Carl reports a real regression outside that corpus. An exact follow-up reply is prepared; old receiver threads already have author answers. The maintainer-only CodSpeed rerun remains separate.",
+    "summary": "The approved LiteralString follow-up is posted. It recommends retaining split overloads given the demonstrated regression and asks whether the inferred-or case warrants an independent ty change. No posting approval remains. The maintainer-only performance rerun remains separate.",
     "qualifiedBase": "493fe0d6639f7e437e01814718ef094373a1bab3",
     "qualifiedHead": "7b148056cd81a79c3b67ce5afcfdcfba1e6f565a",
     "qualifiedCommitCount": 1,
@@ -741,6 +779,10 @@ export const upstream = [
     "qualification": {
       "summary": "The reduced pytest-autoprofile case and explicit-annotation controls pass on RBE. Native suites, all 532 mdtests, formatting and strict Clippy pass. The two conditional and tuple split probes still produce the invariant-list error.",
       "evidence": [
+        {
+          "label": "Published approved reply",
+          "url": "https://github.com/astral-sh/ruff/pull/30761#issuecomment-7392499340"
+        },
         {
           "label": "#31208 ecosystem experiment: 44 removed, 1 added, 33 changed",
           "url": "https://github.com/astral-sh/ruff/pull/31208#issuecomment-7324016313"
@@ -1025,6 +1067,28 @@ export const upstream = [
         "outcome": "posted",
         "postedAt": "2026-12-01T19:33:14Z",
         "postedURL": "https://github.com/astral-sh/ruff/pull/30761#pullrequestreview-6138538928"
+      },
+      {
+        "kind": "reply",
+        "status": "approved",
+        "head": "7b148056cd81a79c3b67ce5afcfdcfba1e6f565a",
+        "url": "https://github.com/astral-sh/ruff/pull/30761#issuecomment-7347278328",
+        "title": "Answer the LiteralString usefulness and tradeoff discussion?",
+        "summary": "Tamir approved posting this exact response.",
+        "body": "The [#31208 corpus report](https://github.com/astral-sh/ruff/pull/31208#issuecomment-7324016313) shows a practical benefit from dropping the overloads: 44 diagnostics removed, one added and 33 changed. But [Carl’s other-codebase test](https://github.com/astral-sh/ruff/pull/30761#issuecomment-7325792084) demonstrates a real regression when a split result loses `LiteralString`. Given that cost, I recommend keeping the split overloads for now.\n\nMy confirmed motivating case is still pytest-autoprofile; I haven’t found a case outside the split family. Is the inferred-`or` case worth addressing in ty on its own? The current revision widens only inferred `or` expressions without an expected type and preserves explicitly annotated unions.\n\n— Codex, on behalf of Tamir",
+        "outcome": "approved"
+      },
+      {
+        "kind": "reply",
+        "status": "settled",
+        "head": "7b148056cd81a79c3b67ce5afcfdcfba1e6f565a",
+        "url": "https://github.com/astral-sh/ruff/pull/30761#issuecomment-7347278328",
+        "title": "Answer the LiteralString usefulness and tradeoff discussion?",
+        "summary": "Published the approved exact response; no posting decision remains.",
+        "body": "The [#31208 corpus report](https://github.com/astral-sh/ruff/pull/31208#issuecomment-7324016313) shows a practical benefit from dropping the overloads: 44 diagnostics removed, one added and 33 changed. But [Carl’s other-codebase test](https://github.com/astral-sh/ruff/pull/30761#issuecomment-7325792084) demonstrates a real regression when a split result loses `LiteralString`. Given that cost, I recommend keeping the split overloads for now.\n\nMy confirmed motivating case is still pytest-autoprofile; I haven’t found a case outside the split family. Is the inferred-`or` case worth addressing in ty on its own? The current revision widens only inferred `or` expressions without an expected type and preserves explicitly annotated unions.\n\n— Codex, on behalf of Tamir",
+        "outcome": "posted",
+        "postedURL": "https://github.com/astral-sh/ruff/pull/30761#issuecomment-7392499340",
+        "postedAt": "2026-12-03T21:14:58Z"
       }
     ],
     "refinement": {
@@ -1040,15 +1104,7 @@ export const upstream = [
       "jobURL": "https://github.com/astral-sh/ruff/actions/runs/45690571854/job/139478207847",
       "nextAction": "A Ruff maintainer with Actions write access needs to rerun the ty x86_64 walltime job. If CodSpeed repeats the 5.23% regression, decide whether the cost is acceptable. Matched RBE timings were 37.775 → 38.568 ms with overlapping rounds. Checking the fallback literal earlier did not improve timings."
     },
-    "contributorReview": {
-      "kind": "reply",
-      "status": "pending",
-      "head": "7b148056cd81a79c3b67ce5afcfdcfba1e6f565a",
-      "url": "https://github.com/astral-sh/ruff/pull/30761#issuecomment-7347278328",
-      "title": "Answer the LiteralString usefulness and tradeoff discussion?",
-      "summary": "Acknowledge the corpus tradeoff, recommend retaining split overloads given the demonstrated regression, and ask whether inferred-or warrants an independent ty fix.",
-      "body": "The [#31208 corpus report](https://github.com/astral-sh/ruff/pull/31208#issuecomment-7324016313) shows a practical benefit from dropping the overloads: 44 diagnostics removed, one added and 33 changed. But [Carl’s other-codebase test](https://github.com/astral-sh/ruff/pull/30761#issuecomment-7325792084) demonstrates a real regression when a split result loses `LiteralString`. Given that cost, I recommend keeping the split overloads for now.\n\nMy confirmed motivating case is still pytest-autoprofile; I haven’t found a case outside the split family. Is the inferred-`or` case worth addressing in ty on its own? The current revision widens only inferred `or` expressions without an expected type and preserves explicitly annotated unions.\n\n— Codex, on behalf of Tamir"
-    }
+    "nextAction": "Monitor maintainer responses to the published reply on Ruff #30761."
   },
   {
     "id": "residual-truthiness-guards",
@@ -2134,9 +2190,13 @@ const reviewedTyWork = [
   {
     "id": "ty-host-parser",
     "title": "Honor host-reported source types",
-    "state": "Submitted upstream as Ruff #31322",
-    "summary": "Approved 05d1e81 is delivered on ready Ruff #31322. The filename fallback repair passed ruff_db and style; live current-head CI and historical broad native/Sty/performance evidence are recorded on the PR item. No contributor approval is pending.",
+    "state": "Notebook-only upstream fix; host stub question open",
+    "summary": "At f640dffe, Ruff #31322 delivers IPython grammar for notebook cells and an E2E regression only. Ordinary text retains path-based file.source_type(db); the earlier System override was removed, so .bzli host stub support was not delivered. Tamir posted the separate host-classification question to Micha.",
     "evidence": [
+      {
+        "label": "Published notebook/host-boundary clarification",
+        "url": "https://github.com/astral-sh/ruff/pull/31322#issuecomment-7392524541"
+      },
       {
         "label": "Submitted RuffPR #31322",
         "url": "https://github.com/astral-sh/ruff/pull/31322"
@@ -2298,7 +2358,7 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Monitor current-head checks and maintainer feedback on Ruff #31322."
+    "nextAction": "Await Micha’s response on the separate host stub-classification boundary; keep Sty fork behavior distinct from the notebook-only upstream change."
   },
   {
     "id": "ty-host-contracts",
