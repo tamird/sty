@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-03T21:03:03.125405+00:00';
+export const reviewedAt = '2026-12-03T21:07:23.623282+00:00';
 
 export const projects = [
  {name:"Bazel Skylib",nextAction:"Prepare the qualified contribution for maintainer review.",repo:"bazelbuild/bazel-skylib",number:641,head:"0d67032913356f4e43f700a5e04b1efa20af96ae",draft:true,summary:"Helper, collection, partial, provider and rule contracts.",checks:"RBE 14d05b98: 88 root files and five Gazelle files pass with zero errors (two root warnings).",followup:"The qualified Sty 14d05b98 workflow update is published. GitHub CI and review observations are recorded separately below.",dependencies:[['Skylib #643','https://github.com/bazelbuild/bazel-skylib/pull/643'],['Skylib #647','https://github.com/bazelbuild/bazel-skylib/pull/647'],['Skylib #644','https://github.com/bazelbuild/bazel-skylib/pull/644']],evidence:[{"label": "14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -615,8 +615,8 @@ export const upstream = [
       "head": "88b15ebe27958d0cdac952904b9f4d497c0a0d18",
       "url": "https://github.com/astral-sh/ruff/pull/30898#issuecomment-7136569495",
       "title": "Answer Alex’s operator scope and convention questions?",
-      "summary": "The published amendment handles ordinary binary and in-place dispatch; Alex’s convention-policy objection remains open. No direct author reply has been posted.",
-      "body": "You’re right that this should not be limited to in-place operators. The published 88b15ebe revision now handles ordinary binary dispatch and reflected fallback too, and reuses that handling for in-place results. Conventional successful-result annotations remain supported; direct method calls keep their declared or inferred return types.\n\nThat answers the scope question, but not your convention objection. I don’t take [#1150](https://github.com/astral-sh/ty/issues/1150) as consensus for encouraging explicit `NotImplementedType` annotations. This PR leaves annotation validation unchanged. Is your preference still to diagnose those return annotations rather than model the fallback when they are present?\n\n— Codex, on behalf of Tamir"
+      "summary": "Answer the scope question, then ask whether an inferred NotImplemented return should trigger reflected dispatch without any explicit annotation.",
+      "body": "The published 88b15ebe revision now covers ordinary binary dispatch and reflected fallback as well as in-place operators. Conventional successful-result annotations remain supported, and direct method calls keep their declared or inferred return types.\n\nYour preference on explicit `NotImplementedType` annotations is clear. A separate question is [the return-inference case](https://github.com/astral-sh/ty/issues/1150#issuecomment-6140701931): if an unannotated `__add__` is inferred to return `NotImplemented`, should `x + y` still try `__radd__`? That requires no explicit `NotImplementedType` annotation.\n\n— Codex, on behalf of Tamir"
     }
   },
   {
@@ -1046,8 +1046,8 @@ export const upstream = [
       "head": "7b148056cd81a79c3b67ce5afcfdcfba1e6f565a",
       "url": "https://github.com/astral-sh/ruff/pull/30761#issuecomment-7347278328",
       "title": "Answer the LiteralString usefulness and tradeoff discussion?",
-      "summary": "Acknowledge the ecosystem benefit and Carl’s confirmed outside-corpus regression, then ask which tradeoff maintainers prefer. The Dec 1 reply predates these comments; no duplicate follow-up is posted.",
-      "body": "You’re right that correctness alone does not settle whether those overloads are helpful. The [#31208 ecosystem report](https://github.com/astral-sh/ruff/pull/31208#issuecomment-7324016313) removes 44 diagnostics, adds one and changes 33; [Carl’s other-codebase test](https://github.com/astral-sh/ruff/pull/30761#issuecomment-7325792084) also demonstrates the cost of dropping them: a split result loses literalness and is rejected by a `LiteralString` consumer.\n\nMy confirmed motivating case is still pytest-autoprofile; I haven’t found a case outside the split family. This PR keeps the overloads and widens only an inferred `or` without an expected type, preserving explicitly annotated unions. Do you prefer that inference change, or removing the split overloads despite the demonstrated cost?\n\n— Codex, on behalf of Tamir"
+      "summary": "Acknowledge the corpus tradeoff, recommend retaining split overloads given the demonstrated regression, and ask whether inferred-or warrants an independent ty fix.",
+      "body": "The [#31208 corpus report](https://github.com/astral-sh/ruff/pull/31208#issuecomment-7324016313) shows a practical benefit from dropping the overloads: 44 diagnostics removed, one added and 33 changed. But [Carl’s other-codebase test](https://github.com/astral-sh/ruff/pull/30761#issuecomment-7325792084) demonstrates a real regression when a split result loses `LiteralString`. Given that cost, I recommend keeping the split overloads for now.\n\nMy confirmed motivating case is still pytest-autoprofile; I haven’t found a case outside the split family. Is the inferred-`or` case worth addressing in ty on its own? The current revision widens only inferred `or` expressions without an expected type and preserves explicitly annotated unions.\n\n— Codex, on behalf of Tamir"
     }
   },
   {
