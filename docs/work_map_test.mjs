@@ -218,17 +218,33 @@ for (const item of [...projects, ...additionalProjects]) {
   assert.equal(Boolean(node.github), Boolean(observed), 'Curated prose must not manufacture provider observations');
   if (item.settledReviews) {
     assert.deepEqual(node.settledReviews, item.settledReviews);
-    assert.equal((await tracker.renderDecisionLinks(node)).length, 0);
+    if (item.contributorReview?.status !== 'pending')
+      assert.equal((await tracker.renderDecisionLinks(node)).length, 0);
     const links = await tracker.renderSettledLinks(node);
     const delivered = links.find(link => link.label === 'Read delivered amendment range-diff');
     const reader = new URL(delivered.url);
     assert.deepEqual(await tracker.findDraft(node, reader.searchParams.get('draft')), item.settledReviews[0]);
   }
-  assert.equal(node.followup.sourceHead, item.head);
-  assert.equal(node.followup.nextAction, item.nextAction);
-  if (!observed || observed.head === item.head && !['closed', 'merged'].includes(observed.status))
-    assert.ok(tracker.attentionReasons(node, 'tamird').some(reason => reason.id === 'agent-recorded-followup'));
-  else assert.ok(!tracker.attentionReasons(node, 'tamird').some(reason => reason.id === 'agent-recorded-followup'), 'Recorded follow-ups belong to their source head');
+  if (item.contributorReview) {
+    assert.deepEqual(node.contributorReview, item.contributorReview);
+    if (item.contributorReview.status === 'pending') {
+      const links = await tracker.renderDecisionLinks(node);
+      assert.equal(links.length, 2, 'A community amendment retains its reader and native commit links');
+      assert.equal(links[1].url, item.contributorReview.url);
+      const reader = new URL(links[0].url);
+      assert.deepEqual(await tracker.findDraft(node, reader.searchParams.get('draft')), item.contributorReview);
+      assert.ok(tracker.attentionReasons(node, 'tamird').some(reason => reason.owner === 'user'));
+    }
+  }
+  if (item.contributorReview?.status === 'pending') {
+    assert.equal(node.followup, undefined, 'A pending contributor decision has no duplicate agent task');
+  } else {
+    assert.equal(node.followup.sourceHead, item.head);
+    assert.equal(node.followup.nextAction, item.nextAction);
+    if (!observed || observed.head === item.head && !['closed', 'merged'].includes(observed.status))
+      assert.ok(tracker.attentionReasons(node, 'tamird').some(reason => reason.id === 'agent-recorded-followup'));
+    else assert.ok(!tracker.attentionReasons(node, 'tamird').some(reason => reason.id === 'agent-recorded-followup'), 'Recorded follow-ups belong to their source head');
+  }
 }
 const renderedReviewLinks = [];
 for (const item of upstream) {

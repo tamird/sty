@@ -11230,7 +11230,8 @@ export const ruffForwardAudit = {
     "realCorpusFailed": 0,
     "realCorpusFixtureChanges": 0,
     "communityChecksExecuted": 20,
-    "communityRefreshPublished": true
+    "communityRefreshPublished": true,
+    "historical": true
   },
   "upstreamOnlyChanges": [
     {
@@ -11246,5 +11247,120 @@ export const ruffForwardAudit = {
         }
       ]
     }
-  ]
+  ],
+  "subsequentIntegration": {
+    "previousCandidate": "07a4f30c36d8f27455d2785f9abef566e0bf3641",
+    "candidate": "0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e",
+    "upstreamBase": "75fabee2e0a069b6bf5a1af4226025afa0324fa5",
+    "scope": "Four subsequent commits are recorded separately from the frozen source inventory above. These nine exact changed paths do not relabel or extend its per-hunk semantic review.",
+    "commits": [
+      {
+        "revision": "928316fb0471779f50fb65f7041c6642bd241ff1",
+        "title": "Match Bazel rustfmt to the Rust toolchain"
+      },
+      {
+        "revision": "dbc06125f26a88be999a3464cfb65240e158129a",
+        "title": "Backport ty's exception alias handling"
+      },
+      {
+        "revision": "8d39f330dd6871b3c96c1325ad7d41c00d77efad",
+        "title": "Backport ty's literal-union TypedDict.get overload filter"
+      },
+      {
+        "revision": "0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e",
+        "title": "Use ty's deterministic call-key dependency check"
+      }
+    ],
+    "paths": [
+      {
+        "path": "MODULE.bazel",
+        "previousBlob": "8f074e5a4f8a88f4645471981e8ad9f89449a633",
+        "candidateBlob": "8b7de6d589e4ae4af9f420c9def0a3313cf0838d",
+        "diffSHA256": "a7109791343076b6c4f888159c77c548fafbac6628fc10975121b42f33c8d0de",
+        "url": "https://github.com/tamird/ruff/blob/0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e/MODULE.bazel"
+      },
+      {
+        "path": "crates/ruff_benchmark/benches/ty.rs",
+        "previousBlob": "1a65f0ffaada09a98e8bfbb1a8ace6dd2af0bbb5",
+        "candidateBlob": "56c817c334b8d542d755fb77351430610e2a1a2f",
+        "diffSHA256": "c8bcf4254cfe9794ec578591c1b276c76fde1e12b6860e73f0c066f6fa0d8b9c",
+        "url": "https://github.com/tamird/ruff/blob/0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e/crates/ruff_benchmark/benches/ty.rs"
+      },
+      {
+        "path": "crates/ty_python_core/src/predicate.rs",
+        "previousBlob": "8a651f8702349f98da18d02dc27df1639f83a52e",
+        "candidateBlob": "b0072e2985c85a88d8f3a8b9e238f2a36293457b",
+        "diffSHA256": "a62b7e1940899a8827cbca9ca971295962e7d9e3fb4b235def8ae102721bf0bd",
+        "url": "https://github.com/tamird/ruff/blob/0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e/crates/ty_python_core/src/predicate.rs"
+      },
+      {
+        "path": "crates/ty_python_semantic/resources/mdtest/exception/basic.md",
+        "previousBlob": "6c97f2db44e486b8df9c001f3a9c5ca509b0e460",
+        "candidateBlob": "ba91e67e75d1e74da2b5bc54e41527f104e7763c",
+        "diffSHA256": "a0322efb62a078f256ed8c83531f502694d695259574c435f2578b860d36ce48",
+        "url": "https://github.com/tamird/ruff/blob/0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e/crates/ty_python_semantic/resources/mdtest/exception/basic.md"
+      },
+      {
+        "path": "crates/ty_python_semantic/resources/mdtest/typed_dict.md",
+        "previousBlob": "3815e7796ec150660d9c0e24f4875b0356ea4ede",
+        "candidateBlob": "03de0347f08dc98a1ac7ff84bcbb18872efc85a8",
+        "diffSHA256": "c83566d6a644aa45e2205764d16db32c8804f06c483359da277f2b36593b1ea6",
+        "url": "https://github.com/tamird/ruff/blob/0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e/crates/ty_python_semantic/resources/mdtest/typed_dict.md"
+      },
+      {
+        "path": "crates/ty_python_semantic/src/reachability.rs",
+        "previousBlob": "5cee94701c3a2d6ba041310aa9862f24d7a98fe9",
+        "candidateBlob": "333471a538efca52241a14be52286f1801f9ddd8",
+        "diffSHA256": "1f84aa79cbce4b44d3b65c287e533bc7c8593a0b0855dccd6731b61652d5b69b",
+        "url": "https://github.com/tamird/ruff/blob/0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e/crates/ty_python_semantic/src/reachability.rs"
+      },
+      {
+        "path": "crates/ty_python_semantic/src/types/call/bind.rs",
+        "previousBlob": "1b0083a9fd4a82650ffd2390cd0ebc6c2478ed4b",
+        "candidateBlob": "e204ab362bc08bc6b4c5765357141d0f05d23acd",
+        "diffSHA256": "492030dc4e81931fd59b439a6a718651decc5aad5210b59b5bd458d0ce176356",
+        "url": "https://github.com/tamird/ruff/blob/0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e/crates/ty_python_semantic/src/types/call/bind.rs"
+      },
+      {
+        "path": "crates/ty_python_semantic/src/types/infer/builder.rs",
+        "previousBlob": "c113fadc12f327faf94a2bf522bb476c8f374353",
+        "candidateBlob": "2abb0f7274d71cae2d45b677177f9a112a79d6be",
+        "diffSHA256": "dde1704c85815ad969ea47aeb494d3c11033b974f6a70f0a677e733ce33e7c0e",
+        "url": "https://github.com/tamird/ruff/blob/0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e/crates/ty_python_semantic/src/types/infer/builder.rs"
+      },
+      {
+        "path": "crates/ty_python_semantic/src/types/infer/tests.rs",
+        "previousBlob": "be885621e1fccbb70c93489d3fbebae4dff36676",
+        "candidateBlob": "123d0ede805a357c08fdfcd0a3a2a760662f8ab3",
+        "diffSHA256": "0b45279c824e1750ef275e1ac4f39da2f5af27ad7491a0910266d74b061db144",
+        "url": "https://github.com/tamird/ruff/blob/0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e/crates/ty_python_semantic/src/types/infer/tests.rs"
+      }
+    ],
+    "qualification": {
+      "candidateURL": "https://app.buildbuddy.io/invocation/2d82533e-2403-4ffa-8bbf-bfbec6c7f380",
+      "parent": "928316fb0471779f50fb65f7041c6642bd241ff1",
+      "parentURL": "https://app.buildbuddy.io/invocation/bf706464-758f-4e6b-a802-1a3942877ddf",
+      "markdownFixtures": 538,
+      "markdownPassed": 507,
+      "markdownFailed": 31,
+      "identicalFullFailureBodies": 31,
+      "otherTargetsPassed": 6,
+      "otherTargets": [
+        "core units",
+        "semantic units",
+        "IDE units",
+        "formatting",
+        "strict Clippy",
+        "Markdown inventory"
+      ],
+      "fullMarkdownQualified": false,
+      "styRevision": "bb64d86f857c970d18b73b8255a40106fbf813ce",
+      "styTestsURL": "https://app.buildbuddy.io/invocation/60e92178-a71e-43c7-821a-1f165ac5de0b",
+      "styBuildURL": "https://app.buildbuddy.io/invocation/8ec9bdba-98e6-4a99-8c16-b315ec60e33e",
+      "styTestTargetsPassed": 10,
+      "styBuildTargetsPassed": 37,
+      "corpusRerun": false,
+      "communityRefreshComplete": false
+    }
+  }
 };
