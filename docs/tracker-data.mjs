@@ -22,6 +22,7 @@ export function buildRegistry({ projects, additionalProjects, upstream, goals, b
       followup: { owner: 'Agent', sourceHead: item.head, nextAction: item.nextAction },
     }),
     ...(item.contributorReview ? { contributorReview: item.contributorReview } : {}),
+    ...(item.refinement ? { refinement: item.refinement } : {}),
     ...(item.settledReviews ? { settledReviews: item.settledReviews } : {}),
   }));
   const edges = [];

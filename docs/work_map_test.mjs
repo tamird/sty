@@ -231,6 +231,13 @@ for (const item of [...projects, ...additionalProjects]) {
       const links = await tracker.renderDecisionLinks(node);
       assert.equal(links.length, 2, 'A community amendment retains its reader and native commit links');
       assert.equal(links[1].url, item.contributorReview.url);
+      if (item.refinement) {
+        assert.deepEqual(node.refinement, item.refinement);
+        const { before, after } = item.refinement;
+        assert.equal(tracker.refinementComparison(node, node.contributorReview).command,
+          `git range-diff ${before.base}..${before.head} ${after.base}..${after.head}`,
+          'Copying a series amendment must compare both complete recorded ranges');
+      }
       const reader = new URL(links[0].url);
       assert.deepEqual(await tracker.findDraft(node, reader.searchParams.get('draft')), item.contributorReview);
       assert.ok(tracker.attentionReasons(node, 'tamird').some(reason => reason.owner === 'user'));
