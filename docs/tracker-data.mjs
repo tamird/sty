@@ -36,7 +36,10 @@ export function buildRegistry({ projects, additionalProjects, upstream, goals, b
     number: item.number, title: item.title, group: 'bazel', status: 'Feedback filed',
     url: `https://github.com/bazelbuild/bazel/issues/${item.number}`,
     summary: `${item.summary}\n\n${item.nextAction}\n\n${item.retest?.summary || `The issue is ${item.state}; its original reproduction has not been rerun against current Bazel.`}`,
-    evidence: item.retest ? [{ label: 'Current Bazel reproduction', url: item.retest.url }] : [],
+    evidence: (item.retest ? [{ label: item.retest.label || 'Current Bazel reproduction', url: item.retest.url }] : [])
+      .concat(item.evidence || []),
+    ...(item.contributorReview ? { contributorReview: item.contributorReview } : {}),
+    ...(item.settledReviews ? { settledReviews: item.settledReviews } : {}),
   });
   for (const item of upstream) {
     const node = item.number ? {

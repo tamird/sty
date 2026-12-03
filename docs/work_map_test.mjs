@@ -424,10 +424,24 @@ for (const item of bazelFeedback) {
   const receipt = generated.snapshot.issues[id];
   assert.equal(receipt.githubState, item.state);
   assert.ok(tracker.status({ ...node, ...receipt }).startsWith(`Issue ${item.state}`));
-  assert.ok(tracker.historical({ ...node, ...receipt, githubState: 'closed' }), 'Closed issues become history through provider state');
+  assert.ok(tracker.historical({ ...node, ...receipt, githubState: 'closed', contributorReview: undefined }),
+    'Closed issues without pending decisions become history through provider state');
   assert.equal(receipt.checkedAt, bazelFeedbackObservedAt);
   assert.ok(Date.parse(receipt.updatedAt) <= Date.parse(receipt.checkedAt));
   assert.equal(receipt.githubStateReason, undefined, 'Unknown closure reason must stay absent');
+  if (item.contributorReview)
+    assert.deepEqual(node.contributorReview, item.contributorReview, 'Issues retain their exact decision text');
+  if (item.contributorReview?.kind === 'reply' && item.contributorReview.status === 'pending') {
+    assert.ok(tracker.attentionReasons(node, 'tamird').some(reason => reason.id === 'post-reply'));
+    assert.ok(!tracker.historical({ ...node, ...receipt, githubState: 'closed' }),
+      'A pending reply remains actionable even if its issue closes');
+    const links = await tracker.renderDecisionLinks(node);
+    const reader = new URL(links[0].url);
+    assert.equal(decodeURIComponent(reader.hash.slice(1)), id, 'The reply reader keeps the Bazel issue identity');
+    assert.deepEqual(await tracker.findDraft(node, reader.searchParams.get('draft')), item.contributorReview);
+    assert.equal(links[1].url, item.contributorReview.url, 'Reply context is the exact maintainer comment');
+  }
+  if (item.settledReviews) assert.deepEqual(node.settledReviews, item.settledReviews);
 }
 const incompleteIssues = structuredClone(generated.snapshot);
 delete incompleteIssues.issues[`issue:bazelbuild/bazel:${bazelFeedback[0].number}`];

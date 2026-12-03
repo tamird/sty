@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-03T21:17:06.391201+00:00';
+export const reviewedAt = '2026-12-03T21:23:27.095770+00:00';
 
 export const projects = [
  {name:"Bazel Skylib",nextAction:"Prepare the qualified contribution for maintainer review.",repo:"bazelbuild/bazel-skylib",number:641,head:"0d67032913356f4e43f700a5e04b1efa20af96ae",draft:true,summary:"Helper, collection, partial, provider and rule contracts.",checks:"RBE 14d05b98: 88 root files and five Gazelle files pass with zero errors (two root warnings).",followup:"The qualified Sty 14d05b98 workflow update is published. GitHub CI and review observations are recorded separately below.",dependencies:[['Skylib #643','https://github.com/bazelbuild/bazel-skylib/pull/643'],['Skylib #647','https://github.com/bazelbuild/bazel-skylib/pull/647'],['Skylib #644','https://github.com/bazelbuild/bazel-skylib/pull/644']],evidence:[{"label": "14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -1589,10 +1589,33 @@ export const bazelFeedback = [
   {
     "number": 32377,
     "title": "Reference a provider type without introducing a load cycle",
-    "summary": "DirectoryInfo helpers cannot load their calling provider module only for annotations without a cycle; moving a provider changes its defining-label identity.",
+    "summary": "The Skylib example is resolved by ordinary acyclic loads: DirectoryInfo is already defined in providers.bzl; its constructor passes a plain struct into the helpers. Moving helper implementations alongside the provider preserves the public provider and constructor load paths.",
     "state": "open",
     "updatedAt": "2026-11-13T19:25:41Z",
-    "nextAction": "Retest the published reproduction on current Bazel before proposing follow-up feedback."
+    "nextAction": "Review the exact correction before any public posting. The issue remains open; no closure is proposed.",
+    "retest": {
+      "label": "Qualified acyclic rewrite: all 12 directory/glob/subdirectory tests pass",
+      "summary": "The qualified rewrite keeps DirectoryInfo and create_directory_info at their original public load path while relocating the helper implementations. All 12 native directory, glob and subdirectory tests pass. This corrects the reported Skylib example; it does not establish a remaining language limitation.",
+      "url": "https://app.buildbuddy.io/invocation/a8eef767-3505-4739-939a-bb6b2e47d094"
+    },
+    "evidence": [
+      {
+        "label": "Immutable provider and constructor implementation",
+        "url": "https://github.com/bazelbuild/bazel-skylib/blob/bce8d7f8de2e48033e771f9ccdd721edf9df84e8/rules/directory/providers.bzl#L17-L37"
+      },
+      {
+        "label": "Documented public constructor and load path",
+        "url": "https://github.com/bazelbuild/bazel-skylib/blob/bce8d7f8de2e48033e771f9ccdd721edf9df84e8/docs/directory_providers_doc.md#L32-L39"
+      }
+    ],
+    "contributorReview": {
+      "kind": "reply",
+      "status": "pending",
+      "url": "https://github.com/bazelbuild/bazel/issues/32377#issuecomment-6862751258",
+      "title": "Post the verified Skylib load-cycle correction?",
+      "summary": "Acknowledge the provider/helper misunderstanding and the qualified acyclic rewrite, with all 12 native tests passing. Approves only the exact reply; no comment or issue closure has occurred.",
+      "body": "I checked Skylib again. `DirectoryInfo` is already defined in `providers.bzl`. Its constructor passes a plain `struct` to the path and glob helpers before building the provider, so I was wrong about the helpers needing a `DirectoryInfo` parameter. The directory entries they return can be `DirectoryInfo` instances.\n\nI tried moving the helper implementations alongside the provider and keeping both `DirectoryInfo` and `create_directory_info` at their original load path. All 12 directory, glob, and subdirectory tests passed. That resolves the Skylib example with ordinary acyclic loads. Thanks for pointing this out.\n\nCodex for Tamir."
+    }
   },
   {
     "number": 32370,
