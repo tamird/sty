@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-03T15:07:33.465619+00:00';
+export const reviewedAt = '2026-12-03T15:39:07.144267+00:00';
 
 export const projects = [
  {name:"Bazel Skylib",nextAction:"Prepare the qualified contribution for maintainer review.",repo:"bazelbuild/bazel-skylib",number:641,head:"0d67032913356f4e43f700a5e04b1efa20af96ae",draft:true,summary:"Helper, collection, partial, provider and rule contracts.",checks:"RBE 14d05b98: 88 root files and five Gazelle files pass with zero errors (two root warnings).",followup:"The qualified Sty 14d05b98 workflow update is published. GitHub CI and review observations are recorded separately below.",dependencies:[['Skylib #643','https://github.com/bazelbuild/bazel-skylib/pull/643'],['Skylib #647','https://github.com/bazelbuild/bazel-skylib/pull/647'],['Skylib #644','https://github.com/bazelbuild/bazel-skylib/pull/644']],evidence:[{"label": "14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -53,7 +53,7 @@ export const upstream = [
     "title": "[ty] Honor the source type reported by the system",
     "state": "Submitted",
     "source": "b334b458355d3df7659e8f872603d58184dfd96e",
-    "summary": "Honor the System answer for parsing and semantic analysis, with a separate filename classifier for fallback and Python import pairing. The amendment fixes untitled virtual .pyi fallback and preserves raw virtual .ipynb text without decoding it as notebook JSON. Tamir approved this exact head; it is submitted as ready Ruff #31322 (one commit, six files).",
+    "summary": "PR #31322 still publishes approved b334b458; cargo-hawk failed because from_extension lost its cross-crate caller. Qualified fork 05d1e81 restores native extension fallback in one function and awaits Tamir approval before updating the PR.",
     "qualifiedBase": "fbabe4c5e1cecd9d5df65c027a4bfb81606a578a",
     "qualifiedHead": "b334b458355d3df7659e8f872603d58184dfd96e",
     "qualifiedCommitCount": 1,
@@ -61,6 +61,18 @@ export const upstream = [
     "qualification": {
       "summary": "Native notebook/reopen, parsed virtual-text, stub/source invalidation and virtual .pyi probes pass, along with six broad native targets and 752 Sty tests (140 CLI, 612 IDE). Those native and Sty runs differ from the final commit only by an explanatory resolver comment; exact-final style passes separately. Against fbabe4c5, matched optimized tomllib measurements were 46.044→46.405 ms cold (+0.78%) and 1.9433→1.9594 ms incremental (+0.83%); both AB/BA pairs slowed. This is one workload, not a general performance result.",
       "evidence": [
+        {
+          "label": "Pending exact cargo-hawk repair candidate",
+          "url": "https://github.com/tamird/ruff/commit/05d1e81b9ee51e8971f5ba831fce8e20e686dc5b"
+        },
+        {
+          "label": "Candidate ruff_db unit target passes",
+          "url": "https://app.buildbuddy.io/invocation/2eb4260c-87c8-49b7-8341-ef211af1a262"
+        },
+        {
+          "label": "Candidate formatting/precommit pass",
+          "url": "https://app.buildbuddy.io/invocation/45518888-14f9-492d-97e3-c2af50dc0299"
+        },
         {
           "label": "Submitted ready PR #31322",
           "url": "https://github.com/astral-sh/ruff/pull/31322"
@@ -105,13 +117,12 @@ export const upstream = [
     },
     "refinement": {
       "before": {
-        "head": "133d250a1cce7043bf896bf5fb2d4c3194084d62"
+        "head": "b334b458355d3df7659e8f872603d58184dfd96e"
       },
       "after": {
-        "head": "b334b458355d3df7659e8f872603d58184dfd96e"
+        "head": "05d1e81b9ee51e8971f5ba831fce8e20e686dc5b"
       }
     },
-    "nextAction": "Monitor Ruff #31322 checks and maintainer feedback; preserve the approved exact-head review record.",
     "number": 31322,
     "settledReviews": [
       {
@@ -127,7 +138,17 @@ export const upstream = [
         "postedURL": "https://github.com/astral-sh/ruff/pull/31322",
         "postedAt": "2026-12-03T14:55:32Z"
       }
-    ]
+    ],
+    "contributorReview": {
+      "kind": "amendment",
+      "status": "pending",
+      "head": "05d1e81b9ee51e8971f5ba831fce8e20e686dc5b",
+      "baseHead": "b334b458355d3df7659e8f872603d58184dfd96e",
+      "url": "https://github.com/tamird/ruff/commit/05d1e81b9ee51e8971f5ba831fce8e20e686dc5b",
+      "title": "Update #31322 with the cargo-hawk fallback repair?",
+      "summary": "Restore the native extension-based filename fallback in one function; ruff_db and style pass. Cargo-hawk has not been rerun on the candidate. The live PR remains b334b458.",
+      "body": "PR #31322 still publishes `b334b458`. Its cargo-hawk job reports that `PySourceType::from_extension` has no reachable caller outside ruff_python_ast. This replacement changes only `FilePath::source_type`: use each native path extension with the existing public from_extension API, preserving vendored Stub classification. This restores the parent’s filename fallback behavior and a real cross-crate caller without changing API visibility. The System override and its file-revision dependency remain unchanged.\n\nExact 05d1e81 passes the full ruff_db unit target and formatting/precommit checks on RBE. Earlier broad native and Sty qualification belongs to b334 and was not repeated. Cargo-hawk has not been rerun on this candidate; its upstream result is still required after any approved PR update. No new tests or benchmark claim.\n\n[ruff_db qualification](https://app.buildbuddy.io/invocation/2eb4260c-87c8-49b7-8341-ef211af1a262) · [Style checks](https://app.buildbuddy.io/invocation/45518888-14f9-492d-97e3-c2af50dc0299).\n\nApprove replacing the published head with this exact fork commit? The live PR is unchanged.\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 b334b458355d3df7659e8f872603d58184dfd96e^! 05d1e81b9ee51e8971f5ba831fce8e20e686dc5b^!\n```\n\n```diff\n1:  b334b45835 ! 1:  05d1e81b9e [ty] Honor the source type reported by the system\n    @@ crates/ruff_db/src/files/path.rs: impl FilePath {\n      \n     +    /// Returns the source type implied by the path, without editor overrides.\n     +    pub fn source_type(&self) -> PySourceType {\n    -+        if self.is_vendored_path() {\n    -+            PySourceType::Stub\n    -+        } else {\n    -+            PySourceType::from(self.as_str())\n    -+        }\n    ++        let extension = match self {\n    ++            FilePath::System(path) => path.extension(),\n    ++            FilePath::SystemVirtual(path) => path.extension(),\n    ++            FilePath::Vendored(_) => return PySourceType::Stub,\n    ++        };\n    ++        extension.map_or(PySourceType::Python, PySourceType::from_extension)\n     +    }\n     +\n          #[must_use]\n```\n\nDeveloped with Codex assistance."
+    }
   },
   {
     "id": "intersection-attribute-presence",
@@ -986,15 +1007,19 @@ export const upstream = [
     "ref": "review/iteration-extraction-investigation",
     "title": "[ty] Preserve literals in loop unpacking",
     "state": "Submitted",
-    "source": "50c072ba534604a0f69f0f4645f2441974201271",
-    "summary": "PR #30848 now publishes 50c072, the one-line visibility repair of approved 6f413cc6. Shared sequence extraction and the uniform List/Tuple promotion policy are unchanged.",
-    "qualifiedBase": "7d1b1355ef43bc9169ec5743667ca2a6cdbde2dc",
-    "qualifiedHead": "50c072ba534604a0f69f0f4645f2441974201271",
+    "source": "cd6d657fcae14939781847ae3f12d7d66784ae34",
+    "summary": "PR #30848 now publishes cd6d657f after a mechanical rebase of the delivered visibility repair. The provider snapshot records current-head CI separately; no new user decision or new benchmark qualification is claimed.",
+    "qualifiedBase": "bbc17f6c6dae286c6e6aa61fd13fad9e222ce494",
+    "qualifiedHead": "cd6d657fcae14939781847ae3f12d7d66784ae34",
     "qualifiedCommitCount": 1,
-    "qualifiedURL": "https://github.com/tamird/ruff/commit/50c072ba534604a0f69f0f4645f2441974201271",
+    "qualifiedURL": "https://github.com/tamird/ruff/commit/cd6d657fcae14939781847ae3f12d7d66784ae34",
     "qualification": {
-      "summary": "Current 50c072 removes only helper visibility and passes semantic 515 (35 ignored), canonical hooks, formatting and strict Clippy. Python behavior and tests are unchanged; exact 6f retains the prior 532 Markdown, native and style proof. The measured benchmark remains exact 6f versus direct upstream parent 7d1: List 60.20 to 15.61 ms and Tuple 56.78 to 15.24 ms (one 256-pair shape, same-worker ABBA, 30 samples/run). The visibility-only head was not measured. The older 31bf comparison is historical. No general speedup or network-mode qualification is claimed.",
+      "summary": "Current cd6d657f is the mechanically rebased delivery; current GitHub checks are recorded separately. Current 50c072 removes only helper visibility and passes semantic 515 (35 ignored), canonical hooks, formatting and strict Clippy. Python behavior and tests are unchanged; exact 6f retains the prior 532 Markdown, native and style proof. The measured benchmark remains exact 6f versus direct upstream parent 7d1: List 60.20 to 15.61 ms and Tuple 56.78 to 15.24 ms (one 256-pair shape, same-worker ABBA, 30 samples/run). The visibility-only head was not measured. The older 31bf comparison is historical. No general speedup or network-mode qualification is claimed.",
       "evidence": [
+        {
+          "label": "Delivered mechanical rebase cd6d657f",
+          "url": "https://github.com/tamird/ruff/commit/cd6d657fcae14939781847ae3f12d7d66784ae34"
+        },
         {
           "label": "Delivered 50c072 visibility-only repair",
           "url": "https://github.com/tamird/ruff/commit/50c072ba534604a0f69f0f4645f2441974201271"
@@ -1067,10 +1092,10 @@ export const upstream = [
     },
     "refinement": {
       "before": {
-        "head": "6f413cc6e6675225ce6f30e3e49c82f3929644fd"
+        "head": "50c072ba534604a0f69f0f4645f2441974201271"
       },
       "after": {
-        "head": "50c072ba534604a0f69f0f4645f2441974201271"
+        "head": "cd6d657fcae14939781847ae3f12d7d66784ae34"
       }
     },
     "number": 30848,
@@ -1093,9 +1118,21 @@ export const upstream = [
         "url": "https://github.com/tamird/ruff/commit/50c072ba534604a0f69f0f4645f2441974201271",
         "postedURL": "https://github.com/astral-sh/ruff/pull/30848",
         "title": "Delivered visibility repair of the approved loop contribution",
-        "summary": "Delivered the one-line private-visibility CI repair of the 6f contribution under its existing approval; Tamir\u2019s exact approval remains recorded on 6f.",
+        "summary": "Delivered the one-line private-visibility CI repair of the 6f contribution under its existing approval; Tamir’s exact approval remains recorded on 6f.",
         "body": "PR #30848 now publishes `50c072ba`, the visibility-only repair of approved `6f413cc6`. It removes `pub(super)` from an iteration helper whose uses are all in the same module. Python behavior, tests and benchmark code are unchanged. This is authorized delivery of the approved contribution, not a new exact-head user approval.\n\nThe visibility repair passes semantic 515 (35 ignored), canonical hooks, formatting and strict Clippy. The original 6f native and all-532-Markdown qualification remains applicable to the unchanged behavior. [Repair qualification](https://app.buildbuddy.io/invocation/e0223e27-df23-4576-a308-6d5458e56199). The direct upstream-parent benchmark measured exact 6f against 7d1: List 60.20 to 15.61 ms and Tuple 56.78 to 15.24 ms in one 256-pair same-worker ABBA workload. The later visibility-only head was not measured; no general performance claim is made. [Measurements](https://app.buildbuddy.io/invocation/088bcff0-12dc-4ac7-8006-3783c004ef8d).\n\n## Changes from the approved contribution\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 7d1b1355ef43bc9169ec5743667ca2a6cdbde2dc..6f413cc6e6675225ce6f30e3e49c82f3929644fd 7d1b1355ef43bc9169ec5743667ca2a6cdbde2dc..50c072ba534604a0f69f0f4645f2441974201271\n```\n\n```diff\n1:  6f413cc6e6 ! 1:  50c072ba53 [ty] Preserve literals in loop unpacking\n    @@ crates/ty_python_semantic/src/types/iteration.rs: pub(crate) fn extract_fixed_le\n      }\n      \n      impl<'db> Type<'db> {\n    +@@ crates/ty_python_semantic/src/types/iteration.rs: impl<'db> Type<'db> {\n    +         self.try_iterate_with_mode(db, env, EvaluationMode::Sync)\n    +     }\n    + \n    +-    pub(super) fn try_iterate_with_mode(\n    ++    fn try_iterate_with_mode(\n    +         self,\n    +         db: &'db dyn Db,\n    +         env: &ProgramEnvironment<'db>,\n     \n      ## crates/ty_python_semantic/src/types/unpacker.rs ##\n     @@ crates/ty_python_semantic/src/types/unpacker.rs: use ruff_python_ast::{self as ast, AnyNodeRef};\n```\n\n[Read the delivered commit](https://github.com/tamird/ruff/commit/50c072ba534604a0f69f0f4645f2441974201271).",
         "outcome": "posted"
+      },
+      {
+        "kind": "amendment",
+        "status": "settled",
+        "head": "cd6d657fcae14939781847ae3f12d7d66784ae34",
+        "baseHead": "6f413cc6e6675225ce6f30e3e49c82f3929644fd",
+        "url": "https://github.com/tamird/ruff/commit/cd6d657fcae14939781847ae3f12d7d66784ae34",
+        "postedURL": "https://github.com/astral-sh/ruff/pull/30848",
+        "outcome": "posted",
+        "title": "Delivered mechanical rebase of the approved loop contribution",
+        "summary": "Mechanical rebase of the delivered visibility repair, under existing approval; no new exact-head user approval is claimed.",
+        "body": "PR #30848 publishes cd6d657f. This mechanically rebases the delivered 50c072 visibility repair onto current upstream. Earlier source and benchmark receipts retain their original head scope; fresh public CI is recorded separately.\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 50c072ba534604a0f69f0f4645f2441974201271^! cd6d657fcae14939781847ae3f12d7d66784ae34^!\n```\n\n```diff\n1:  50c072ba53 ! 1:  cd6d657fca [ty] Preserve literals in loop unpacking\n    @@ crates/ty_python_semantic/resources/mdtest/unpacking.md: def _(arg: tuple[tuple[\n     \n      ## crates/ty_python_semantic/src/types/infer/builder.rs ##\n     @@ crates/ty_python_semantic/src/types/infer/builder.rs: use crate::types::infer::{\n    -     TypeAndRange, TypeExpressionFlags, infer_statement_types, nearest_enclosing_class,\n    -     nearest_enclosing_function, original_class_type,\n    +     TypeAndRange, TypeContextKind, TypeExpressionFlags, infer_statement_types,\n    +     nearest_enclosing_class, nearest_enclosing_function, original_class_type,\n      };\n     +use crate::types::iteration::iterable_element_type;\n      use crate::types::match_pattern::{ClassPatternPositionalResult, class_pattern_positional_result};\n    @@ crates/ty_python_semantic/src/types/infer/builder.rs: use crate::types::typevar:\n      use crate::types::visitor::any_over_type_expanding_aliases;\n      use crate::types::{\n     @@ crates/ty_python_semantic/src/types/infer/builder.rs: use crate::types::{\n    -     SentinelInstance, Signature, SpecialFormType, SubclassOfType, Type, TypeAliasType,\n    -     TypeAndQualifiers, TypeContext, TypeQualifiers, TypeVarBoundOrConstraints, TypeVarKind,\n    -     TypeVarVariance, TypingModule, UnionAccumulator, UnionBuilder, UnionType, any_over_type,\n    --    binding_type, extract_fixed_length_iterable_element_types, infer_complete_scope_types,\n    --    infer_scope_types, is_discarded_dict_key_assignment, todo_type,\n    -+    binding_type, infer_complete_scope_types, infer_scope_types, is_discarded_dict_key_assignment,\n    -+    todo_type,\n    +     SubclassOfType, Type, TypeAliasType, TypeAndQualifiers, TypeContext, TypeQualifiers,\n    +     TypeVarBoundOrConstraints, TypeVarKind, TypeVarVariance, TypingModule, UnionAccumulator,\n    +     UnionBuilder, UnionType, any_over_type, binding_type,\n    +-    extract_fixed_length_iterable_element_types, infer_complete_scope_types, infer_scope_types,\n    +-    is_discarded_dict_key_assignment, todo_type,\n    ++    infer_complete_scope_types, infer_scope_types, is_discarded_dict_key_assignment, todo_type,\n      };\n      use crate::{AnalysisSettings, Db, DisplaySettings, FxIndexSet, FxOrderSet, SemanticModel};\n      use ty_python_core::ast_ids::PlaceUse;\n    @@ crates/ty_python_semantic/src/types/infer/builder.rs: impl<'db, 'ast> TypeInfere\n              };\n      \n     @@ crates/ty_python_semantic/src/types/infer/builder.rs: impl<'db, 'ast> TypeInferenceBuilder<'db, 'ast> {\n    -         };\n    -         let spec = sequence_from_literal_elements(\n    -             elts,\n    --            tuple_literal_needs_promotion(elts),\n    -+            literal_sequence_needs_promotion(elts),\n    -             &inferred_type,\n    -             &|expression, promote, known_length| {\n    -                 // Starred-expression inference has already reported iteration errors.\n    +             .into_iter()\n    +             .flat_map(|tuple| tuple.iter_element_types(db));\n    +         let has_starred = elts.iter().any(ast::Expr::is_starred_expr);\n    +-        let promote = tuple_literal_needs_promotion(elts);\n    ++        let promote = literal_sequence_needs_promotion(elts);\n    + \n    +         // Each expression supplies exactly one element of the final tuple, so use its\n    +         // type directly instead of looking it up again when constructing the tuple.\n     @@ crates/ty_python_semantic/src/types/infer/builder.rs: impl<'db, 'ast> TypeInferenceBuilder<'db, 'ast> {\n                  // TODO: `infer_comprehension_definition` reports a diagnostic if `iter_ty` isn't iterable\n                  //  but only if the target is a name. We should report a diagnostic here if the target isn't a name:\n```"
       }
     ]
   },
@@ -1846,8 +1883,8 @@ const reviewedTyWork = [
   {
     "id": "ty-host-parser",
     "title": "Honor host-reported source types",
-    "state": "Submitted upstream as Ruff #31322",
-    "summary": "Approved b334b458 is submitted as ready Ruff #31322 (one commit, six files). Honor the System answer for parsing and semantic analysis, with a separate filename classifier for fallback and Python import pairing. The amendment fixes untitled virtual .pyi fallback and preserves raw virtual .ipynb text without decoding it as notebook JSON. Native notebook/reopen, parsed virtual-text, stub/source invalidation and virtual .pyi probes pass, along with six broad native targets and 752 Sty tests (140 CLI, 612 IDE). Those native and Sty runs differ from the final commit only by an explanatory resolver comment; exact-final style passes separately. Against fbabe4c5, matched optimized tomllib measurements were 46.044→46.405 ms cold (+0.78%) and 1.9433→1.9594 ms incremental (+0.83%); both AB/BA pairs slowed. This is one workload, not a general performance result.",
+    "state": "Submitted PR; cargo-hawk amendment pending review",
+    "summary": "PR #31322 remains on approved b334b458. A one-function filename fallback repair, 05d1e81, passes ruff_db and style checks and is pending review; cargo-hawk has not rerun on it. Approved b334b458 is submitted as ready Ruff #31322 (one commit, six files). Honor the System answer for parsing and semantic analysis, with a separate filename classifier for fallback and Python import pairing. The amendment fixes untitled virtual .pyi fallback and preserves raw virtual .ipynb text without decoding it as notebook JSON. Native notebook/reopen, parsed virtual-text, stub/source invalidation and virtual .pyi probes pass, along with six broad native targets and 752 Sty tests (140 CLI, 612 IDE). Those native and Sty runs differ from the final commit only by an explanatory resolver comment; exact-final style passes separately. Against fbabe4c5, matched optimized tomllib measurements were 46.044→46.405 ms cold (+0.78%) and 1.9433→1.9594 ms incremental (+0.83%); both AB/BA pairs slowed. This is one workload, not a general performance result.",
     "evidence": [
       {
         "label": "Submitted ready PR #31322",
@@ -2006,7 +2043,7 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Monitor Ruff #31322 checks and maintainer review; no contributor approval is pending."
+    "nextAction": "Tamir: review exact 05d1e81 cargo-hawk amendment before changing the published b334b458 PR head."
   },
   {
     "id": "ty-host-contracts",
