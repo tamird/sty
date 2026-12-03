@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-03T16:18:09.542368+00:00';
+export const reviewedAt = '2026-12-03T18:14:32.315180+00:00';
 
 export const projects = [
  {name:"Bazel Skylib",nextAction:"Prepare the qualified contribution for maintainer review.",repo:"bazelbuild/bazel-skylib",number:641,head:"0d67032913356f4e43f700a5e04b1efa20af96ae",draft:true,summary:"Helper, collection, partial, provider and rule contracts.",checks:"RBE 14d05b98: 88 root files and five Gazelle files pass with zero errors (two root warnings).",followup:"The qualified Sty 14d05b98 workflow update is published. GitHub CI and review observations are recorded separately below.",dependencies:[['Skylib #643','https://github.com/bazelbuild/bazel-skylib/pull/643'],['Skylib #647','https://github.com/bazelbuild/bazel-skylib/pull/647'],['Skylib #644','https://github.com/bazelbuild/bazel-skylib/pull/644']],evidence:[{"label": "14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -263,7 +263,7 @@ export const upstream = [
     "title": "List entries at the root of vendored archives",
     "state": "Submitted",
     "source": "7c83ee2994c4833edc7d0cda06c5a305d9b29aca",
-    "summary": "Keep the prefix empty when listing the archive root so callers can discover top-level entries. Exact7c83ee2 approved and submitted as ready Ruff #31327 (one commit, one file). All required checks pass on the current head; optional benchmark jobs were still running at capture.",
+    "summary": "Micha asks which behavior the archive-root fix changes. Sty’s production support initializer walks from the archive root and fails its missing-entry guard if stdlib is never visited. An exact reply with the immutable caller link is ready for posting approval; nothing has been posted.",
     "qualifiedBase": "aacccdff29525ed04398d400f4444a478f15d6aa",
     "qualifiedHead": "7c83ee2994c4833edc7d0cda06c5a305d9b29aca",
     "qualifiedCommitCount": 1,
@@ -271,6 +271,14 @@ export const upstream = [
     "qualification": {
       "summary": "The root regression fails on current upstream and passes with the fix. Ruff DB has 140 passing tests and one ignored. Canonical hooks, formatting and strict Clippy pass.",
       "evidence": [
+        {
+          "label": "Micha Dec 3: asks for the actual use case",
+          "url": "https://github.com/astral-sh/ruff/pull/31327#issuecomment-7385488645"
+        },
+        {
+          "label": "Production Sty archive walk and missing-entry guard",
+          "url": "https://github.com/tamird/sty/blob/9586a91a0942d0f0be2ac6a9091b0ed427cecb1b/crates/starpls_ide/src/ty/support.rs#L168-L206"
+        },
         {
           "label": "Current head: all required checks passed",
           "url": "https://github.com/astral-sh/ruff/actions/runs/47145834145/job/144398744134"
@@ -298,7 +306,6 @@ export const upstream = [
       ]
     },
     "number": 31327,
-    "nextAction": "Monitor checks and maintainer feedback on Ruff #31327; coordinate any overlap with draft archive rewrite#29829.",
     "settledReviews": [
       {
         "kind": "proposal",
@@ -313,7 +320,16 @@ export const upstream = [
         "postedURL": "https://github.com/astral-sh/ruff/pull/31327",
         "postedAt": "2026-12-03T16:02:28Z"
       }
-    ]
+    ],
+    "contributorReview": {
+      "kind": "reply",
+      "status": "pending",
+      "head": "7c83ee2994c4833edc7d0cda06c5a305d9b29aca",
+      "url": "https://github.com/astral-sh/ruff/pull/31327#issuecomment-7385488645",
+      "title": "Reply to Micha with Sty’s archive-root caller?",
+      "summary": "Explain the production Sty initializer that walks the archive root and fails before module lookup when no entries are copied. Nothing has been posted.",
+      "body": "You're right that ty starts at `stdlib/`. I hit this in Sty, which builds its Starlark stubs from ty’s bundled archive. We walk the archive from its root, copy the files, and replace entries such as `stdlib/builtins.pyi`. With the empty listing we never reach `stdlib/`, so Sty fails to initialize its type checker. [Here’s the caller](https://github.com/tamird/sty/blob/9586a91a0942d0f0be2ac6a9091b0ed427cecb1b/crates/starpls_ide/src/ty/support.rs#L168-L206).\n\nDeveloped with Codex assistance."
+    }
   },
   {
     "id": "typed-dict-get-key-groups",

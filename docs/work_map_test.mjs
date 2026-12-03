@@ -254,21 +254,24 @@ for (const item of upstream) {
       assert.ok(!tracker.attentionReasons(requested, 'tamird').some(reason => reason.title === title));
       assert.equal(node.followup, undefined);
     }
-    if (['scope', 'review'].includes(item.contributorReview?.kind)) {
+    if (['scope', 'review', 'reply'].includes(item.contributorReview?.kind)) {
       assert.equal(node.contributorReview.head, item.qualifiedHead);
       assert.deepEqual(node.contributorReview, item.contributorReview);
       if (item.contributorReview.kind === 'scope')
         assert.equal(tracker.refinementComparison(node, node.contributorReview), null,
           'Scope authorization does not review a source revision');
-      const reason = item.contributorReview.kind === 'scope' ? 'authorize-scope' : 'post-review';
+      const reason = item.contributorReview.kind === 'scope' ? 'authorize-scope'
+        : item.contributorReview.kind === 'review' ? 'post-review' : 'post-reply';
       assert.ok(tracker.attentionReasons(node, 'tamird').some(item => item.id === reason));
       const links = await tracker.renderDecisionLinks(node);
       const reader = new URL(links[0].url);
       assert.deepEqual(await tracker.findDraft(node, reader.searchParams.get('draft')), item.contributorReview);
-      assert.equal(links[1].url, node.url, 'Contributor context links the existing PR');
+      assert.equal(links[1].url, item.contributorReview.kind === 'reply' ? item.contributorReview.url : node.url,
+        'Contributor context links the exact comment for replies and the PR for reviews');
       const changed = { ...node, github: { ...node.github, head: '0'.repeat(40) } };
-      assert.ok(!tracker.attentionReasons(changed, 'tamird').some(item => item.id === reason),
-        'A changed PR head requires reassessing the source-bound contributor decision');
+      if (item.contributorReview.kind !== 'reply')
+        assert.ok(!tracker.attentionReasons(changed, 'tamird').some(item => item.id === reason),
+          'A changed PR head requires reassessing the source-bound contributor decision');
       console.log('RENDERED_CONTRIBUTOR_READER_URL', reader.href);
     } else if (item.contributorReview) {
       assert.deepEqual(node.contributorReview, item.contributorReview);

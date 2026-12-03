@@ -3,7 +3,7 @@
   "repo": "astral-sh/ruff",
   "owner": "tamird",
   "source": "https://github.com/tamird/gvisor/blob/525e2ecb17b15d2022481fc391271c25a44bbc4b/update-status.py",
-  "checkedAt": "2026-12-03T16:18:09.536814+00:00",
+  "checkedAt": "2026-12-03T18:14:34.179497+00:00",
   "prs": [
     {
       "repo": "astral-sh/ruff",
@@ -29067,10 +29067,10 @@
       "ref": "review/vendored-root-20261125",
       "head": "7c83ee2994c4833edc7d0cda06c5a305d9b29aca",
       "branchHead": "7c83ee2994c4833edc7d0cda06c5a305d9b29aca",
-      "base": "0aac76957582532771f7239e62c5bbe738b15806",
+      "base": "ca6904d1a13d4963f7e66f121254529bcac5ea3e",
       "mergeable": "MERGEABLE",
-      "mergeState": "UNSTABLE",
-      "mergeabilityCheckedAt": "2026-12-03T16:18:09.536814+00:00",
+      "mergeState": "CLEAN",
+      "mergeabilityCheckedAt": "2026-12-03T18:14:34.179497+00:00",
       "headCommittedAt": "2026-11-25T20:21:02Z",
       "headHistoryComplete": true,
       "headIntroducedAt": null,
@@ -29079,7 +29079,7 @@
       "headRepo": "tamird/ruff",
       "authorLogin": "tamird",
       "createdAt": "2026-12-03T16:02:28Z",
-      "updatedAt": "2026-12-03T16:03:03Z",
+      "updatedAt": "2026-12-03T16:48:48Z",
       "mergedAt": null,
       "closedAt": null,
       "mergeCommit": null,
@@ -29098,7 +29098,9 @@
         }
       ],
       "codeOwnerRequests": [],
-      "labels": [],
+      "labels": [
+        "internal"
+      ],
       "labelsComplete": true,
       "threads": {
         "total": 0,
@@ -29107,12 +29109,25 @@
       },
       "feedback": {
         "complete": true,
-        "items": []
+        "items": [
+          {
+            "kind": "comment",
+            "id": "IC_kwDOHy0Bzc8AAAABuDWdBQ",
+            "url": "https://github.com/astral-sh/ruff/pull/31327#issuecomment-7385488645",
+            "body": "What's the use case for this? ty never reads the root. So while correct, this doesn't fix any behavior",
+            "createdAt": "2026-12-03T16:48:48Z",
+            "updatedAt": "2026-12-03T16:48:48Z",
+            "author": {
+              "login": "MichaReiser",
+              "__typename": "User"
+            }
+          }
+        ]
       },
       "checks": {
-        "state": "PENDING",
-        "total": 80,
-        "reportedTotal": 80,
+        "state": "SUCCESS",
+        "total": 81,
+        "reportedTotal": 81,
         "complete": true,
         "contexts": [
           {
@@ -30168,7 +30183,7 @@
           {
             "id": "CR_kwDOHy0Bzc8AAAAhnsBU8Q",
             "name": "benchmarks instrumented ty (memory: micro-2)",
-            "state": "IN_PROGRESS",
+            "state": "SUCCESS",
             "url": "https://github.com/astral-sh/ruff/actions/runs/47145834145/job/144397325553",
             "kind": "check-run",
             "app": "GitHub Actions",
@@ -30314,6 +30329,21 @@
             "runNumber": 102067,
             "runAttempt": 1,
             "purpose": "validation"
+          },
+          {
+            "id": "CR_kwDOHy0Bzc8AAAAhnzfYpA",
+            "name": "CodSpeed Performance Analysis",
+            "state": "SUCCESS",
+            "url": "https://app.codspeed.io/astral-sh/ruff/branches/tamird%3Areview%2Fvendored-root-20261125?utm_source=github&utm_medium=check&utm_content=details",
+            "kind": "check-run",
+            "app": "CodSpeed",
+            "appSlug": "codspeed",
+            "appId": "A_kwHOBvQP3M4AA-0N",
+            "workflow": null,
+            "workflowId": null,
+            "runNumber": null,
+            "runAttempt": null,
+            "purpose": "validation"
           }
         ],
         "supersededContexts": []
@@ -30321,7 +30351,7 @@
       "importPolicy": "none",
       "imports": [],
       "importsComplete": true,
-      "checkedAt": "2026-12-03T16:18:09.536814+00:00",
+      "checkedAt": "2026-12-03T18:14:34.179497+00:00",
       "reviewDecision": null,
       "approvedHead": null,
       "approvedAt": null
