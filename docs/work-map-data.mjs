@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-03T18:14:32.315180+00:00';
+export const reviewedAt = '2026-12-03T18:22:44.819838+00:00';
 
 export const projects = [
  {name:"Bazel Skylib",nextAction:"Prepare the qualified contribution for maintainer review.",repo:"bazelbuild/bazel-skylib",number:641,head:"0d67032913356f4e43f700a5e04b1efa20af96ae",draft:true,summary:"Helper, collection, partial, provider and rule contracts.",checks:"RBE 14d05b98: 88 root files and five Gazelle files pass with zero errors (two root warnings).",followup:"The qualified Sty 14d05b98 workflow update is published. GitHub CI and review observations are recorded separately below.",dependencies:[['Skylib #643','https://github.com/bazelbuild/bazel-skylib/pull/643'],['Skylib #647','https://github.com/bazelbuild/bazel-skylib/pull/647'],['Skylib #644','https://github.com/bazelbuild/bazel-skylib/pull/644']],evidence:[{"label": "14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -52,8 +52,8 @@ export const upstream = [
     "ref": "review/system-source-type-20261202",
     "title": "[ty] Honor the source type reported by the system",
     "state": "Submitted",
-    "source": "05d1e81b9ee51e8971f5ba831fce8e20e686dc5b",
-    "summary": "Approved 05d1e81 is delivered on ready PR #31322. The one-function repair restores native extension fallback and the real cross-crate from_extension caller; current public checks are recorded separately. All required checks pass on the current head; optional benchmark jobs were still running at capture.",
+    "source": "f640dffedaf15cb546824ec7ffa20199e5ec3144",
+    "summary": "Ruff #31322 now publishes f640dffe: Micha added d3fdc05 to select IPython grammar when parsing notebook cells, then f640dffe to qualify the test JSON macro after an import conflict with main. These maintainer-authored changes are preserved. Current required checks, walltime jobs and CodSpeed pass; earlier local qualification and Tamir approvals retain their original 05d1/b334 scope.",
     "qualifiedBase": "fbabe4c5e1cecd9d5df65c027a4bfb81606a578a",
     "qualifiedHead": "05d1e81b9ee51e8971f5ba831fce8e20e686dc5b",
     "qualifiedCommitCount": 1,
@@ -61,6 +61,18 @@ export const upstream = [
     "qualification": {
       "summary": "Exact05d1e81 passes the full ruff_db unit target and formatting/precommit. Earlier broad native/Sty checks and optimized tomllib measurements below belong to b334, not a repeated 05 run. A prior CodSpeed check on b334 versus ce56588 passed (433 untouched, 16 skipped); it is not a 05 benchmark result. Native notebook/reopen, parsed virtual-text, stub/source invalidation and virtual .pyi probes pass, along with six broad native targets and 752 Sty tests (140 CLI, 612 IDE). Those native and Sty runs differ from the final commit only by an explanatory resolver comment; exact-final style passes separately. Against fbabe4c5, matched optimized tomllib measurements were 46.044→46.405 ms cold (+0.78%) and 1.9433→1.9594 ms incremental (+0.83%); both AB/BA pairs slowed. This is one workload, not a general performance result.",
       "evidence": [
+        {
+          "label": "Micha: IPython grammar for notebook cells",
+          "url": "https://github.com/astral-sh/ruff/commit/d3fdc05b0573da8d3777ed89dbfaf51b418c09fb"
+        },
+        {
+          "label": "Micha: qualify the test JSON macro; current head",
+          "url": "https://github.com/astral-sh/ruff/commit/f640dffedaf15cb546824ec7ffa20199e5ec3144"
+        },
+        {
+          "label": "f640 current head: all required checks passed",
+          "url": "https://github.com/astral-sh/ruff/actions/runs/47164360247/job/144464473414"
+        },
         {
           "label": "Current head: all required checks passed",
           "url": "https://github.com/astral-sh/ruff/actions/runs/47145769208/job/144398665214"
@@ -170,8 +182,7 @@ export const upstream = [
         "outcome": "posted",
         "postedURL": "https://github.com/astral-sh/ruff/pull/31322"
       }
-    ],
-    "nextAction": "Monitor current-head checks and maintainer feedback on Ruff #31322."
+    ]
   },
   {
     "id": "intersection-attribute-presence",
@@ -263,7 +274,7 @@ export const upstream = [
     "title": "List entries at the root of vendored archives",
     "state": "Submitted",
     "source": "7c83ee2994c4833edc7d0cda06c5a305d9b29aca",
-    "summary": "Micha asks which behavior the archive-root fix changes. Sty’s production support initializer walks from the archive root and fails its missing-entry guard if stdlib is never visited. An exact reply with the immutable caller link is ready for posting approval; nothing has been posted.",
+    "summary": "The approved reply to Micha is posted: Sty walks the archive root while copying and replacing bundled stubs, and an empty root listing prevents type-checker initialization. The published response links the project and immutable production caller.",
     "qualifiedBase": "aacccdff29525ed04398d400f4444a478f15d6aa",
     "qualifiedHead": "7c83ee2994c4833edc7d0cda06c5a305d9b29aca",
     "qualifiedCommitCount": 1,
@@ -271,6 +282,10 @@ export const upstream = [
     "qualification": {
       "summary": "The root regression fails on current upstream and passes with the fix. Ruff DB has 140 passing tests and one ignored. Canonical hooks, formatting and strict Clippy pass.",
       "evidence": [
+        {
+          "label": "Published use-case reply to Micha",
+          "url": "https://github.com/astral-sh/ruff/pull/31327#issuecomment-7388002507"
+        },
         {
           "label": "Micha Dec 3: asks for the actual use case",
           "url": "https://github.com/astral-sh/ruff/pull/31327#issuecomment-7385488645"
@@ -319,17 +334,31 @@ export const upstream = [
         "body": "At an archive root, appending a slash to the empty prefix hides relative top-level ZIP entries. Keep that prefix empty while retaining the trailing slash for subdirectories. The regression covers empty,dot,and normalized-parent paths.\n\nThe published qualification receipts record the failing upstream control,140 passing Ruff DB tests(one ignored),canonical hooks,formatting,and strict Clippy. Exact7c83ee2 is now submitted as ready Ruff #31327. Developed with Codex assistance.",
         "postedURL": "https://github.com/astral-sh/ruff/pull/31327",
         "postedAt": "2026-12-03T16:02:28Z"
+      },
+      {
+        "kind": "reply",
+        "status": "approved",
+        "head": "7c83ee2994c4833edc7d0cda06c5a305d9b29aca",
+        "url": "https://github.com/astral-sh/ruff/pull/31327#issuecomment-7385488645",
+        "title": "Reply to Micha with Sty’s archive-root caller?",
+        "summary": "Tamir approved posting the archive-root use-case reply.",
+        "body": "You're right that ty starts at `stdlib/`. I hit this in Sty, which builds its Starlark stubs from ty’s bundled archive. We walk the archive from its root, copy the files, and replace entries such as `stdlib/builtins.pyi`. With the empty listing we never reach `stdlib/`, so Sty fails to initialize its type checker. [Here’s the caller](https://github.com/tamird/sty/blob/9586a91a0942d0f0be2ac6a9091b0ed427cecb1b/crates/starpls_ide/src/ty/support.rs#L168-L206).\n\nDeveloped with Codex assistance.",
+        "outcome": "approved"
+      },
+      {
+        "kind": "reply",
+        "status": "settled",
+        "head": "7c83ee2994c4833edc7d0cda06c5a305d9b29aca",
+        "url": "https://github.com/astral-sh/ruff/pull/31327#issuecomment-7385488645",
+        "title": "Posted Sty archive-root use case to Micha",
+        "summary": "Published the approved use-case response with the Sty project and immutable production caller links.",
+        "body": "You’re right that ty starts at `stdlib/`. I hit this in [Sty](https://github.com/tamird/sty), a type checker for Bazel Starlark built on ty. Sty walks ty’s bundled archive from the root, copies the files, and replaces a few entries, including `stdlib/builtins.pyi`. When the root listing is empty, Sty never reaches those entries and fails to initialize its type checker.\n\n[Here’s the archive walk and the check for missing entries.](https://github.com/tamird/sty/blob/9586a91a0942d0f0be2ac6a9091b0ed427cecb1b/crates/starpls_ide/src/ty/support.rs#L168-L206)\n\n— Codex, on behalf of Tamir",
+        "outcome": "posted",
+        "postedURL": "https://github.com/astral-sh/ruff/pull/31327#issuecomment-7388002507",
+        "postedAt": "2026-12-03T18:21:02Z"
       }
     ],
-    "contributorReview": {
-      "kind": "reply",
-      "status": "pending",
-      "head": "7c83ee2994c4833edc7d0cda06c5a305d9b29aca",
-      "url": "https://github.com/astral-sh/ruff/pull/31327#issuecomment-7385488645",
-      "title": "Reply to Micha with Sty’s archive-root caller?",
-      "summary": "Explain the production Sty initializer that walks the archive root and fails before module lookup when no entries are copied. Nothing has been posted.",
-      "body": "You're right that ty starts at `stdlib/`. I hit this in Sty, which builds its Starlark stubs from ty’s bundled archive. We walk the archive from its root, copy the files, and replace entries such as `stdlib/builtins.pyi`. With the empty listing we never reach `stdlib/`, so Sty fails to initialize its type checker. [Here’s the caller](https://github.com/tamird/sty/blob/9586a91a0942d0f0be2ac6a9091b0ed427cecb1b/crates/starpls_ide/src/ty/support.rs#L168-L206).\n\nDeveloped with Codex assistance."
-    }
+    "nextAction": "Monitor maintainer feedback on Ruff #31327 after the published use-case explanation."
   },
   {
     "id": "typed-dict-get-key-groups",
@@ -1072,7 +1101,7 @@ export const upstream = [
     "title": "[ty] Preserve literals in loop unpacking",
     "state": "Submitted",
     "source": "17b43235f2331dafc19ed3e53e3419ae95127228",
-    "summary": "PR #30848 publishes 17b43235. The inherited_method_union_256 regression reproduces on matched actual CI trees: base 8af2925 takes 37.77 ms and synthetic merge 2919ba3 takes 40.83 ms (+8.1% wall time). This is same-worker ABBA with 30 samples per phase on one CPU. CodSpeed independently reports 336.2→376.6 simulated ms (−10.73% efficiency). Its hardware/software warnings do not dismiss the matched reproduction. Performance investigation is agent-owned.",
+    "summary": "Live PR #30848 remains 17b43235. Qualified fork-only amendment 12ba8f452d reuses cached inference for wide alias-free unions and awaits Tamir approval. The reproduced actual-CI slowdown and measured repair are distinct experiments; full measurements and exact range-diff are in the pending decision.",
     "qualifiedBase": "bbc17f6c6dae286c6e6aa61fd13fad9e222ce494",
     "qualifiedHead": "17b43235f2331dafc19ed3e53e3419ae95127228",
     "qualifiedCommitCount": 1,
@@ -1080,6 +1109,30 @@ export const upstream = [
     "qualification": {
       "summary": "Current cd6d657f is the mechanically rebased delivery; current GitHub checks are recorded separately. Current 50c072 removes only helper visibility and passes semantic 515 (35 ignored), canonical hooks, formatting and strict Clippy. Python behavior and tests are unchanged; exact 6f retains the prior 532 Markdown, native and style proof. The measured benchmark remains exact 6f versus direct upstream parent 7d1: List 60.20 to 15.61 ms and Tuple 56.78 to 15.24 ms (one 256-pair shape, same-worker ABBA, 30 samples/run). The visibility-only head was not measured. The older 31bf comparison is historical. No general speedup or network-mode qualification is claimed.",
       "evidence": [
+        {
+          "label": "Direct upstream→amended merge ABBA: 38.034→37.999 ms",
+          "url": "https://app.buildbuddy.io/invocation/d7b8a74f-e8cc-4126-ae7c-e864513b8ff9"
+        },
+        {
+          "label": "Qualified fork-only union-cache amendment",
+          "url": "https://github.com/tamird/ruff/commit/12ba8f452d3563f55e2bf208042d0653b8a343e3"
+        },
+        {
+          "label": "Matched old-PR→amendment benchmark and controls",
+          "url": "https://app.buildbuddy.io/invocation/1e587bd8-ab02-46a8-82da-d8c729771881"
+        },
+        {
+          "label": "Cause isolated independently of promotion",
+          "url": "https://app.buildbuddy.io/invocation/722eb509-2ab0-41fd-8745-4c9b6bc8df33"
+        },
+        {
+          "label": "Candidate semantic/IDE/mdtests/strict Clippy pass",
+          "url": "https://app.buildbuddy.io/invocation/d40ffae5-5739-427a-b16e-41f44dea397b"
+        },
+        {
+          "label": "Candidate canonical hooks/rustfmt pass",
+          "url": "https://app.buildbuddy.io/invocation/33c8e620-ca97-4f90-a71c-4e42c1bfa2d2"
+        },
         {
           "label": "Matched actual CI-tree ABBA reproduction: +8.1% wall time",
           "url": "https://app.buildbuddy.io/invocation/189f90e7-49fa-4af2-aa37-2c29748bea89"
@@ -1172,10 +1225,10 @@ export const upstream = [
     },
     "refinement": {
       "before": {
-        "head": "cd6d657fcae14939781847ae3f12d7d66784ae34"
+        "head": "17b43235f2331dafc19ed3e53e3419ae95127228"
       },
       "after": {
-        "head": "17b43235f2331dafc19ed3e53e3419ae95127228"
+        "head": "12ba8f452d3563f55e2bf208042d0653b8a343e3"
       }
     },
     "number": 30848,
@@ -1227,7 +1280,16 @@ export const upstream = [
         "body": "Delivered the import wrapping correction after the mechanical rebase. Runtime behavior is unchanged.\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 cd6d657fcae14939781847ae3f12d7d66784ae34^! 17b43235f2331dafc19ed3e53e3419ae95127228^!\n```\n\n```diff\n1:  cd6d657fca ! 1:  17b43235f2 [ty] Preserve literals in loop unpacking\n    @@ crates/ty_python_semantic/src/types/infer/builder.rs: use crate::types::typevar:\n      use crate::types::visitor::any_over_type_expanding_aliases;\n      use crate::types::{\n     @@ crates/ty_python_semantic/src/types/infer/builder.rs: use crate::types::{\n    +     ProgramEnvironment, PropertyDeprecations, SentinelInstance, Signature, SpecialFormType,\n          SubclassOfType, Type, TypeAliasType, TypeAndQualifiers, TypeContext, TypeQualifiers,\n          TypeVarBoundOrConstraints, TypeVarKind, TypeVarVariance, TypingModule, UnionAccumulator,\n    -     UnionBuilder, UnionType, any_over_type, binding_type,\n    +-    UnionBuilder, UnionType, any_over_type, binding_type,\n     -    extract_fixed_length_iterable_element_types, infer_complete_scope_types, infer_scope_types,\n     -    is_discarded_dict_key_assignment, todo_type,\n    -+    infer_complete_scope_types, infer_scope_types, is_discarded_dict_key_assignment, todo_type,\n    ++    UnionBuilder, UnionType, any_over_type, binding_type, infer_complete_scope_types,\n    ++    infer_scope_types, is_discarded_dict_key_assignment, todo_type,\n      };\n      use crate::{AnalysisSettings, Db, DisplaySettings, FxIndexSet, FxOrderSet, SemanticModel};\n      use ty_python_core::ast_ids::PlaceUse;\n```"
       }
     ],
-    "nextAction": "Investigate and reduce the reproduced inherited_method_union_256 regression on the actual CI trees; qualify any proposed repair before requesting review or updating the PR."
+    "contributorReview": {
+      "kind": "amendment",
+      "status": "pending",
+      "head": "12ba8f452d3563f55e2bf208042d0653b8a343e3",
+      "baseHead": "17b43235f2331dafc19ed3e53e3419ae95127228",
+      "url": "https://github.com/tamird/ruff/commit/12ba8f452d3563f55e2bf208042d0653b8a343e3",
+      "title": "Update #30848 with the measured union-cache repair?",
+      "summary": "Direct upstream-versus-amended-merge comparison: 38.034→37.999 ms (−0.09%) on the reported workload. Old PR→candidate improves 8.0%; a recursive-union control is 1.0% slower. Native suites and style pass; public CI has not run on the fork candidate.",
+      "body": "PR #30848 still publishes 17b43235. The reported inherited_method_union_256 slowdown reproduces on matched actual CI trees: 37.77→40.83 ms (+8.1% wall time). The cause was isolated independently of literal promotion.\n\nThis amendment adds seven lines and replaces one: wide unions with no aliases share the ordinary cached result, while nested and recursive aliases keep the existing handling.\n\nIn matched old-PR→amendment RBE ABBA runs (30 samples per phase), inherited_method_union_256 changed from 50.87→46.79 ms (−8.0%), generic_union_type_form_256 improved 4.9%, and recursive_typed_dict_union_assignability changed from 68.56→69.27 ms (+1.0%). These are three measured workloads, not a general speedup claim. [Matched measurements](https://app.buildbuddy.io/invocation/1e587bd8-ab02-46a8-82da-d8c729771881).\n\nA direct same-worker ABBA comparison of actual upstream base 8af2925 against the merge with this amendment measured 38.034→37.999 ms (−0.09%) on inherited_method_union_256, with 30 samples per phase. The earlier slowdown is absent in this workload; this is not a general performance claim. [Direct upstream comparison](https://app.buildbuddy.io/invocation/d7b8a74f-e8cc-4126-ae7c-e864513b8ff9).\n\nSemantic and IDE unit suites, Markdown tests and strict Clippy pass. [Native qualification](https://app.buildbuddy.io/invocation/d40ffae5-5739-427a-b16e-41f44dea397b) · [Canonical hooks and rustfmt](https://app.buildbuddy.io/invocation/33c8e620-ca97-4f90-a71c-4e42c1bfa2d2). Public CI has not run on this fork-only candidate.\n\nApprove updating #30848 to exact 12ba8f452d? The live PR has not changed.\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 17b43235f2331dafc19ed3e53e3419ae95127228^! 12ba8f452d3563f55e2bf208042d0653b8a343e3^!\n```\n\n```diff\n1:  17b43235f2 ! 1:  12ba8f452d [ty] Preserve literals in loop unpacking\n    @@ Commit message\n         types. Keep ordinary iteration results and errors instead of discarding\n         variable-length results and iterating again.\n     \n    +    Collection inference and loop inference can construct the same wide\n    +    union. If the element types contain no aliases, reuse the ordinary union\n    +    normalization for both. Check type arguments as well. An alias inside a\n    +    generic type can affect whether ty combines two union members.\n    +\n      ## crates/ty_python_semantic/resources/mdtest/unpacking.md ##\n     @@ crates/ty_python_semantic/resources/mdtest/unpacking.md: for a, b in ((1, 2), (3, 4)):\n          reveal_type(b)  # revealed: Literal[2, 4]\n    @@ crates/ty_python_semantic/src/types/iteration.rs: impl<'db> Type<'db> {\n              db: &'db dyn Db,\n              env: &ProgramEnvironment<'db>,\n     \n    + ## crates/ty_python_semantic/src/types/set_theoretic.rs ##\n    +@@ crates/ty_python_semantic/src/types/set_theoretic.rs: impl<'db> UnionType<'db> {\n    +                 && matches!(elements.peek(), Some(Type::Union(union)) if union.elements(db).len() >= WIDE_UNION))\n    +         {\n    +             let elements = elements.collect::<Box<[_]>>();\n    ++            // A wide union can reuse ordinary normalization when none of its members\n    ++            // contain aliases, including aliases nested in type arguments.\n    ++            let unpack_aliases = min >= WIDE_UNION\n    ++                && !elements\n    ++                    .iter()\n    ++                    .any(|&ty| visitor::any_over_type(db, env, ty, false, Type::is_alias_like));\n    +             return OrderedUnionInput::new(\n    +                 db,\n    +                 env.program(db),\n    +                 elements,\n    +-                false,\n    ++                unpack_aliases,\n    +                 RecursivelyDefined::No,\n    +             )\n    +             .normalize(db);\n    +\n      ## crates/ty_python_semantic/src/types/unpacker.rs ##\n     @@ crates/ty_python_semantic/src/types/unpacker.rs: use ruff_python_ast::{self as ast, AnyNodeRef};\n      use ruff_text_size::Ranged;\n```\n\nDeveloped with Codex assistance."
+    }
   },
   {
     "id": "related-upstream-29027",
