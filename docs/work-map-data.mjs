@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-03T15:39:07.144267+00:00';
+export const reviewedAt = '2026-12-03T16:04:33.422823+00:00';
 
 export const projects = [
  {name:"Bazel Skylib",nextAction:"Prepare the qualified contribution for maintainer review.",repo:"bazelbuild/bazel-skylib",number:641,head:"0d67032913356f4e43f700a5e04b1efa20af96ae",draft:true,summary:"Helper, collection, partial, provider and rule contracts.",checks:"RBE 14d05b98: 88 root files and five Gazelle files pass with zero errors (two root warnings).",followup:"The qualified Sty 14d05b98 workflow update is published. GitHub CI and review observations are recorded separately below.",dependencies:[['Skylib #643','https://github.com/bazelbuild/bazel-skylib/pull/643'],['Skylib #647','https://github.com/bazelbuild/bazel-skylib/pull/647'],['Skylib #644','https://github.com/bazelbuild/bazel-skylib/pull/644']],evidence:[{"label": "14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -52,15 +52,19 @@ export const upstream = [
     "ref": "review/system-source-type-20261202",
     "title": "[ty] Honor the source type reported by the system",
     "state": "Submitted",
-    "source": "b334b458355d3df7659e8f872603d58184dfd96e",
-    "summary": "PR #31322 still publishes approved b334b458; cargo-hawk failed because from_extension lost its cross-crate caller. Qualified fork 05d1e81 restores native extension fallback in one function and awaits Tamir approval before updating the PR.",
+    "source": "05d1e81b9ee51e8971f5ba831fce8e20e686dc5b",
+    "summary": "Approved 05d1e81 is delivered on ready PR #31322. The one-function repair restores native extension fallback and the real cross-crate from_extension caller; current public checks are recorded separately.",
     "qualifiedBase": "fbabe4c5e1cecd9d5df65c027a4bfb81606a578a",
-    "qualifiedHead": "b334b458355d3df7659e8f872603d58184dfd96e",
+    "qualifiedHead": "05d1e81b9ee51e8971f5ba831fce8e20e686dc5b",
     "qualifiedCommitCount": 1,
-    "qualifiedURL": "https://github.com/tamird/ruff/commit/b334b458355d3df7659e8f872603d58184dfd96e",
+    "qualifiedURL": "https://github.com/tamird/ruff/commit/05d1e81b9ee51e8971f5ba831fce8e20e686dc5b",
     "qualification": {
-      "summary": "Native notebook/reopen, parsed virtual-text, stub/source invalidation and virtual .pyi probes pass, along with six broad native targets and 752 Sty tests (140 CLI, 612 IDE). Those native and Sty runs differ from the final commit only by an explanatory resolver comment; exact-final style passes separately. Against fbabe4c5, matched optimized tomllib measurements were 46.044→46.405 ms cold (+0.78%) and 1.9433→1.9594 ms incremental (+0.83%); both AB/BA pairs slowed. This is one workload, not a general performance result.",
+      "summary": "Exact05d1e81 passes the full ruff_db unit target and formatting/precommit. Earlier broad native/Sty checks and optimized tomllib measurements below belong to b334, not a repeated 05 run. A prior CodSpeed check on b334 versus ce56588 passed (433 untouched, 16 skipped); it is not a 05 benchmark result. Native notebook/reopen, parsed virtual-text, stub/source invalidation and virtual .pyi probes pass, along with six broad native targets and 752 Sty tests (140 CLI, 612 IDE). Those native and Sty runs differ from the final commit only by an explanatory resolver comment; exact-final style passes separately. Against fbabe4c5, matched optimized tomllib measurements were 46.044→46.405 ms cold (+0.78%) and 1.9433→1.9594 ms incremental (+0.83%); both AB/BA pairs slowed. This is one workload, not a general performance result.",
       "evidence": [
+        {
+          "label": "Delivered approved cargo-hawk repair05d1e81",
+          "url": "https://github.com/tamird/ruff/commit/05d1e81b9ee51e8971f5ba831fce8e20e686dc5b"
+        },
         {
           "label": "Pending exact cargo-hawk repair candidate",
           "url": "https://github.com/tamird/ruff/commit/05d1e81b9ee51e8971f5ba831fce8e20e686dc5b"
@@ -137,18 +141,33 @@ export const upstream = [
         "outcome": "approved",
         "postedURL": "https://github.com/astral-sh/ruff/pull/31322",
         "postedAt": "2026-12-03T14:55:32Z"
+      },
+      {
+        "kind": "amendment",
+        "status": "approved",
+        "head": "05d1e81b9ee51e8971f5ba831fce8e20e686dc5b",
+        "baseHead": "b334b458355d3df7659e8f872603d58184dfd96e",
+        "url": "https://github.com/tamird/ruff/commit/05d1e81b9ee51e8971f5ba831fce8e20e686dc5b",
+        "title": "Update #31322 with the cargo-hawk fallback repair?",
+        "summary": "Tamir approved exact 05d1e81; delivered on ready Ruff #31322.",
+        "body": "PR #31322 still publishes `b334b458`. Its cargo-hawk job reports that `PySourceType::from_extension` has no reachable caller outside ruff_python_ast. This replacement changes only `FilePath::source_type`: use each native path extension with the existing public from_extension API, preserving vendored Stub classification. This restores the parent’s filename fallback behavior and a real cross-crate caller without changing API visibility. The System override and its file-revision dependency remain unchanged.\n\nExact 05d1e81 passes the full ruff_db unit target and formatting/precommit checks on RBE. Earlier broad native and Sty qualification belongs to b334 and was not repeated. Cargo-hawk has not been rerun on this candidate; its upstream result is still required after any approved PR update. No new tests or benchmark claim.\n\n[ruff_db qualification](https://app.buildbuddy.io/invocation/2eb4260c-87c8-49b7-8341-ef211af1a262) · [Style checks](https://app.buildbuddy.io/invocation/45518888-14f9-492d-97e3-c2af50dc0299).\n\nApprove replacing the published head with this exact fork commit? The live PR is unchanged.\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 b334b458355d3df7659e8f872603d58184dfd96e^! 05d1e81b9ee51e8971f5ba831fce8e20e686dc5b^!\n```\n\n```diff\n1:  b334b45835 ! 1:  05d1e81b9e [ty] Honor the source type reported by the system\n    @@ crates/ruff_db/src/files/path.rs: impl FilePath {\n      \n     +    /// Returns the source type implied by the path, without editor overrides.\n     +    pub fn source_type(&self) -> PySourceType {\n    -+        if self.is_vendored_path() {\n    -+            PySourceType::Stub\n    -+        } else {\n    -+            PySourceType::from(self.as_str())\n    -+        }\n    ++        let extension = match self {\n    ++            FilePath::System(path) => path.extension(),\n    ++            FilePath::SystemVirtual(path) => path.extension(),\n    ++            FilePath::Vendored(_) => return PySourceType::Stub,\n    ++        };\n    ++        extension.map_or(PySourceType::Python, PySourceType::from_extension)\n     +    }\n     +\n          #[must_use]\n```\n\nDeveloped with Codex assistance.",
+        "outcome": "approved",
+        "postedURL": "https://github.com/astral-sh/ruff/pull/31322"
+      },
+      {
+        "kind": "amendment",
+        "status": "settled",
+        "head": "05d1e81b9ee51e8971f5ba831fce8e20e686dc5b",
+        "baseHead": "b334b458355d3df7659e8f872603d58184dfd96e",
+        "url": "https://github.com/tamird/ruff/commit/05d1e81b9ee51e8971f5ba831fce8e20e686dc5b",
+        "title": "Delivered the approved cargo-hawk fallback repair",
+        "summary": "The live PR publishes exact approved 05d1e81; prior range-diff and qualification limits remain in this delivered record.",
+        "body": "PR #31322 still publishes `b334b458`. Its cargo-hawk job reports that `PySourceType::from_extension` has no reachable caller outside ruff_python_ast. This replacement changes only `FilePath::source_type`: use each native path extension with the existing public from_extension API, preserving vendored Stub classification. This restores the parent’s filename fallback behavior and a real cross-crate caller without changing API visibility. The System override and its file-revision dependency remain unchanged.\n\nExact 05d1e81 passes the full ruff_db unit target and formatting/precommit checks on RBE. Earlier broad native and Sty qualification belongs to b334 and was not repeated. Cargo-hawk has not been rerun on this candidate; its upstream result is still required after any approved PR update. No new tests or benchmark claim.\n\n[ruff_db qualification](https://app.buildbuddy.io/invocation/2eb4260c-87c8-49b7-8341-ef211af1a262) · [Style checks](https://app.buildbuddy.io/invocation/45518888-14f9-492d-97e3-c2af50dc0299).\n\nApprove replacing the published head with this exact fork commit? The live PR is unchanged.\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 b334b458355d3df7659e8f872603d58184dfd96e^! 05d1e81b9ee51e8971f5ba831fce8e20e686dc5b^!\n```\n\n```diff\n1:  b334b45835 ! 1:  05d1e81b9e [ty] Honor the source type reported by the system\n    @@ crates/ruff_db/src/files/path.rs: impl FilePath {\n      \n     +    /// Returns the source type implied by the path, without editor overrides.\n     +    pub fn source_type(&self) -> PySourceType {\n    -+        if self.is_vendored_path() {\n    -+            PySourceType::Stub\n    -+        } else {\n    -+            PySourceType::from(self.as_str())\n    -+        }\n    ++        let extension = match self {\n    ++            FilePath::System(path) => path.extension(),\n    ++            FilePath::SystemVirtual(path) => path.extension(),\n    ++            FilePath::Vendored(_) => return PySourceType::Stub,\n    ++        };\n    ++        extension.map_or(PySourceType::Python, PySourceType::from_extension)\n     +    }\n     +\n          #[must_use]\n```\n\nDeveloped with Codex assistance.",
+        "outcome": "posted",
+        "postedURL": "https://github.com/astral-sh/ruff/pull/31322"
       }
     ],
-    "contributorReview": {
-      "kind": "amendment",
-      "status": "pending",
-      "head": "05d1e81b9ee51e8971f5ba831fce8e20e686dc5b",
-      "baseHead": "b334b458355d3df7659e8f872603d58184dfd96e",
-      "url": "https://github.com/tamird/ruff/commit/05d1e81b9ee51e8971f5ba831fce8e20e686dc5b",
-      "title": "Update #31322 with the cargo-hawk fallback repair?",
-      "summary": "Restore the native extension-based filename fallback in one function; ruff_db and style pass. Cargo-hawk has not been rerun on the candidate. The live PR remains b334b458.",
-      "body": "PR #31322 still publishes `b334b458`. Its cargo-hawk job reports that `PySourceType::from_extension` has no reachable caller outside ruff_python_ast. This replacement changes only `FilePath::source_type`: use each native path extension with the existing public from_extension API, preserving vendored Stub classification. This restores the parent’s filename fallback behavior and a real cross-crate caller without changing API visibility. The System override and its file-revision dependency remain unchanged.\n\nExact 05d1e81 passes the full ruff_db unit target and formatting/precommit checks on RBE. Earlier broad native and Sty qualification belongs to b334 and was not repeated. Cargo-hawk has not been rerun on this candidate; its upstream result is still required after any approved PR update. No new tests or benchmark claim.\n\n[ruff_db qualification](https://app.buildbuddy.io/invocation/2eb4260c-87c8-49b7-8341-ef211af1a262) · [Style checks](https://app.buildbuddy.io/invocation/45518888-14f9-492d-97e3-c2af50dc0299).\n\nApprove replacing the published head with this exact fork commit? The live PR is unchanged.\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 b334b458355d3df7659e8f872603d58184dfd96e^! 05d1e81b9ee51e8971f5ba831fce8e20e686dc5b^!\n```\n\n```diff\n1:  b334b45835 ! 1:  05d1e81b9e [ty] Honor the source type reported by the system\n    @@ crates/ruff_db/src/files/path.rs: impl FilePath {\n      \n     +    /// Returns the source type implied by the path, without editor overrides.\n     +    pub fn source_type(&self) -> PySourceType {\n    -+        if self.is_vendored_path() {\n    -+            PySourceType::Stub\n    -+        } else {\n    -+            PySourceType::from(self.as_str())\n    -+        }\n    ++        let extension = match self {\n    ++            FilePath::System(path) => path.extension(),\n    ++            FilePath::SystemVirtual(path) => path.extension(),\n    ++            FilePath::Vendored(_) => return PySourceType::Stub,\n    ++        };\n    ++        extension.map_or(PySourceType::Python, PySourceType::from_extension)\n     +    }\n     +\n          #[must_use]\n```\n\nDeveloped with Codex assistance."
-    }
+    "nextAction": "Monitor current-head checks and maintainer feedback on Ruff #31322."
   },
   {
     "id": "intersection-attribute-presence",
@@ -238,9 +257,9 @@ export const upstream = [
     "id": "vendored-archive-root",
     "ref": "review/vendored-root-20261125",
     "title": "List entries at the root of vendored archives",
-    "state": "Awaiting Tamir review",
+    "state": "Submitted",
     "source": "7c83ee2994c4833edc7d0cda06c5a305d9b29aca",
-    "summary": "Keep the prefix empty when listing the archive root so callers can discover top-level entries.",
+    "summary": "Keep the prefix empty when listing the archive root so callers can discover top-level entries. Exact7c83ee2 approved and submitted as ready Ruff #31327 (one commit, one file).",
     "qualifiedBase": "aacccdff29525ed04398d400f4444a478f15d6aa",
     "qualifiedHead": "7c83ee2994c4833edc7d0cda06c5a305d9b29aca",
     "qualifiedCommitCount": 1,
@@ -248,6 +267,10 @@ export const upstream = [
     "qualification": {
       "summary": "The root regression fails on current upstream and passes with the fix. Ruff DB has 140 passing tests and one ignored. Canonical hooks, formatting and strict Clippy pass.",
       "evidence": [
+        {
+          "label": "Submitted ready PR #31327",
+          "url": "https://github.com/astral-sh/ruff/pull/31327"
+        },
         {
           "label": "Qualified one-file root fix",
           "url": "https://github.com/tamird/ruff/commit/7c83ee2994c4833edc7d0cda06c5a305d9b29aca"
@@ -265,7 +288,24 @@ export const upstream = [
           "url": "https://github.com/astral-sh/ruff/pull/29829"
         }
       ]
-    }
+    },
+    "number": 31327,
+    "nextAction": "Monitor checks and maintainer feedback on Ruff #31327; coordinate any overlap with draft archive rewrite#29829.",
+    "settledReviews": [
+      {
+        "kind": "proposal",
+        "status": "approved",
+        "outcome": "approved",
+        "head": "7c83ee2994c4833edc7d0cda06c5a305d9b29aca",
+        "baseHead": "aacccdff29525ed04398d400f4444a478f15d6aa",
+        "url": "https://github.com/tamird/ruff/commit/7c83ee2994c4833edc7d0cda06c5a305d9b29aca",
+        "title": "Review the vendored archive root-listing fix",
+        "summary": "Tamir approved exact 7c83ee2; delivered as ready Ruff #31327.",
+        "body": "At an archive root, appending a slash to the empty prefix hides relative top-level ZIP entries. Keep that prefix empty while retaining the trailing slash for subdirectories. The regression covers empty,dot,and normalized-parent paths.\n\nThe published qualification receipts record the failing upstream control,140 passing Ruff DB tests(one ignored),canonical hooks,formatting,and strict Clippy. Exact7c83ee2 is now submitted as ready Ruff #31327. Developed with Codex assistance.",
+        "postedURL": "https://github.com/astral-sh/ruff/pull/31327",
+        "postedAt": "2026-12-03T16:02:28Z"
+      }
+    ]
   },
   {
     "id": "typed-dict-get-key-groups",
@@ -1007,15 +1047,27 @@ export const upstream = [
     "ref": "review/iteration-extraction-investigation",
     "title": "[ty] Preserve literals in loop unpacking",
     "state": "Submitted",
-    "source": "cd6d657fcae14939781847ae3f12d7d66784ae34",
-    "summary": "PR #30848 now publishes cd6d657f after a mechanical rebase of the delivered visibility repair. The provider snapshot records current-head CI separately; no new user decision or new benchmark qualification is claimed.",
+    "source": "17b43235f2331dafc19ed3e53e3419ae95127228",
+    "summary": "PR #30848 publishes 17b43235, the two-line import-wrap repair after the mechanical rebase. Current CodSpeed reports inherited_method_union_256 CPU simulation 336.2→376.6 ms (−10.73% efficiency), 92 skipped, against 8af2925; its report warns of differing hardware and software environment. This is distinct from the earlier matched loop benchmark.",
     "qualifiedBase": "bbc17f6c6dae286c6e6aa61fd13fad9e222ce494",
-    "qualifiedHead": "cd6d657fcae14939781847ae3f12d7d66784ae34",
+    "qualifiedHead": "17b43235f2331dafc19ed3e53e3419ae95127228",
     "qualifiedCommitCount": 1,
-    "qualifiedURL": "https://github.com/tamird/ruff/commit/cd6d657fcae14939781847ae3f12d7d66784ae34",
+    "qualifiedURL": "https://github.com/tamird/ruff/commit/17b43235f2331dafc19ed3e53e3419ae95127228",
     "qualification": {
       "summary": "Current cd6d657f is the mechanically rebased delivery; current GitHub checks are recorded separately. Current 50c072 removes only helper visibility and passes semantic 515 (35 ignored), canonical hooks, formatting and strict Clippy. Python behavior and tests are unchanged; exact 6f retains the prior 532 Markdown, native and style proof. The measured benchmark remains exact 6f versus direct upstream parent 7d1: List 60.20 to 15.61 ms and Tuple 56.78 to 15.24 ms (one 256-pair shape, same-worker ABBA, 30 samples/run). The visibility-only head was not measured. The older 31bf comparison is historical. No general speedup or network-mode qualification is claimed.",
       "evidence": [
+        {
+          "label": "Delivered format-only repair17b43235",
+          "url": "https://github.com/tamird/ruff/commit/17b43235f2331dafc19ed3e53e3419ae95127228"
+        },
+        {
+          "label": "Exact-file rustfmt and ty_format pass",
+          "url": "https://app.buildbuddy.io/invocation/dcdf8445-7076-4cd2-a329-12eaf883940a"
+        },
+        {
+          "label": "CodSpeed17b4323 vs8af2925:regression with hardware/software warnings",
+          "url": "https://github.com/astral-sh/ruff/pull/30848#issuecomment-7383376602"
+        },
         {
           "label": "Delivered mechanical rebase cd6d657f",
           "url": "https://github.com/tamird/ruff/commit/cd6d657fcae14939781847ae3f12d7d66784ae34"
@@ -1092,10 +1144,10 @@ export const upstream = [
     },
     "refinement": {
       "before": {
-        "head": "50c072ba534604a0f69f0f4645f2441974201271"
+        "head": "cd6d657fcae14939781847ae3f12d7d66784ae34"
       },
       "after": {
-        "head": "cd6d657fcae14939781847ae3f12d7d66784ae34"
+        "head": "17b43235f2331dafc19ed3e53e3419ae95127228"
       }
     },
     "number": 30848,
@@ -1133,6 +1185,18 @@ export const upstream = [
         "title": "Delivered mechanical rebase of the approved loop contribution",
         "summary": "Mechanical rebase of the delivered visibility repair, under existing approval; no new exact-head user approval is claimed.",
         "body": "PR #30848 publishes cd6d657f. This mechanically rebases the delivered 50c072 visibility repair onto current upstream. Earlier source and benchmark receipts retain their original head scope; fresh public CI is recorded separately.\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 50c072ba534604a0f69f0f4645f2441974201271^! cd6d657fcae14939781847ae3f12d7d66784ae34^!\n```\n\n```diff\n1:  50c072ba53 ! 1:  cd6d657fca [ty] Preserve literals in loop unpacking\n    @@ crates/ty_python_semantic/resources/mdtest/unpacking.md: def _(arg: tuple[tuple[\n     \n      ## crates/ty_python_semantic/src/types/infer/builder.rs ##\n     @@ crates/ty_python_semantic/src/types/infer/builder.rs: use crate::types::infer::{\n    -     TypeAndRange, TypeExpressionFlags, infer_statement_types, nearest_enclosing_class,\n    -     nearest_enclosing_function, original_class_type,\n    +     TypeAndRange, TypeContextKind, TypeExpressionFlags, infer_statement_types,\n    +     nearest_enclosing_class, nearest_enclosing_function, original_class_type,\n      };\n     +use crate::types::iteration::iterable_element_type;\n      use crate::types::match_pattern::{ClassPatternPositionalResult, class_pattern_positional_result};\n    @@ crates/ty_python_semantic/src/types/infer/builder.rs: use crate::types::typevar:\n      use crate::types::visitor::any_over_type_expanding_aliases;\n      use crate::types::{\n     @@ crates/ty_python_semantic/src/types/infer/builder.rs: use crate::types::{\n    -     SentinelInstance, Signature, SpecialFormType, SubclassOfType, Type, TypeAliasType,\n    -     TypeAndQualifiers, TypeContext, TypeQualifiers, TypeVarBoundOrConstraints, TypeVarKind,\n    -     TypeVarVariance, TypingModule, UnionAccumulator, UnionBuilder, UnionType, any_over_type,\n    --    binding_type, extract_fixed_length_iterable_element_types, infer_complete_scope_types,\n    --    infer_scope_types, is_discarded_dict_key_assignment, todo_type,\n    -+    binding_type, infer_complete_scope_types, infer_scope_types, is_discarded_dict_key_assignment,\n    -+    todo_type,\n    +     SubclassOfType, Type, TypeAliasType, TypeAndQualifiers, TypeContext, TypeQualifiers,\n    +     TypeVarBoundOrConstraints, TypeVarKind, TypeVarVariance, TypingModule, UnionAccumulator,\n    +     UnionBuilder, UnionType, any_over_type, binding_type,\n    +-    extract_fixed_length_iterable_element_types, infer_complete_scope_types, infer_scope_types,\n    +-    is_discarded_dict_key_assignment, todo_type,\n    ++    infer_complete_scope_types, infer_scope_types, is_discarded_dict_key_assignment, todo_type,\n      };\n      use crate::{AnalysisSettings, Db, DisplaySettings, FxIndexSet, FxOrderSet, SemanticModel};\n      use ty_python_core::ast_ids::PlaceUse;\n    @@ crates/ty_python_semantic/src/types/infer/builder.rs: impl<'db, 'ast> TypeInfere\n              };\n      \n     @@ crates/ty_python_semantic/src/types/infer/builder.rs: impl<'db, 'ast> TypeInferenceBuilder<'db, 'ast> {\n    -         };\n    -         let spec = sequence_from_literal_elements(\n    -             elts,\n    --            tuple_literal_needs_promotion(elts),\n    -+            literal_sequence_needs_promotion(elts),\n    -             &inferred_type,\n    -             &|expression, promote, known_length| {\n    -                 // Starred-expression inference has already reported iteration errors.\n    +             .into_iter()\n    +             .flat_map(|tuple| tuple.iter_element_types(db));\n    +         let has_starred = elts.iter().any(ast::Expr::is_starred_expr);\n    +-        let promote = tuple_literal_needs_promotion(elts);\n    ++        let promote = literal_sequence_needs_promotion(elts);\n    + \n    +         // Each expression supplies exactly one element of the final tuple, so use its\n    +         // type directly instead of looking it up again when constructing the tuple.\n     @@ crates/ty_python_semantic/src/types/infer/builder.rs: impl<'db, 'ast> TypeInferenceBuilder<'db, 'ast> {\n                  // TODO: `infer_comprehension_definition` reports a diagnostic if `iter_ty` isn't iterable\n                  //  but only if the target is a name. We should report a diagnostic here if the target isn't a name:\n```"
+      },
+      {
+        "kind": "amendment",
+        "status": "settled",
+        "outcome": "posted",
+        "head": "17b43235f2331dafc19ed3e53e3419ae95127228",
+        "baseHead": "6f413cc6e6675225ce6f30e3e49c82f3929644fd",
+        "url": "https://github.com/tamird/ruff/commit/17b43235f2331dafc19ed3e53e3419ae95127228",
+        "postedURL": "https://github.com/astral-sh/ruff/pull/30848",
+        "title": "Delivered import-format repair",
+        "summary": "Two-line import wrapping only; exact-file rustfmt and ty_format passed. No new exact-head approval is claimed.",
+        "body": "Delivered the import wrapping correction after the mechanical rebase. Runtime behavior is unchanged.\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 cd6d657fcae14939781847ae3f12d7d66784ae34^! 17b43235f2331dafc19ed3e53e3419ae95127228^!\n```\n\n```diff\n1:  cd6d657fca ! 1:  17b43235f2 [ty] Preserve literals in loop unpacking\n    @@ crates/ty_python_semantic/src/types/infer/builder.rs: use crate::types::typevar:\n      use crate::types::visitor::any_over_type_expanding_aliases;\n      use crate::types::{\n     @@ crates/ty_python_semantic/src/types/infer/builder.rs: use crate::types::{\n    +     ProgramEnvironment, PropertyDeprecations, SentinelInstance, Signature, SpecialFormType,\n          SubclassOfType, Type, TypeAliasType, TypeAndQualifiers, TypeContext, TypeQualifiers,\n          TypeVarBoundOrConstraints, TypeVarKind, TypeVarVariance, TypingModule, UnionAccumulator,\n    -     UnionBuilder, UnionType, any_over_type, binding_type,\n    +-    UnionBuilder, UnionType, any_over_type, binding_type,\n     -    extract_fixed_length_iterable_element_types, infer_complete_scope_types, infer_scope_types,\n     -    is_discarded_dict_key_assignment, todo_type,\n    -+    infer_complete_scope_types, infer_scope_types, is_discarded_dict_key_assignment, todo_type,\n    ++    UnionBuilder, UnionType, any_over_type, binding_type, infer_complete_scope_types,\n    ++    infer_scope_types, is_discarded_dict_key_assignment, todo_type,\n      };\n      use crate::{AnalysisSettings, Db, DisplaySettings, FxIndexSet, FxOrderSet, SemanticModel};\n      use ty_python_core::ast_ids::PlaceUse;\n```"
       }
     ]
   },
@@ -1883,9 +1947,13 @@ const reviewedTyWork = [
   {
     "id": "ty-host-parser",
     "title": "Honor host-reported source types",
-    "state": "Submitted PR; cargo-hawk amendment pending review",
-    "summary": "PR #31322 remains on approved b334b458. A one-function filename fallback repair, 05d1e81, passes ruff_db and style checks and is pending review; cargo-hawk has not rerun on it. Approved b334b458 is submitted as ready Ruff #31322 (one commit, six files). Honor the System answer for parsing and semantic analysis, with a separate filename classifier for fallback and Python import pairing. The amendment fixes untitled virtual .pyi fallback and preserves raw virtual .ipynb text without decoding it as notebook JSON. Native notebook/reopen, parsed virtual-text, stub/source invalidation and virtual .pyi probes pass, along with six broad native targets and 752 Sty tests (140 CLI, 612 IDE). Those native and Sty runs differ from the final commit only by an explanatory resolver comment; exact-final style passes separately. Against fbabe4c5, matched optimized tomllib measurements were 46.044→46.405 ms cold (+0.78%) and 1.9433→1.9594 ms incremental (+0.83%); both AB/BA pairs slowed. This is one workload, not a general performance result.",
+    "state": "Submitted upstream as Ruff #31322",
+    "summary": "Approved 05d1e81 is delivered on ready Ruff #31322. The filename fallback repair passed ruff_db and style; live current-head CI and historical broad native/Sty/performance evidence are recorded on the PR item. No contributor approval is pending.",
     "evidence": [
+      {
+        "label": "Submitted RuffPR #31322",
+        "url": "https://github.com/astral-sh/ruff/pull/31322"
+      },
       {
         "label": "Submitted ready PR #31322",
         "url": "https://github.com/astral-sh/ruff/pull/31322"
@@ -2043,7 +2111,7 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Tamir: review exact 05d1e81 cargo-hawk amendment before changing the published b334b458 PR head."
+    "nextAction": "Monitor current-head checks and maintainer feedback on Ruff #31322."
   },
   {
     "id": "ty-host-contracts",
@@ -2818,8 +2886,8 @@ const reviewedTyWork = [
   {
     "id": "ty-vendored-root",
     "title": "List entries at a vendored archive root",
-    "state": "Old-fork candidate; current-upstream reproduction pending",
-    "summary": "VendoredFileSystem::read_directory treats normalized empty paths as the archive root instead of prefixing a slash. read_directory_root checks empty, dot, slash and normalized-parent spellings.",
+    "state": "Submitted upstream as Ruff #31327",
+    "summary": "Approved 7c83ee2 is delivered as ready Ruff #31327. The exact one-file archive-root fix and its upstream failing control, Ruff DB suite and style receipts are recorded on the PR item.",
     "sources": [
       {
         "commit": "17ee6afa71944cbc0f46d652e7e3a78940f9f873",
@@ -2829,7 +2897,13 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Review the qualified root-listing fix and coordinate the overlap with the draft archive rewrite #29829."
+    "nextAction": "Monitor current-head checks and maintainer feedback on Ruff #31327.",
+    "evidence": [
+      {
+        "label": "Submitted RuffPR #31327",
+        "url": "https://github.com/astral-sh/ruff/pull/31327"
+      }
+    ]
   },
   {
     "id": "ty-guard-call-mapping",
