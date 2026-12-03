@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-03T19:13:47.033165+00:00';
+export const reviewedAt = '2026-12-03T19:27:55.682337+00:00';
 
 export const projects = [
  {name:"Bazel Skylib",nextAction:"Prepare the qualified contribution for maintainer review.",repo:"bazelbuild/bazel-skylib",number:641,head:"0d67032913356f4e43f700a5e04b1efa20af96ae",draft:true,summary:"Helper, collection, partial, provider and rule contracts.",checks:"RBE 14d05b98: 88 root files and five Gazelle files pass with zero errors (two root warnings).",followup:"The qualified Sty 14d05b98 workflow update is published. GitHub CI and review observations are recorded separately below.",dependencies:[['Skylib #643','https://github.com/bazelbuild/bazel-skylib/pull/643'],['Skylib #647','https://github.com/bazelbuild/bazel-skylib/pull/647'],['Skylib #644','https://github.com/bazelbuild/bazel-skylib/pull/644']],evidence:[{"label": "14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -51,9 +51,9 @@ export const upstream = [
     "id": "parser-type-params-range",
     "ref": "review/parser-type-params-range-20261203",
     "title": "Parse bracketed type parameters at a source range",
-    "state": "Held for parser boundary reassessment",
+    "state": "Withdrawn",
     "source": "ca69522a1fe3db6590146b2d866bdc750e5cdf62",
-    "summary": "Held at Tamir’s request. Reassess the parser API boundary before proposing this change again. Existing source and qualification receipts describe ca69522a; they do not establish approval or readiness for submission.",
+    "summary": "Assessment concluded: withdraw ca69522a from upstream consideration and retain the implementation in the Sty fork. This API serves Sty-only syntax. A public module-parser adapter passes 12 IDE fixtures and the control, but requires synthetic declarations, an extra buffer, diagnostics and offset remapping; the binding logic grows from 23 to 61 lines. That adaptation does not justify a new upstream API. No replacement approval is pending.",
     "qualifiedBase": "ca6904d1a13d4963f7e66f121254529bcac5ea3e",
     "qualifiedHead": "ca69522a1fe3db6590146b2d866bdc750e5cdf62",
     "qualifiedCommitCount": 1,
@@ -61,6 +61,10 @@ export const upstream = [
     "qualification": {
       "summary": "Exact-head public doctests pass 11/11. Native 236 existing tests plus one scratch offsets/version/malformed/lexical control and style checks passed on the unchanged implementation before a final rustdoc clarification. Real Sty fixtures pass. A real .bzl signature with Literal[\"é\"] accepts identity(\"é\") only with full ParseOptions; both full options and version-only reconstruction reject identity(\"z\"). No upstream PR has been submitted.",
       "evidence": [
+        {
+          "label": "Concluded public module-parser adapter comparison: 12 IDE fixtures and control pass",
+          "url": "https://app.buildbuddy.io/invocation/f3d55729-3bb3-41c6-9c62-7d7a3f76fa44"
+        },
         {
           "label": "Exact qualified native commit",
           "url": "https://github.com/tamird/ruff/commit/ca69522a1fe3db6590146b2d866bdc750e5cdf62"
@@ -86,8 +90,7 @@ export const upstream = [
           "url": "https://github.com/astral-sh/ruff/pull/13509#issuecomment-2376305379"
         }
       ]
-    },
-    "nextAction": "Reassess the parser boundary and the caller’s requirements before preparing any revised proposal. No contributor approval is pending."
+    }
   },
   {
     "id": "host-program-file-kind",
