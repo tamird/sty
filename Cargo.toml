@@ -11,17 +11,17 @@ members = [
 ]
 
 [workspace.dependencies]
-ruff_python_ast = { git = "https://github.com/tamird/ruff", rev = "07a4f30c36d8f27455d2785f9abef566e0bf3641" }
-ruff_python_parser = { git = "https://github.com/tamird/ruff", rev = "07a4f30c36d8f27455d2785f9abef566e0bf3641", features = ["stacker"] }
-ruff_text_size = { git = "https://github.com/tamird/ruff", rev = "07a4f30c36d8f27455d2785f9abef566e0bf3641" }
-ruff_source_file = { git = "https://github.com/tamird/ruff", rev = "07a4f30c36d8f27455d2785f9abef566e0bf3641" }
+ruff_python_ast = { git = "https://github.com/tamird/ruff", rev = "0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e" }
+ruff_python_parser = { git = "https://github.com/tamird/ruff", rev = "0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e", features = ["stacker"] }
+ruff_text_size = { git = "https://github.com/tamird/ruff", rev = "0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e" }
+ruff_source_file = { git = "https://github.com/tamird/ruff", rev = "0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e" }
 stacker = "0.1.25"
 salsa = { version = "=0.28.5", default-features = false, features = ["macros", "inventory"] }
-ruff_db = { git = "https://github.com/tamird/ruff", rev = "07a4f30c36d8f27455d2785f9abef566e0bf3641", features = ["os"] }
-ruff_notebook = { git = "https://github.com/tamird/ruff", rev = "07a4f30c36d8f27455d2785f9abef566e0bf3641" }
-ty_module_resolver = { git = "https://github.com/tamird/ruff", rev = "07a4f30c36d8f27455d2785f9abef566e0bf3641" }
-ty_ide = { git = "https://github.com/tamird/ruff", rev = "07a4f30c36d8f27455d2785f9abef566e0bf3641" }
-ty_python_core = { git = "https://github.com/tamird/ruff", rev = "07a4f30c36d8f27455d2785f9abef566e0bf3641" }
-ty_python_semantic = { git = "https://github.com/tamird/ruff", rev = "07a4f30c36d8f27455d2785f9abef566e0bf3641" }
-ty_site_packages = { git = "https://github.com/tamird/ruff", rev = "07a4f30c36d8f27455d2785f9abef566e0bf3641" }
-ty_vendored = { git = "https://github.com/tamird/ruff", rev = "07a4f30c36d8f27455d2785f9abef566e0bf3641" }
+ruff_db = { git = "https://github.com/tamird/ruff", rev = "0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e", features = ["os"] }
+ruff_notebook = { git = "https://github.com/tamird/ruff", rev = "0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e" }
+ty_module_resolver = { git = "https://github.com/tamird/ruff", rev = "0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e" }
+ty_ide = { git = "https://github.com/tamird/ruff", rev = "0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e" }
+ty_python_core = { git = "https://github.com/tamird/ruff", rev = "0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e" }
+ty_python_semantic = { git = "https://github.com/tamird/ruff", rev = "0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e" }
+ty_site_packages = { git = "https://github.com/tamird/ruff", rev = "0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e" }
+ty_vendored = { git = "https://github.com/tamird/ruff", rev = "0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e" }
