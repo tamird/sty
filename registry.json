@@ -2,7 +2,7 @@
   "meta": {
     "repo": "astral-sh/ruff",
     "owner": "tamird",
-    "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+    "updatedAt": "2026-12-03T22:19:51.413656+00:00",
     "repositories": {
       "astral-sh/ruff": "none",
       "tamird/ruff": "none",
@@ -19,13 +19,13 @@
       "bazelbuild/starlark": "none"
     },
     "inventory": {
-      "pinnedFork": "07a4f30c36d8f27455d2785f9abef566e0bf3641",
+      "pinnedFork": "0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e",
       "forkBase": "75fabee2e0a069b6bf5a1af4226025afa0324fa5",
       "upstreamAudited": "75fabee2e0a069b6bf5a1af4226025afa0324fa5",
-      "divergentCommits": 55,
-      "userAuthoredCommits": 55,
+      "divergentCommits": 59,
+      "userAuthoredCommits": 59,
       "upstreamAuthoredPicks": 0,
-      "status": "Qualified Sty 14d05b98 pins Ruff 07a4f30c on official 75fabee2. Native targets, optimized Linux and all 148 unchanged corpus cases pass. All 20 community checks execute with unchanged outcomes: 11 strict zero-error passes, six advisory completions and three known failures. All eight qualified workflow refreshes are published; GitHub CI and reviews are tracked separately from completed RBE qualification.",
+      "status": "Qualified Sty bb64d86f pins Ruff 0e969b50, which adds merged ty fixes for exception aliases, TypedDict.get and deterministic call-key dependency coverage. All 37 Sty build targets and 10 test targets pass on RBE. Ruff passes 507 of 538 Markdown fixtures and six other targets; all 31 failing fixture bodies match the parent. Community refresh and a new corpus run remain pending; older receipts below are historical.",
       "reviewedCandidate": "dfe98a7daef8d3e8076f20e55ece2f4a98769331",
       "reviewedBase": "6b5b5eca948c05261a3909e78133884cd9e61c9e",
       "sourceReviewComplete": false,
@@ -57,55 +57,56 @@
         "upstreamAuthoredPicks": 12
       },
       "publishedRuffCheckpoint": {
-        "revision": "07a4f30c36d8f27455d2785f9abef566e0bf3641",
-        "sourceRevision": "07a4f30c36d8f27455d2785f9abef566e0bf3641",
-        "url": "https://github.com/tamird/ruff/commit/07a4f30c36d8f27455d2785f9abef566e0bf3641",
-        "selectedTestsURL": "https://app.buildbuddy.io/invocation/43ad4d02-b014-4606-b1e5-35fdc81f700a",
-        "testScope": "Core 101, semantic 904 (35 ignored), IDE 1979, canonical hooks, formatting and strict Clippy pass. Full default Markdown executes 538 fixtures: 507 pass and the same 31 fail, with full failure bodies unchanged after proven line shifts. The inventory action is excluded from this aggregate; network-backed cases remain separate. The compatible-context optimization retains per-expression validation and has separate official cost evidence.",
+        "revision": "0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e",
+        "sourceRevision": "0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e",
+        "url": "https://github.com/tamird/ruff/commit/0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e",
+        "selectedTestsURL": "https://app.buildbuddy.io/invocation/2d82533e-2403-4ffa-8bbf-bfbec6c7f380",
+        "testScope": "Core, semantic and IDE unit targets, formatting, strict Clippy and Markdown inventory pass. Of 538 Markdown fixtures, 507 pass; all 31 full failure bodies match the published parent 928316fb. The six other targets are separate from the fixture census. No separate canonical-hook run is claimed.",
         "fullMarkdownQualified": false,
         "styIntegrationQualified": true,
         "markdownResults": {
+          "revision": "0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e",
+          "fixtures": 538,
+          "passed": 507,
+          "failed": 31,
+          "compiledHarnesses": 1,
+          "url": "https://app.buildbuddy.io/invocation/2d82533e-2403-4ffa-8bbf-bfbec6c7f380",
+          "historical": false,
+          "runtimeParent": "928316fb0471779f50fb65f7041c6642bd241ff1",
+          "identicalFullFailureBodies": 31,
+          "improvedFailureBodies": 0,
+          "newFailedFiles": 0,
+          "resolvedFailedFiles": 0,
+          "inventoryActionExcludedFromAggregate": true,
+          "otherTargetsPassed": 6,
+          "parentURL": "https://app.buildbuddy.io/invocation/bf706464-758f-4e6b-a802-1a3942877ddf"
+        },
+        "previousMarkdownResults": {
           "revision": "07a4f30c36d8f27455d2785f9abef566e0bf3641",
           "fixtures": 538,
           "passed": 507,
           "failed": 31,
           "compiledHarnesses": 1,
           "url": "https://app.buildbuddy.io/invocation/43ad4d02-b014-4606-b1e5-35fdc81f700a",
-          "historical": false,
+          "historical": true,
           "runtimeParent": "940e9c43b2fff543b344863986159b3fda11ae46",
           "identicalFullFailureBodies": 31,
           "improvedFailureBodies": 0,
           "newFailedFiles": 0,
           "resolvedFailedFiles": 0,
           "inventoryActionExcludedFromAggregate": true
-        },
-        "previousMarkdownResults": {
-          "revision": "940e9c43b2fff543b344863986159b3fda11ae46",
-          "fixtures": 538,
-          "passed": 507,
-          "failed": 31,
-          "inventoryPassed": true,
-          "compiledHarnesses": 1,
-          "actionsCompleted": 539,
-          "url": "https://app.buildbuddy.io/invocation/91010805-fa38-4499-b97c-137628a5ee57",
-          "historical": true,
-          "runtimeParent": "5cdb4547e2e2ba2b059abc56ddc245c20675ee4b",
-          "identicalFullFailureBodies": 31,
-          "improvedFailureBodies": 0,
-          "newFailedFiles": 0,
-          "resolvedFailedFiles": 0
         }
       },
       "currentSty": {
-        "revision": "14d05b98238e2c0bf7773c81bbeb209861a7145b",
-        "url": "https://github.com/tamird/sty/commit/14d05b98238e2c0bf7773c81bbeb209861a7145b",
-        "ruffRevision": "07a4f30c36d8f27455d2785f9abef566e0bf3641",
-        "testScope": "All eight native targets, formatting and the optimized Linux executable pass on RBE with frozen locks. All 148 real corpus cases pass with zero fixture changes and exact source-plan/artifact guards.",
-        "testsURL": "https://app.buildbuddy.io/invocation/1aa1749b-e3e7-4d35-9fbc-669a2207b7c1",
-        "frozenBuildURL": "https://app.buildbuddy.io/invocation/8a801ba7-161c-4566-834b-7d91c8146965",
+        "revision": "bb64d86f857c970d18b73b8255a40106fbf813ce",
+        "url": "https://github.com/tamird/sty/commit/bb64d86f857c970d18b73b8255a40106fbf813ce",
+        "ruffRevision": "0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e",
+        "testScope": "All 37 build targets and 10 test targets pass on Bazel/RBE. Community workflow and 148-case corpus receipts from 14d05b98 remain historical until rerun on this revision.",
+        "testsURL": "https://app.buildbuddy.io/invocation/60e92178-a71e-43c7-821a-1f165ac5de0b",
+        "frozenBuildURL": "https://app.buildbuddy.io/invocation/8ec9bdba-98e6-4a99-8c16-b315ec60e33e",
         "communityWorkflowExecutionsPlanned": 20,
-        "communityRefreshPublished": true,
-        "runtimeCorpusQualified": true,
+        "communityRefreshPublished": false,
+        "runtimeCorpusQualified": false,
         "fullRuffMarkdownQualified": false,
         "communityQualification": {
           "revision": "14d05b98238e2c0bf7773c81bbeb209861a7145b",
@@ -129,8 +130,8 @@
             "hermetic-llvm"
           ],
           "remainingProjects": 0,
-          "historicalForCurrentSty": false,
-          "currentRevisionPending": false,
+          "historicalForCurrentSty": true,
+          "currentRevisionPending": true,
           "readyProjects": [
             "bazel-skylib",
             "bazel_features",
@@ -208,7 +209,9 @@
               "url": "https://app.buildbuddy.io/invocation/acc3376f-a0f7-4900-8207-3a0bf7e7093e",
               "artifactSHA256": "33b45fff3e10f3bafabeaa6bf3e0342ee9d4fd9d141c72106f9ea332f376ee68"
             }
-          ]
+          ],
+          "historicalForCurrentSty": true,
+          "currentRevisionPending": true
         }
       },
       "latestUpstream": {
@@ -333,7 +336,7 @@
         },
         "currentDeltaAudit": {
           "state": "pending",
-          "reason": "This historical 250-path manifest is preserved separately. The frozen 231-path source checkpoint attributes 939 solver hunks to 169 review units; the current ruff-forward-audit.json covers all 314 rebased paths and attributes the 43 changed Rust src paths. Selected native gates and Sty integration pass at d10bc8c7, but full Markdown, community qualification, upstream overlap review and isolated contributions remain incomplete. Source coverage does not establish upstream readiness."
+          "reason": "The historical 250-path inventory and frozen 07a4f30c forward hunk audit remain separate from the four subsequent commits recorded under subsequentIntegration. Published Ruff 0e969b50 and Sty bb64d86f pass their native gates; 31 Markdown failures exactly match the parent controls. Current community and corpus checks, overlap review and isolated contributions remain incomplete. Source coverage does not establish upstream readiness."
         },
         "url": "https://tamird.github.io/sty/ruff-fork-audit.json"
       },
@@ -426,8 +429,8 @@
       "group": "community",
       "status": "draft",
       "url": "https://github.com/bazelbuild/bazel-skylib/pull/641",
-      "head": "0d67032913356f4e43f700a5e04b1efa20af96ae",
-      "summary": "Helper, collection, partial, provider and rule contracts.\n\nRecorded checks: RBE 14d05b98: 88 root files and five Gazelle files pass with zero errors (two root warnings).\n\nThe qualified Sty 14d05b98 workflow update is published. GitHub CI and review observations are recorded separately below.",
+      "head": "72653c47516d08d74c05df23288b0d478b7e55d5",
+      "summary": "Helper, collection, partial, provider and rule contracts.\n\nRecorded checks: RBE bb64d86f: 88 root files pass with two warnings; five Gazelle files pass cleanly.\n\nThe qualified bb64d86f workflow update is published. Public CI and review observations are recorded separately.",
       "evidence": [
         {
           "label": "Skylib #643",
@@ -442,17 +445,25 @@
           "url": "https://github.com/bazelbuild/bazel-skylib/pull/644"
         },
         {
-          "label": "14d05b98 workflow qualification",
+          "label": "bb64d86f workflow qualification",
+          "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"
+        },
+        {
+          "label": "Published pin-only update",
+          "url": "https://github.com/tamird/bazel-skylib/commit/72653c47516d08d74c05df23288b0d478b7e55d5"
+        },
+        {
+          "label": "Historical 14d05b98 workflow qualification",
           "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"
         },
         {
-          "label": "Published workflow update",
+          "label": "Earlier published workflow update",
           "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"
         }
       ],
       "followup": {
         "owner": "Agent",
-        "sourceHead": "0d67032913356f4e43f700a5e04b1efa20af96ae",
+        "sourceHead": "72653c47516d08d74c05df23288b0d478b7e55d5",
         "nextAction": "Prepare the qualified contribution for maintainer review."
       }
     },
@@ -466,7 +477,7 @@
       "status": "draft",
       "url": "https://github.com/bazelbuild/rules_cc/pull/940",
       "head": "370815600228a45d71ee2509222ad24b298a45cb",
-      "summary": "C++ toolchain providers, helper constructors and macro contracts.\n\nRecorded checks: RBE 14d05b98: 134 strict files pass. All 286 advisory files complete with 37,502 errors.\n\nThe qualified Sty 14d05b98 workflow update is published. GitHub CI and review observations are recorded separately below.",
+      "summary": "C++ toolchain providers, helper constructors and macro contracts. A qualified fork revision adapts the contracts to the current upstream toolchain argument grouping.\n\nRecorded checks: Fork candidate 1e18b226 on Sty bb64d86f: 136 strict files, zero errors and 120 warnings. All 267 advisory requests are covered across 290 checked files (38,049 errors). All 46 native tests pass on the equivalent f587 source before the final workflow-pin change.\n\nThe public PR still points to 3708156. Updating it to the qualified fork candidate requires the decision below; nothing has been sent upstream.",
       "evidence": [
         {
           "label": "rules_cc #960",
@@ -477,18 +488,31 @@
           "url": "https://github.com/bazelbuild/rules_cc/pull/967"
         },
         {
-          "label": "14d05b98 workflow qualification",
-          "url": "https://app.buildbuddy.io/invocation/520974a9-09ce-4123-82a6-2f0fc1666564"
+          "label": "Current bb64d86f fork-candidate qualification",
+          "url": "https://app.buildbuddy.io/invocation/ef822007-8ac5-4ca2-829c-a8dc83185fce"
         },
         {
-          "label": "Published workflow update",
+          "label": "Earlier f587 qualification on Sty 383a1b4",
+          "url": "https://app.buildbuddy.io/invocation/dbe5a459-ab5b-4745-b4bc-67c9764133d4"
+        },
+        {
+          "label": "46 native tests on f587",
+          "url": "https://app.buildbuddy.io/invocation/3caa5253-b8d0-48ee-93fd-b998742a8d3e"
+        },
+        {
+          "label": "Current published PR head",
           "url": "https://github.com/tamird/rules_cc/commit/370815600228a45d71ee2509222ad24b298a45cb"
         }
       ],
-      "followup": {
-        "owner": "Agent",
-        "sourceHead": "370815600228a45d71ee2509222ad24b298a45cb",
-        "nextAction": "Reduce the remaining advisory diagnostics."
+      "contributorReview": {
+        "kind": "amendment",
+        "status": "pending",
+        "head": "1e18b226e8d4d1cfc37cb007d3c1dd56baac08c3",
+        "baseHead": "370815600228a45d71ee2509222ad24b298a45cb",
+        "url": "https://github.com/tamird/rules_cc/commit/1e18b226e8d4d1cfc37cb007d3c1dd56baac08c3",
+        "title": "Update rules_cc #940 for upstream argument grouping",
+        "summary": "Approve the upstream integration, added helper contracts and qualified Sty bb64d86f pin. The public PR remains unchanged.",
+        "body": "Approve updating [rules_cc #940](https://github.com/bazelbuild/rules_cc/pull/940) to [1e18b226e](https://github.com/tamird/rules_cc/commit/1e18b226e8d4d1cfc37cb007d3c1dd56baac08c3)? The existing PR remains a draft.\n\nThe original 19 commits are unchanged. The upstream integration removes the retired `ArgsListInfo.by_action` contract, uses the new `get_args_by_action` helper, and preserves upstream’s empty-source and missing-factory handling. [The added helper contracts](https://github.com/tamird/rules_cc/commit/f587ab7e86919f9d7e7b6a6d97ad9aeaf091a4d9) describe the grouping and validation functions, with typed local collections and a value-preserving `dict(overrides)` copy. The last commit selects qualified Sty bb64d86f.\n\n[Exact-tree RBE workflow qualification](https://app.buildbuddy.io/invocation/ef822007-8ac5-4ca2-829c-a8dc83185fce): 136 strict files, zero errors and 120 warnings; all 267 advisory requests covered across 290 checked files, with 38,049 errors, 28 warnings and 13 infos. Every diagnostic matches the [earlier f587 candidate on Sty 383a1b4](https://app.buildbuddy.io/invocation/dbe5a459-ab5b-4745-b4bc-67c9764133d4). [46 native tests passed on f587](https://app.buildbuddy.io/invocation/3caa5253-b8d0-48ee-93fd-b998742a8d3e); only the workflow pin changed afterward.\n\nThe native range-diff omits merge commits, so the merge resolution is shown separately below.\n\n`git range-diff --no-color --no-dual-color --creation-factor=999 af07e548792cea0f81e667f09649bba32d406697..370815600228a45d71ee2509222ad24b298a45cb 5acb7716bff5b62c5980720045f880b3cd0c3961..1e18b226e8d4d1cfc37cb007d3c1dd56baac08c3`\n\n```diff\n 1:  49a5243 =  1:  49a5243 Describe C++ toolchain helpers and providers\n 2:  499a940 =  2:  499a940 Check and distribute rules_cc type contracts\n 3:  137977b =  3:  137977b Keep toolchain contracts beside their source\n 4:  eb77337 =  4:  eb77337 Move tool and repository types into source\n 5:  9726ba3 =  5:  9726ba3 Document the type source for forwarded keywords\n 6:  f7b50c8 =  6:  f7b50c8 Explain the source annotation limits\n 7:  8c03c36 =  7:  8c03c36 Reference sty by release tag\n 8:  77b942c =  8:  77b942c Select the strict sty rules as a group\n 9:  1659eaf =  9:  1659eaf Check rules_cc against released Skylib\n10:  2c2d835 = 10:  2c2d835 Refresh sty and diagnostic names\n11:  4a4d684 = 11:  4a4d684 Use the rebased sty receiver checkpoint\n12:  6640ec5 = 12:  6640ec5 Use the current Starlark checker\n13:  2d2a2f6 = 13:  2d2a2f6 Update the Sty checker\n14:  a5ec858 = 14:  a5ec858 Update the Sty checker\n15:  2cb902f = 15:  2cb902f Refresh sty\n16:  be53102 = 16:  be53102 Update the Sty checker\n17:  a8ab724 = 17:  a8ab724 Update sty to c1f42d68\n18:  a182352 = 18:  a182352 Update sty to 43d26607\n19:  3708156 = 19:  3708156 Update sty to 14d05b98\n -:  ------- > 20:  f587ab7 Type the rule-based toolchain argument helpers\n -:  ------- > 21:  1e18b22 Check rules_cc with the refreshed Sty checker\n```\n\n`git show --remerge-diff --format= b38ed7094b4d5aa4bbcd8b6efe9444ed72d0de5f`\n\n```diff\ndiff --git a/.github/workflows/sty.yaml b/.github/workflows/sty.yaml\nindex 952d36b..9f59184 100644\n--- a/.github/workflows/sty.yaml\n+++ b/.github/workflows/sty.yaml\n@@ -20,7 +20,7 @@ jobs:\n       - uses: actions/checkout@v4\n         with:\n           persist-credentials: false\n-      - uses: tamird/sty@14d05b98238e2c0bf7773c81bbeb209861a7145b\n+      - uses: tamird/sty@383a1b4330ac85ae1161dc7f5b29e9773194895f\n         with:\n           audit-loads: true\n           bazel-version: '9.3.0'\ndiff --git a/cc/private/rules_impl/objc_compilation_artifacts_info.bzl b/cc/private/rules_impl/objc_compilation_artifacts_info.bzl\nremerge CONFLICT (content): Merge conflict in cc/private/rules_impl/objc_compilation_artifacts_info.bzl\nindex 6ea303c..8a4746d 100644\n--- a/cc/private/rules_impl/objc_compilation_artifacts_info.bzl\n+++ b/cc/private/rules_impl/objc_compilation_artifacts_info.bzl\n@@ -56,26 +56,12 @@ def _compilation_artifacts_init(\n     # TODO(https://github.com/bazelbuild/rules_cc/pull/967): handle omitted sources and artifacts.\n     if (\n         non_arc_srcs or\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-        [s for s in srcs if s.is_directory or  # ty: ignore[not-iterable]\n-                            s.extension in COMPILABLE_OR_PRECOMPILED_SRC_EXTENSIONS]\n-||||||| af07e54\n-        [s for s in srcs if s.is_directory or\n-                            s.extension in COMPILABLE_OR_PRECOMPILED_SRC_EXTENSIONS]\n-=======\n         [s for s in (srcs or ()) if s.is_directory or\n                                     s.extension in COMPILABLE_OR_PRECOMPILED_SRC_EXTENSIONS]\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n     ):\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-        archive = intermediate_artifacts.archive()  # ty: ignore[missing-union-attribute]\n-||||||| af07e54\n-        archive = intermediate_artifacts.archive()\n-=======\n         if intermediate_artifacts == None:\n             fail(\"intermediate_artifacts is required to produce an archive\")\n         archive = intermediate_artifacts.archive()\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n     else:\n         archive = None\n     return {\ndiff --git a/cc/toolchains/cc_toolchain_info.bzli b/cc/toolchains/cc_toolchain_info.bzli\nindex fc8129b..337ec61 100644\n--- a/cc/toolchains/cc_toolchain_info.bzli\n+++ b/cc/toolchains/cc_toolchain_info.bzli\n@@ -4,7 +4,6 @@ load(\"@bazel_skylib//rules/directory:providers.bzl\", \"DirectoryInfo\")\n load(\"//cc:cc_toolchain_config_lib.bzli\", \"FlagGroupInfo\")\n \n type TypeRequirement = struct[{\"msg\": str, \"valid_types\": list[str], \"after_option_unwrap\": bool}]\n-type ActionArgs = struct[{\"action\": ActionTypeInfo, \"args\": Sequence[ArgsInfo], \"files\": depset[File]}]\n # TODO(https://github.com/bazelbuild/bazel/issues/31770): annotate the toolchain variable dictionaries\n # in Starlark once Bazel supports dictionaries with named, typed keys.\n type LeafVariableType = dict[{\"name\": Literal[\"unknown\", \"void\", \"string\", \"bool\", \"file\", \"directory\"], \"repr\": str}]\n@@ -128,14 +127,12 @@ def ArgsListInfo(\n         label: Label,\n         args: Sequence[ArgsInfo],\n         files: depset[File],\n-        by_action: Sequence[ActionArgs],\n         allowlist_include_directories: depset[DirectoryInfo],\n         allowlist_absolute_include_directories: depset[str],\n ) -> record[{\n     \"label\": Label,\n     \"args\": Sequence[ArgsInfo],\n     \"files\": depset[File],\n-    \"by_action\": Sequence[ActionArgs],\n     \"allowlist_include_directories\": depset[DirectoryInfo],\n     \"allowlist_absolute_include_directories\": depset[str],\n }]: ...\ndiff --git a/cc/toolchains/impl/collect.bzl b/cc/toolchains/impl/collect.bzl\nremerge CONFLICT (content): Merge conflict in cc/toolchains/impl/collect.bzl\nindex b814ecc..dfb34f1 100644\n--- a/cc/toolchains/impl/collect.bzl\n+++ b/cc/toolchains/impl/collect.bzl\n@@ -137,38 +137,11 @@ def collect_args_lists(targets, label):\n         together.\n     \"\"\"\n     args = []\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-    by_action = {}  # type: dict[ActionTypeInfo, _ActionAccumulator]\n-||||||| af07e54\n-    by_action = {}\n-=======\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n     transitive_files = []\n     for target in targets:\n         args_list = target[ArgsListInfo]\n         args.extend(args_list.args)\n         transitive_files.extend([args_info.files for args_info in args_list.args])\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-        for value in args_list.by_action:\n-            action_args = []  # type: list[ArgsInfo]\n-\n-            action_files = []  # type: list[depset[File]]\n-            out = by_action.setdefault(\n-                value.action,\n-                struct(args = action_args, transitive_files = action_files, action = value.action),\n-            )\n-            out.args.extend(value.args)\n-            out.transitive_files.append(value.files)\n-||||||| af07e54\n-        for value in args_list.by_action:\n-            out = by_action.setdefault(\n-                value.action,\n-                struct(args = [], transitive_files = [], action = value.action),\n-            )\n-            out.args.extend(value.args)\n-            out.transitive_files.append(value.files)\n-=======\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n \n     return ArgsListInfo(\n         label = label,\ndiff --git a/cc/toolchains/impl/collect.bzli b/cc/toolchains/impl/collect.bzli\nindex ac74ac1..3f20813 100644\n--- a/cc/toolchains/impl/collect.bzli\n+++ b/cc/toolchains/impl/collect.bzli\n@@ -3,9 +3,7 @@\n # TODO(https://github.com/bazelbuild/starlark/pull/362): Move collect_provider into source when a function declaration can bind\n # P to its provider and result. A comment cannot bind P or declare the collector protocol.\n \n-load(\"//cc/toolchains:cc_toolchain_info.bzli\", \"ActionTypeInfo\", \"ArgsInfo\", \"ArgsListInfo\", \"ToolInfo\")\n-\n-type _ActionAccumulator = struct[{\"action\": ActionTypeInfo, \"args\": list[ArgsInfo], \"transitive_files\": list[depset[File]]}]\n+load(\"//cc/toolchains:cc_toolchain_info.bzli\", \"ArgsListInfo\", \"ToolInfo\")\n \n class _Collector[T](Protocol):\n     def __call__(self, targets: Sequence[Target], direct: Sequence[T] = ..., transitive: list[depset[T]] = ...) -> depset[T]: ...\ndiff --git a/cc/toolchains/impl/external_feature.bzl b/cc/toolchains/impl/external_feature.bzl\nremerge CONFLICT (content): Merge conflict in cc/toolchains/impl/external_feature.bzl\nindex d518aa6..b9b899b 100644\n--- a/cc/toolchains/impl/external_feature.bzl\n+++ b/cc/toolchains/impl/external_feature.bzl\n@@ -36,14 +36,8 @@ def _cc_external_feature_impl(ctx):\n             label = ctx.label,\n             args = (),\n             files = depset([]),\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-            by_action = (),\n             allowlist_include_directories = depset(),\n             allowlist_absolute_include_directories = depset(),\n-||||||| af07e54\n-            by_action = (),\n-=======\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n         ),\n         implies = depset([]),\n         requires_any_of = (),\ndiff --git a/cc/toolchains/impl/legacy_converter.bzl b/cc/toolchains/impl/legacy_converter.bzl\nremerge CONFLICT (content): Merge conflict in cc/toolchains/impl/legacy_converter.bzl\nindex f4f66cc..019fa1e 100644\n--- a/cc/toolchains/impl/legacy_converter.bzl\n+++ b/cc/toolchains/impl/legacy_converter.bzl\n@@ -195,24 +195,12 @@ def convert_toolchain(toolchain):\n     # For that reason, there's additional logic in this function to ensure that the args are\n     # attached to the action configs directly, as that is the only way to ensure the correct\n     # ordering.\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n     args_by_action = {}  # type: dict[str, LegacyArgs]\n-    for a in toolchain.args.by_action:\n+    for action, action_args in get_args_by_action(toolchain.args.args).items():\n         flag_sets = []  # type: list[FlagSetInfo]\n         env_sets = []  # type: list[EnvSetInfo]\n-        args = args_by_action.setdefault(a.action.name, struct(flag_sets = flag_sets, env_sets = env_sets))\n-        new_args = _convert_args_sequence(a.args, strip_actions = True)\n-||||||| af07e54\n-    args_by_action = {}\n-    for a in toolchain.args.by_action:\n-        args = args_by_action.setdefault(a.action.name, struct(flag_sets = [], env_sets = []))\n-        new_args = _convert_args_sequence(a.args, strip_actions = True)\n-=======\n-    args_by_action = {}\n-    for action, action_args in get_args_by_action(toolchain.args.args).items():\n-        args = args_by_action.setdefault(action.name, struct(flag_sets = [], env_sets = []))\n+        args = args_by_action.setdefault(action.name, struct(flag_sets = flag_sets, env_sets = env_sets))\n         new_args = _convert_args_sequence(action_args, strip_actions = True)\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n         args.flag_sets.extend(new_args.flag_sets)\n         args.env_sets.extend(new_args.env_sets)\n \n```"
       }
     },
     {
@@ -540,7 +564,7 @@
       "status": "draft",
       "url": "https://github.com/bazelbuild/apple_support/pull/668",
       "head": "7173262d16db41fe32577f6add2d1826541e7768",
-      "summary": "Xcode, lipo, Apple action, DMG and platform provider contracts.\n\nRecorded checks: RBE 14d05b98: All 46 strict files checked; two lipo toolchain-field errors remain. All 76 advisory files complete with 5,994 errors.\n\nThe qualified Sty 14d05b98 workflow update is published. GitHub CI and review observations are recorded separately below.",
+      "summary": "Xcode, lipo, Apple action, DMG and platform provider contracts.\n\nRecorded checks: Local fork candidate b6534181 on Sty bb64d86f: 46 strict files checked, with the same two existing Any-to-LipoInfo errors. Advisory covers 76 files with 5,994 errors. Public head 7173262 is unchanged.\n\nThe bb64d86f pin-only refresh remains unpublished because strict qualification still fails. Repair the lipo typing boundary before delivery.",
       "evidence": [
         {
           "label": "Skylib #641",
@@ -551,7 +575,11 @@
           "url": "https://github.com/bazelbuild/rules_cc/pull/940"
         },
         {
-          "label": "14d05b98 workflow qualification",
+          "label": "bb64d86f candidate: unchanged strict failures",
+          "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"
+        },
+        {
+          "label": "Historical 14d05b98 workflow qualification",
           "url": "https://app.buildbuddy.io/invocation/842ad4c8-9294-49cf-af5d-a2f94fc894b1"
         },
         {
@@ -574,21 +602,29 @@
       "group": "community",
       "status": "draft",
       "url": "https://github.com/fmeum/with_cfg.bzl/pull/269",
-      "head": "7628aba59fc362d69d1106ac13bcadd6f64b9b1e",
-      "summary": "Settings, selectors, frontend rules, argument rewriting and provider contracts.\n\nRecorded checks: RBE 14d05b98: 20 root and two example files pass with zero diagnostics. All five native suites pass in fast and optimized configurations.\n\nThe qualified Sty 14d05b98 workflow update is published. GitHub CI and review observations are recorded separately below.",
+      "head": "406c151afa58f0819383c5b71a8ffaf917794363",
+      "summary": "Selector kind, callback composition, overload and configuration contracts.\n\nRecorded checks: RBE bb64d86f: 20 root files and two example files pass cleanly. Root and example advisory checks retain 2,423 and 287 errors.\n\nThe qualified bb64d86f workflow update is published. Public CI and review observations are recorded separately.",
       "evidence": [
         {
-          "label": "14d05b98 workflow qualification",
+          "label": "bb64d86f workflow qualification",
+          "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"
+        },
+        {
+          "label": "Published pin-only update",
+          "url": "https://github.com/tamird/with_cfg.bzl/commit/406c151afa58f0819383c5b71a8ffaf917794363"
+        },
+        {
+          "label": "Historical 14d05b98 workflow qualification",
           "url": "https://app.buildbuddy.io/invocation/e508d5a7-d78e-4f07-9226-106a535011a7"
         },
         {
-          "label": "Published workflow update",
+          "label": "Earlier published workflow update",
           "url": "https://github.com/tamird/with_cfg.bzl/commit/7628aba59fc362d69d1106ac13bcadd6f64b9b1e"
         }
       ],
       "followup": {
         "owner": "Agent",
-        "sourceHead": "7628aba59fc362d69d1106ac13bcadd6f64b9b1e",
+        "sourceHead": "406c151afa58f0819383c5b71a8ffaf917794363",
         "nextAction": "Reduce the remaining advisory diagnostics."
       }
     },
@@ -601,21 +637,29 @@
       "group": "community",
       "status": "draft",
       "url": "https://github.com/bazel-contrib/rules_runfiles_group/pull/23",
-      "head": "b0f9531391d6683b7a1c0fbc66f16e0b9bfdde88",
-      "summary": "Provider fields and generic handle types shared by materialize, transform and merge callbacks.\n\nRecorded checks: RBE 14d05b98: 32 root and 37 example files pass; advisory checks retain 646 and 344 errors.\n\nThe qualified Sty 14d05b98 workflow update is published. GitHub CI and review observations are recorded separately below.",
+      "head": "29da5d14f03de50f72c0e7323574912bb865b882",
+      "summary": "Provider fields and generic handle types shared by materialize, transform and merge callbacks.\n\nRecorded checks: RBE bb64d86f: 32 root files and 37 example files pass. Root and example advisory checks retain 646 and 344 errors.\n\nThe qualified bb64d86f workflow update is published. Public CI and review observations are recorded separately.",
       "evidence": [
         {
-          "label": "14d05b98 workflow qualification",
+          "label": "bb64d86f workflow qualification",
+          "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"
+        },
+        {
+          "label": "Published pin-only update",
+          "url": "https://github.com/tamird/rules_runfiles_group/commit/29da5d14f03de50f72c0e7323574912bb865b882"
+        },
+        {
+          "label": "Historical 14d05b98 workflow qualification",
           "url": "https://app.buildbuddy.io/invocation/3f3eb196-021a-4da7-b375-92bc34aea1da"
         },
         {
-          "label": "Published workflow update",
+          "label": "Earlier published workflow update",
           "url": "https://github.com/tamird/rules_runfiles_group/commit/b0f9531391d6683b7a1c0fbc66f16e0b9bfdde88"
         }
       ],
       "followup": {
         "owner": "Agent",
-        "sourceHead": "b0f9531391d6683b7a1c0fbc66f16e0b9bfdde88",
+        "sourceHead": "29da5d14f03de50f72c0e7323574912bb865b882",
         "nextAction": "Reduce the remaining advisory diagnostics."
       }
     },
@@ -628,22 +672,34 @@
       "group": "community",
       "status": "draft",
       "url": "https://github.com/hermeticbuild/rules_rs/pull/306",
-      "head": "9e40f59c20b79e50f163a465f8da5e7001be8cd6",
-      "summary": "Crate selection, generated Cargo workspaces, repository generation and Rust toolchain contracts.\n\nRecorded checks: RBE 14d05b98: 36 root and four fixture files pass; both Cargo tests pass. Formatter exit 1 retains exactly 148 inherited warnings and no formatting differences.\n\nThe qualified Sty 14d05b98 workflow update is published. GitHub CI and review observations are recorded separately below.",
+      "head": "72266f6c6763c08ec4dca4be602f70e5141fe038",
+      "summary": "Crate selection, generated Cargo workspaces, repository generation and Rust toolchain contracts.\n\nRecorded checks: RBE bb64d86f: 36 root and four fixture files pass with zero errors (three root warnings). Advisory covers all 84 root requests across 92 files (8,608 errors) and all nine fixture requests across ten files (315 errors). All 21 affected native tests pass. Canonical buildifier reports 145 warnings on source lines already present upstream, with no formatting differences.\n\nThe mechanical refresh onto upstream 5f05a92 and qualified Sty pin is published at 72266f6. The PR remains a draft and GitHub reports it mergeable. Public CI has started; RBE results are separate. The rebase keeps upstream’s TOML decoder and the existing typed Cargo helper.",
       "evidence": [
         {
-          "label": "14d05b98 workflow qualification",
-          "url": "https://app.buildbuddy.io/invocation/e50f7cbe-1644-47a6-ab44-9586d1b518c7"
+          "label": "bb64d86f full workflow qualification",
+          "url": "https://app.buildbuddy.io/invocation/a0cf8c7f-c117-4cd9-bea8-30c44d367fa6"
         },
         {
-          "label": "Published workflow update",
-          "url": "https://github.com/tamird/rules_rs/commit/9e40f59c20b79e50f163a465f8da5e7001be8cd6"
+          "label": "21 affected native tests",
+          "url": "https://app.buildbuddy.io/invocation/68dbf162-b80b-475b-a33e-a084b0ad35f0"
+        },
+        {
+          "label": "Canonical formatter: inherited warnings, no format differences",
+          "url": "https://app.buildbuddy.io/invocation/45f29c95-76c8-43a3-8724-d6b96ff1a644"
+        },
+        {
+          "label": "Published mechanical refresh",
+          "url": "https://github.com/tamird/rules_rs/commit/72266f6c6763c08ec4dca4be602f70e5141fe038"
+        },
+        {
+          "label": "Historical 14d05b98 workflow qualification",
+          "url": "https://app.buildbuddy.io/invocation/e50f7cbe-1644-47a6-ab44-9586d1b518c7"
         }
       ],
       "followup": {
         "owner": "Agent",
-        "sourceHead": "9e40f59c20b79e50f163a465f8da5e7001be8cd6",
-        "nextAction": "Keep inherited formatter debt separate from typing qualification."
+        "sourceHead": "72266f6c6763c08ec4dca4be602f70e5141fe038",
+        "nextAction": "Follow current-head CI and maintainer feedback; keep inherited formatter warnings separate from typing qualification."
       }
     },
     {
@@ -655,29 +711,25 @@
       "group": "community",
       "status": "open",
       "url": "https://github.com/bazel-contrib/bazel_features/pull/158",
-      "head": "bd893b715c1f28e9533ad9630d22187adc2d5cd6",
-      "summary": "Feature compatibility declarations checked against implementations.\n\nRecorded checks: RBE 14d05b98: Eleven strict files and native tests pass. Advisory root and BCR checks retain 64 and 22 errors.\n\nThe qualified Sty 14d05b98 workflow update is published. Both current GitHub Actions runs report action_required with zero jobs. Verification used an account with read-only access to the base repository; the API gives no exact policy reason.",
+      "head": "3e73d9226aa2989eed66e54ab412b2a2a9991426",
+      "summary": "Feature compatibility declarations checked against implementations.\n\nRecorded checks: RBE bb64d86f: ten strict inputs pass. All 11 root advisory requests complete across 12 checked files (64 errors, one warning); BCR advisory checks cover one request and two files (22 errors).\n\nThe pin-only update is published at 3e73d922. Current provider observations are recorded separately; older CI observations do not describe this head.",
       "evidence": [
         {
-          "label": "14d05b98 workflow qualification",
+          "label": "bb64d86f workflow qualification",
+          "url": "https://app.buildbuddy.io/invocation/8d72f3a0-1509-4d5d-bb90-c83a33ae12eb"
+        },
+        {
+          "label": "Published pin-only update",
+          "url": "https://github.com/tamird/bazel_features/commit/3e73d9226aa2989eed66e54ab412b2a2a9991426"
+        },
+        {
+          "label": "Historical 14d05b98 workflow qualification",
           "url": "https://app.buildbuddy.io/invocation/fd8a4ebc-dc39-486a-bd33-a252767c94eb"
-        },
-        {
-          "label": "Published workflow update",
-          "url": "https://github.com/tamird/bazel_features/commit/bd893b715c1f28e9533ad9630d22187adc2d5cd6"
-        },
-        {
-          "label": "CI: action_required on published head",
-          "url": "https://github.com/bazel-contrib/bazel_features/actions/runs/44955959050"
-        },
-        {
-          "label": "Starlark types: action_required on published head",
-          "url": "https://github.com/bazel-contrib/bazel_features/actions/runs/44955959049"
         }
       ],
       "followup": {
         "owner": "Agent",
-        "sourceHead": "bd893b715c1f28e9533ad9630d22187adc2d5cd6",
+        "sourceHead": "3e73d9226aa2989eed66e54ab412b2a2a9991426",
         "nextAction": "Reduce the remaining root and BCR advisory diagnostics."
       }
     },
@@ -2701,7 +2753,7 @@
       "owner": "Tamir / Agent",
       "summary": "Use ty for inference and incrementality; qualify real implementations and intentionally incorrect callers.",
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "evidence": [
         {
           "label": "sty source",
@@ -2716,7 +2768,7 @@
       "owner": "Tamir / Agent",
       "summary": "Reduce discovered gaps to reproducible examples, distinguish host behavior from checker behavior, and prepare evidence-backed feedback.",
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "evidence": [
         {
           "label": "sty source",
@@ -2731,7 +2783,7 @@
       "owner": "Tamir / Agent",
       "summary": "Adapt isolated improvements to Python semantics and upstream architecture. Track merged work and avoid duplicating contributions already in review.",
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "evidence": [
         {
           "label": "sty source",
@@ -2746,7 +2798,7 @@
       "owner": "Tamir / Agent",
       "summary": "Prioritize prominent projects with engaged maintainers, especially active #hermeticbuild participants. Keep supported Bazel versions, source annotations, stubs, real callers, and CI consistent.",
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "evidence": [
         {
           "label": "sty source",
@@ -2761,7 +2813,7 @@
       "owner": "Tamir / Agent",
       "summary": "Keep general inference and Starlark language behavior separate from Bazel APIs and repository discovery. Investigate Buck2 as another host; support is not yet established.",
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "evidence": [
         {
           "label": "sty source",
@@ -2777,7 +2829,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Submitted upstream. Tamir approved exact 0af5b7f2e, submitted as Ruff #30898. The in-place NotImplemented correction preserves other return alternatives and uses existing ordinary/reflected dispatch.",
       "nextStep": "Reconcile the fork with the outcome of upstream PR #30898 after review and merge.",
       "findings": [
@@ -2822,7 +2874,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Python enhancement candidate. Use compatible protocol members to infer collection elements, including nested TypedDict fields. A protocol need not declare a type parameter to supply useful context. Extraction and runtime qualification remain incomplete.",
       "nextStep": "Compare with upstream #27665 before extracting; qualify aliases, unions, missing and extra fields, and incompatible index signatures.",
       "findings": [
@@ -2850,7 +2902,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Python enhancement candidate. Keep the relationship between a Boolean tag and its payload when a tuple is formed from local values. Extraction and runtime qualification remain incomplete.",
       "nextStep": "Reduce a Python example; verify mutations, loop headers, ownership of the source values and subsequent narrowing.",
       "findings": [
@@ -2895,7 +2947,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Fork correction qualified; upstream extraction pending. The published checker retains complete later contexts for empty dictionaries, lists and sets. Skylib root and Gazelle checks now pass. Thirty native cases and incremental query-order controls cover generic keys, aliases, conflicting consumers and invalid writes; current-upstream extraction and overlap review remain open.",
       "nextStep": "Reduce the correction on current upstream and compare with ibraheemdev’s draft PR27665 at e344ca6974. Its four-file patch collects context from generic calls with one tracked collection argument; do not treat it as equivalent to selecting complete later invariant contexts. Preserve invalid writes, caller variables, conflicting consumers and query-order coverage before requesting Tamir review.",
       "findings": [
@@ -2963,7 +3015,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Python enhancement candidate. Normal and reflected operator calls can use the caller's expected type. Keep dispatch order and cache identity correct. Source reviewed at dfe98a7d; extraction and runtime qualification remain incomplete.",
       "nextStep": "Reduce a Python example; test reflected subclass priority, contextual callbacks and recursive calls.",
       "findings": [
@@ -2991,7 +3043,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Python bugfix candidate. Infer omitted class parameters during construction while preserving parameters explicitly supplied by the caller. Source reviewed at dfe98a7d; extraction and runtime qualification remain incomplete.",
       "nextStep": "Compare C(...) with C[int](...) on upstream; cover both __new__ and __init__, receiver overrides and omitted constructor stages.",
       "findings": [
@@ -3049,7 +3101,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Submitted upstream. Tamir approved exact 5d2628cbb, submitted as Ruff #30897. The TypedDict.get correction groups keys only within one declared value-type and requiredness group; mixed groups keep existing fallback behavior.",
       "nextStep": "Reconcile the fork with the outcome of upstream PR #30897 after review and merge.",
       "findings": [
@@ -3094,7 +3146,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Python enhancement / host API candidate. Use the configured dictionary declarations for keys, values and items views while retaining each schema's key and value types. Source reviewed at dfe98a7d; extraction and runtime qualification remain incomplete.",
       "nextStep": "Qualify ordinary Python view classes plus open, closed and extra-item schemas; test a host with custom dictionary views.",
       "findings": [
@@ -3122,7 +3174,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Python enhancement candidate. Infer merge result values from the operand that wins each key, including additional keys and reflected operations. Source reviewed at dfe98a7d; extraction and runtime qualification remain incomplete.",
       "nextStep": "Reduce upstream failures; check both operand orders, read-only extra items and the fresh ordinary dictionary result.",
       "findings": [
@@ -3150,7 +3202,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Python bugfix candidate. Apply default specialization when checking subclasses of known generic classes. Source reviewed at dfe98a7d; extraction and runtime qualification remain incomplete.",
       "nextStep": "Produce a minimal Python regression on upstream and verify recursive subtype checks.",
       "findings": [
@@ -3178,7 +3230,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Host API design. Host-created instances need field storage whose callable values remain ordinary fields; class descriptors retain their own binding behavior. Source reviewed at dfe98a7d; extraction and runtime qualification remain incomplete.",
       "nextStep": "Agree the reusable API; qualify optional and dynamic fields, recursive types, source identity and callable field access.",
       "findings": [
@@ -3206,7 +3258,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Host adaptation not implemented. Sty currently selects Standard or Bazel dialects; native annotations and builtin extensions are tied to Bazel. Buck2 needs distinct BUCK, rule-definition and BXL environments. Existing ty parser and supplied-binding hooks are reusable boundaries, not established Buck2 support.",
       "nextStep": "Separate host file modes and builtin catalog selection from Bazel metadata; qualify native annotations and isolation between Buck2 environments.",
       "findings": [],
@@ -3232,7 +3284,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Host adaptation not implemented. Reuse Sty’s FileLoader boundary for Buck2 resolution rather than Bazel repository labels. Buck2 cells come from .buckconfig; JSON and TOML can be loaded as modules exporting value. Source lookup, exports and invalidation need the same logical module identity.",
       "nextStep": "Implement a Buck2 loader using cell-relative identities and explicit data-module exports; qualify cross-cell aliases and edits to loaded data.",
       "findings": [],
@@ -3258,7 +3310,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Host semantics require qualification. Buck2 exposes record, field and enum constructors alongside namespaced typing values. Map those values through host-supplied semantic contracts instead of assuming Bazel provider or struct behavior. Documentation differs on using record constructors directly versus .type in annotations; settle that against a pinned runtime.",
       "nextStep": "Pin the target Buck2/Starlark runtime, establish constructor and annotation behavior, then qualify field defaults, invalid values and nominal type identity.",
       "findings": [],
@@ -3284,7 +3336,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Notebook-only upstream fix; host stub question open. At f640dffe, Ruff #31322 delivers IPython grammar for notebook cells and an E2E regression only. Ordinary text retains path-based file.source_type(db); the earlier System override was removed, so .bzli host stub support was not delivered. Tamir posted the separate host-classification question to Micha.",
       "nextStep": "Await Micha’s response on the separate host stub-classification boundary; keep Sty fork behavior distinct from the notebook-only upstream change.",
       "findings": [
@@ -3484,7 +3536,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Host-extension design. Keep reusable extension points separate from Bazel providers, contexts and rule reflection. sty consumes the provided_* database contract; accepting the entire Bazel model into ty is not assumed.",
       "nextStep": "Migrate supplied bindings into the current PlaceLoadResolver owning mechanism introduced by upstream #29791; agree a maintainable host API before proposing it.",
       "findings": [
@@ -3699,7 +3751,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Host API design. Apple lipo still lacks a static ToolchainInfo field contract. An RBE aspect/cquery probe follows the selected producer, field shape and configured dependency edge through an --extra_toolchains replacement. Producer bodies remain unchecked.",
       "nextStep": "Check selected producer bodies and handle multiple configurations without label-only joins before adding keyed host bounds. Universal source contracts still require an enforced ABI. Sty integration is not implemented.",
       "findings": [
@@ -3735,7 +3787,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Requires current-upstream reconciliation. Track allocation contents, indexed writes, membership guards and finite keyword schemas. Overlaps the local and conditional keyword dictionary work already in upstream review.",
       "nextStep": "Compare current upstream and PRs29138/29141/29186, isolate remaining Python regressions, then port through shared index/inference machinery.",
       "findings": [
@@ -3931,7 +3983,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Requires current-upstream reconciliation. General constraint solving, callable/generic inference and type-variable improvements need separate Python regressions before porting. The existing LLVM callback case with a fresh list of \"ok\" and list[Literal[\"ok\"]] fails on the fork and pristine upstream. A fix passes the strengthened existing fixture; broader qualification is in progress.",
       "nextStep": "Finish qualification of the fresh-literal callback fix, including the actual LLVM corpus case, before preparing an upstream proposal. Continue isolating the remaining solver improvements.",
       "findings": [
@@ -4338,7 +4390,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Requires current-upstream reconciliation. Sty now pairs overloaded interfaces with checked source bodies and uses the same finite domains for strictness. General Python body-domain analysis still needs an upstream split and review.",
       "nextStep": "Repair with_cfg dictionary-union admission and the fork-only generic callback rejection; compare the remaining body-domain APIs with upstream.",
       "findings": [
@@ -4423,7 +4475,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Requires current-upstream reconciliation. Type-test results saved in values and tagged dictionary unions retain useful branch facts. Separate general Python flow improvements from Starlark type() string semantics.",
       "nextStep": "Reject global guard removal: full upstream Markdown has 24 new failing fixtures and current project checks add diagnostics. Fix the original string-splitting bug without discarding internal guards. Saved runtime type tests and tagged-union mechanisms still need separate reconciliation.",
       "findings": [
@@ -4525,7 +4577,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Requires current-upstream reconciliation. Empty collection defaults and call arguments can require expected-type context; the merged empty-peer change is a template, not proof this whole unit is upstream. The fresh-literal callback fix is now qualified in the fork and passes the actual LLVM corpus case. The expanded official port covers both bounded and unbounded type variables and passes native suites and all 532 default Markdown fixtures. The fork backport passes the current corpus. The official port is withheld after benchmarks found material inference overhead; a correction must preserve required return precision.",
       "nextStep": "Find a smaller callback-inference change that preserves the shared-TypeVar TypedDict case, then measure it on current upstream. Keep the stored-collection overlap with #27665 separate.",
       "findings": [
@@ -4645,7 +4697,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Requires current-upstream reconciliation. Expose reusable editor queries while keeping host resolution and presentation policy outside Python semantics.",
       "nextStep": "Compare surviving source with current upstream, classify host-only policy separately, and reproduce each general improvement before preparing a qualified proposal.",
       "findings": [
@@ -4695,7 +4747,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Requires current-upstream reconciliation. Separate host diagnostic selection and suppression policy from shared diagnostic production.",
       "nextStep": "Compare surviving source with current upstream, classify host-only policy separately, and reproduce each general improvement before preparing a qualified proposal.",
       "findings": [
@@ -4727,7 +4779,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Requires current-upstream reconciliation. Reconcile host runtime differences with Python defaults and keep Starlark behavior explicit.",
       "nextStep": "Compare surviving source with current upstream, classify host-only policy separately, and reproduce each general improvement before preparing a qualified proposal.",
       "findings": [
@@ -4778,7 +4830,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Requires current-upstream reconciliation. Check surviving structural relation changes against current TypedDict and protocol behavior.",
       "nextStep": "Compare surviving source with current upstream, classify host-only policy separately, and reproduce each general improvement before preparing a qualified proposal.",
       "findings": [
@@ -4828,7 +4880,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Requires current-upstream reconciliation. Reconcile expected-type inference for lambdas and callbacks with current upstream inference.",
       "nextStep": "Compare surviving source with current upstream, classify host-only policy separately, and reproduce each general improvement before preparing a qualified proposal.",
       "findings": [
@@ -4960,7 +5012,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Requires current-upstream reconciliation. Determine which source return-inference refinements remain necessary on current upstream.",
       "nextStep": "Compare surviving source with current upstream, classify host-only policy separately, and reproduce each general improvement before preparing a qualified proposal.",
       "findings": [
@@ -4983,7 +5035,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Old-fork candidate; current-upstream reproduction pending. certifies_predicate and initial_binding_implies_empty preserve an initial binding when a proven untouched empty list and coordinated assignments rule it out after a loop. This is a bounded tracked proof, not general loop invariant inference.",
       "nextStep": "Reproduce the coordinated-update example on current ty; retain partial-write, allocation-mutation, cycle/query-order and incremental edit negatives from loop_bindings.rs. Compare current loop reachability ownership before porting.",
       "findings": [
@@ -5006,7 +5058,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Old-fork candidate; current-upstream reproduction pending. AttributeWriteRequirement::is_definitely_bound lets a required intersection component establish member presence without treating dynamic getters or Any bases as declared storage. AssignmentAttributeWriteEvaluator preserves Final and union diagnostics.",
       "nextStep": "Review the qualified presence fix. The existing intersection-write test caught the false warning and required only removing its obsolete TODO and error expectation.",
       "findings": [
@@ -5029,7 +5081,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Old-fork candidate; current-upstream reproduction pending. SplitBoundMethodReceiver separates the actual instance used for __self__/typing.Self from the signature receiver used to check an alternative of a bounded union. Its call/methods and legacy generic fixtures are old-fork evidence.",
       "nextStep": "Reproduce bound-union receiver, Self and subscript/typevar examples on current ty. Qualify method binding and generic suites and inspect current descriptor/member policy before extracting a proposal.",
       "findings": [
@@ -5069,7 +5121,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Old-fork candidate; current-upstream reproduction pending. Upstream 19cb997763936be5bd7f3f791965366a99b3989b carries the same #29026 change title. The fork also contains later protocol and constraint changes: this lineage is not proof that the complete instance/protocol/visitor delta is equivalent.",
       "nextStep": "Compare the #29026 patches and subtract their equivalent behavior; benchmark any residual recursive specialization changes using the added recursive protocol microbenchmarks and incremental member-edit test.",
       "findings": [
@@ -5097,7 +5149,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Submitted upstream as Ruff #31327. Approved 7c83ee2 is delivered as ready Ruff #31327. The exact one-file archive-root fix and its upstream failing control, Ruff DB suite and style receipts are recorded on the PR item.",
       "nextStep": "Monitor current-head checks and maintainer feedback on Ruff #31327.",
       "findings": [
@@ -5125,7 +5177,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Old-fork candidate; current-upstream reproduction pending. TypeGuardArgument distinguishes a mapped call argument, an omitted target and unavailable mapping. bind_type_guard_return_type uses parameter provenance rather than guessing another argument after expansion. Later ambiguous-call changes share this boundary.",
       "nextStep": "Reproduce starred/keyword expansion, omitted targets, bound receivers and overload disagreement on current ty; retain identity-function forwarding and provisional inference negatives before extracting any still-needed change.",
       "findings": [
@@ -5180,7 +5232,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Upstream reproduced; fix not qualified. Structural comparison accepts Result[str] as Result[int] when a generic first_or method returns its payload or a caller-supplied fallback. The same false acceptance occurs with nested recursive payloads. Direct recursive payload comparison rejects correctly. Baseline and deferred-receiver experiments agree in both generic syntaxes, so this is a separate signature-comparison defect.",
       "nextStep": "Reconcile existing upstream reports #2924 and #2323, binder PR #29027 and the closed higher-rank attempt #26638 before preparing feedback or extracting another binder implementation. Keep the scoped-binder prerequisite under ty-scoped-witness-proofs. Resolve capture avoidance, bounded mapping and complete versus incomplete witness families at the actual decision boundary. Then qualify caller variables, constrained domains and recursive comparisons before requesting Tamir review.",
       "findings": [],
@@ -5222,9 +5274,9 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
-      "summary": "Reconciliation in progress. Qualified Sty 14d05b98 pins Ruff 07a4f30c on official 75fabee2. Eight native targets, the optimized build and all 148 unchanged corpus cases pass. All 20 community checks execute with unchanged outcomes: 11 strict passes, six advisory completions and three known failures. All eight qualified workflow refreshes are published. Full Ruff Markdown retains 507 passing and 31 unchanged failing fixtures. Ruff’s maintained build branch now pins Bazel rustfmt to Rust 1.100.0 in 928316fb; Cargo inputs and Rust sources are unchanged.",
-      "nextStep": "Follow current-head CI and maintainer feedback on submitted PRs #30761, #30848, #30897 and #30898, then reconcile their outcomes with the fork. Continue the existing Apple/LLVM contract work and smaller-contribution redesign of the withdrawn fresh-collection proposal.",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
+      "summary": "Reconciliation in progress. Qualified Sty bb64d86f pins Ruff 0e969b50, which adds merged ty fixes for exception aliases, TypedDict.get and deterministic call-key dependency coverage. All 37 Sty build targets and 10 test targets pass on RBE. Ruff passes 507 of 538 Markdown fixtures and six other targets; all 31 failing fixture bodies match the parent. Community refresh and a new corpus run remain pending; older receipts below are historical.",
+      "nextStep": "Complete community workflow and corpus checks on Sty bb64d86f. Reconcile the current upstream review outcomes and retain the frozen source audit separately from the newly qualified integration.",
       "findings": [
         {
           "text": "[ty] Accept immediately guarded dictionary reads — crates/ty_python_semantic/resources/mdtest/narrow/conditionals/in.md, crates/ty_python_semantic/src/types/dictionary.rs, crates/ty_python_semantic/src/types/infer/builder/subscript.rs, crates/ty_python_semantic/src/types/subscript.rs",
@@ -5238,23 +5290,23 @@
       ],
       "evidence": [
         {
-          "label": "Qualified Sty engine and Ruff pin",
-          "url": "https://github.com/tamird/sty/commit/14d05b98238e2c0bf7773c81bbeb209861a7145b"
+          "label": "Qualified Sty bb64d86f and current Ruff pin",
+          "url": "https://github.com/tamird/sty/commit/bb64d86f857c970d18b73b8255a40106fbf813ce"
         },
         {
-          "label": "Eight native targets and optimized build on RBE",
-          "url": "https://app.buildbuddy.io/invocation/d3a78c0a-0ae7-45be-bc93-d6c0eac85c25"
+          "label": "All 37 Sty build targets on RBE",
+          "url": "https://app.buildbuddy.io/invocation/8ec9bdba-98e6-4a99-8c16-b315ec60e33e"
         },
         {
           "label": "Ruff native and full Markdown: 538 fixtures; 31 known failures",
-          "url": "https://app.buildbuddy.io/invocation/43ad4d02-b014-4606-b1e5-35fdc81f700a"
+          "url": "https://app.buildbuddy.io/invocation/2d82533e-2403-4ffa-8bbf-bfbec6c7f380"
         },
         {
-          "label": "Current source audit and separate runtime observations",
+          "label": "Frozen source audit, subsequent integration and runtime receipts",
           "url": "https://tamird.github.io/sty/ruff-forward-audit.json"
         },
         {
-          "label": "All eight LLVM checks execute; two strict failures remain",
+          "label": "Historical 14d05b98 LLVM workflow receipt",
           "url": "https://app.buildbuddy.io/invocation/dd978d27-6ff9-436d-8925-6e9e5afc8737"
         },
         {
@@ -5278,7 +5330,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Python enhancement candidate. Track specialized bounds in TypeVar identity while preserving materialized views and exact ParamSpec components.",
       "nextStep": "Reduce domain identity and substitution cases; qualify captured binders and compare upstream #29555.",
       "findings": [
@@ -5368,7 +5420,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Python solver design. Keep local binders, declared domains and correlated witnesses together through inference, replay and bounded proof. Unknown proofs remain incomplete.",
       "nextStep": "Compare upstream PR #29027 before extracting the binder representation. Reduce the remaining quantified-domain, witness-correlation and budget differences for design review.",
       "findings": [
@@ -6184,7 +6236,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Python bugfix candidate. A sibling branch can negate a rolled-back consequence while its antecedents still hold. Retriggering cached rules detects the conflict.",
       "nextStep": "Reproduce against clean upstream and qualify both single and pair implication regressions.",
       "findings": [
@@ -6222,7 +6274,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Python bugfix candidate. Exhausted generic witness proof must remain unknown instead of producing an upper-bound violation.",
       "nextStep": "Qualify the native exhausted-witness regression and reduce a Python diagnostic example.",
       "findings": [
@@ -6260,7 +6312,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Python enhancement candidate. Preserve strict callable relations while solving finite source domains, covering union inputs and comparing nested protocol receivers.",
       "nextStep": "Reduce strict callable cases; qualify domain replay and receiver progress against upstream #29555.",
       "findings": [
@@ -6346,7 +6398,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Python enhancement candidate. Specialize generic implementation inputs before declaration coverage checks. Broader implementation return annotations are permitted; body checking has a separate owner.",
       "nextStep": "Correct the invalid nullable-return assertion, then qualify generic declaration consistency.",
       "findings": [
@@ -6398,7 +6450,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Python enhancement candidate. Preserve callable-local binders under outer substitution and project captured callback variables before they reach ordinary results.",
       "nextStep": "Reconcile binder ownership with upstream #29553 and #29555; qualify partial and captured-return cases.",
       "findings": [
@@ -6474,7 +6526,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Python bugfix candidate. Keep overload expansion available when some generic specialization accepts an argument, including provisional arity mismatches.",
       "nextStep": "Qualify the bound-method starred-union fixture and reduce the generic expansion precheck.",
       "findings": [
@@ -6512,7 +6564,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Python enhancement candidate. Use finite member facts for getattr results and fresh empty defaults. Immutable storage guarantees have a separate host contract.",
       "nextStep": "Reduce ordinary Python lookup cases; compare collection context with upstream #27665.",
       "findings": [
@@ -6578,7 +6630,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Host API design. Distinguish accepted keyword parameters from received keyword dictionaries, then verify complete ParamSpec witnesses against the original call relation.",
       "nextStep": "Specify host annotation and capture semantics before proposing shared solver APIs.",
       "findings": [
@@ -6674,7 +6726,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-03T21:23:27.095770+00:00",
+      "updatedAt": "2026-12-03T22:19:51.413656+00:00",
       "summary": "Host API design. Keep source definitions or ranges through parameter specialization, default presentation and hidden internal keyword handling.",
       "nextStep": "Review the public source-location contract and qualify navigation and signature presentation.",
       "findings": [
