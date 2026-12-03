@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-03T16:04:33.422823+00:00';
+export const reviewedAt = '2026-12-03T16:18:09.542368+00:00';
 
 export const projects = [
  {name:"Bazel Skylib",nextAction:"Prepare the qualified contribution for maintainer review.",repo:"bazelbuild/bazel-skylib",number:641,head:"0d67032913356f4e43f700a5e04b1efa20af96ae",draft:true,summary:"Helper, collection, partial, provider and rule contracts.",checks:"RBE 14d05b98: 88 root files and five Gazelle files pass with zero errors (two root warnings).",followup:"The qualified Sty 14d05b98 workflow update is published. GitHub CI and review observations are recorded separately below.",dependencies:[['Skylib #643','https://github.com/bazelbuild/bazel-skylib/pull/643'],['Skylib #647','https://github.com/bazelbuild/bazel-skylib/pull/647'],['Skylib #644','https://github.com/bazelbuild/bazel-skylib/pull/644']],evidence:[{"label": "14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -53,7 +53,7 @@ export const upstream = [
     "title": "[ty] Honor the source type reported by the system",
     "state": "Submitted",
     "source": "05d1e81b9ee51e8971f5ba831fce8e20e686dc5b",
-    "summary": "Approved 05d1e81 is delivered on ready PR #31322. The one-function repair restores native extension fallback and the real cross-crate from_extension caller; current public checks are recorded separately.",
+    "summary": "Approved 05d1e81 is delivered on ready PR #31322. The one-function repair restores native extension fallback and the real cross-crate from_extension caller; current public checks are recorded separately. All required checks pass on the current head; optional benchmark jobs were still running at capture.",
     "qualifiedBase": "fbabe4c5e1cecd9d5df65c027a4bfb81606a578a",
     "qualifiedHead": "05d1e81b9ee51e8971f5ba831fce8e20e686dc5b",
     "qualifiedCommitCount": 1,
@@ -62,11 +62,15 @@ export const upstream = [
       "summary": "Exact05d1e81 passes the full ruff_db unit target and formatting/precommit. Earlier broad native/Sty checks and optimized tomllib measurements below belong to b334, not a repeated 05 run. A prior CodSpeed check on b334 versus ce56588 passed (433 untouched, 16 skipped); it is not a 05 benchmark result. Native notebook/reopen, parsed virtual-text, stub/source invalidation and virtual .pyi probes pass, along with six broad native targets and 752 Sty tests (140 CLI, 612 IDE). Those native and Sty runs differ from the final commit only by an explanatory resolver comment; exact-final style passes separately. Against fbabe4c5, matched optimized tomllib measurements were 46.044→46.405 ms cold (+0.78%) and 1.9433→1.9594 ms incremental (+0.83%); both AB/BA pairs slowed. This is one workload, not a general performance result.",
       "evidence": [
         {
-          "label": "Delivered approved cargo-hawk repair05d1e81",
+          "label": "Current head: all required checks passed",
+          "url": "https://github.com/astral-sh/ruff/actions/runs/47145769208/job/144398665214"
+        },
+        {
+          "label": "Delivered approved cargo-hawk repair 05d1e81",
           "url": "https://github.com/tamird/ruff/commit/05d1e81b9ee51e8971f5ba831fce8e20e686dc5b"
         },
         {
-          "label": "Pending exact cargo-hawk repair candidate",
+          "label": "Delivered exact cargo-hawk repair",
           "url": "https://github.com/tamird/ruff/commit/05d1e81b9ee51e8971f5ba831fce8e20e686dc5b"
         },
         {
@@ -259,7 +263,7 @@ export const upstream = [
     "title": "List entries at the root of vendored archives",
     "state": "Submitted",
     "source": "7c83ee2994c4833edc7d0cda06c5a305d9b29aca",
-    "summary": "Keep the prefix empty when listing the archive root so callers can discover top-level entries. Exact7c83ee2 approved and submitted as ready Ruff #31327 (one commit, one file).",
+    "summary": "Keep the prefix empty when listing the archive root so callers can discover top-level entries. Exact7c83ee2 approved and submitted as ready Ruff #31327 (one commit, one file). All required checks pass on the current head; optional benchmark jobs were still running at capture.",
     "qualifiedBase": "aacccdff29525ed04398d400f4444a478f15d6aa",
     "qualifiedHead": "7c83ee2994c4833edc7d0cda06c5a305d9b29aca",
     "qualifiedCommitCount": 1,
@@ -267,6 +271,10 @@ export const upstream = [
     "qualification": {
       "summary": "The root regression fails on current upstream and passes with the fix. Ruff DB has 140 passing tests and one ignored. Canonical hooks, formatting and strict Clippy pass.",
       "evidence": [
+        {
+          "label": "Current head: all required checks passed",
+          "url": "https://github.com/astral-sh/ruff/actions/runs/47145834145/job/144398744134"
+        },
         {
           "label": "Submitted ready PR #31327",
           "url": "https://github.com/astral-sh/ruff/pull/31327"
@@ -1048,7 +1056,7 @@ export const upstream = [
     "title": "[ty] Preserve literals in loop unpacking",
     "state": "Submitted",
     "source": "17b43235f2331dafc19ed3e53e3419ae95127228",
-    "summary": "PR #30848 publishes 17b43235, the two-line import-wrap repair after the mechanical rebase. Current CodSpeed reports inherited_method_union_256 CPU simulation 336.2→376.6 ms (−10.73% efficiency), 92 skipped, against 8af2925; its report warns of differing hardware and software environment. This is distinct from the earlier matched loop benchmark.",
+    "summary": "PR #30848 publishes 17b43235. The inherited_method_union_256 regression reproduces on matched actual CI trees: base 8af2925 takes 37.77 ms and synthetic merge 2919ba3 takes 40.83 ms (+8.1% wall time). This is same-worker ABBA with 30 samples per phase on one CPU. CodSpeed independently reports 336.2→376.6 simulated ms (−10.73% efficiency). Its hardware/software warnings do not dismiss the matched reproduction. Performance investigation is agent-owned.",
     "qualifiedBase": "bbc17f6c6dae286c6e6aa61fd13fad9e222ce494",
     "qualifiedHead": "17b43235f2331dafc19ed3e53e3419ae95127228",
     "qualifiedCommitCount": 1,
@@ -1056,6 +1064,10 @@ export const upstream = [
     "qualification": {
       "summary": "Current cd6d657f is the mechanically rebased delivery; current GitHub checks are recorded separately. Current 50c072 removes only helper visibility and passes semantic 515 (35 ignored), canonical hooks, formatting and strict Clippy. Python behavior and tests are unchanged; exact 6f retains the prior 532 Markdown, native and style proof. The measured benchmark remains exact 6f versus direct upstream parent 7d1: List 60.20 to 15.61 ms and Tuple 56.78 to 15.24 ms (one 256-pair shape, same-worker ABBA, 30 samples/run). The visibility-only head was not measured. The older 31bf comparison is historical. No general speedup or network-mode qualification is claimed.",
       "evidence": [
+        {
+          "label": "Matched actual CI-tree ABBA reproduction: +8.1% wall time",
+          "url": "https://app.buildbuddy.io/invocation/189f90e7-49fa-4af2-aa37-2c29748bea89"
+        },
         {
           "label": "Delivered format-only repair17b43235",
           "url": "https://github.com/tamird/ruff/commit/17b43235f2331dafc19ed3e53e3419ae95127228"
@@ -1198,7 +1210,8 @@ export const upstream = [
         "summary": "Two-line import wrapping only; exact-file rustfmt and ty_format passed. No new exact-head approval is claimed.",
         "body": "Delivered the import wrapping correction after the mechanical rebase. Runtime behavior is unchanged.\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 cd6d657fcae14939781847ae3f12d7d66784ae34^! 17b43235f2331dafc19ed3e53e3419ae95127228^!\n```\n\n```diff\n1:  cd6d657fca ! 1:  17b43235f2 [ty] Preserve literals in loop unpacking\n    @@ crates/ty_python_semantic/src/types/infer/builder.rs: use crate::types::typevar:\n      use crate::types::visitor::any_over_type_expanding_aliases;\n      use crate::types::{\n     @@ crates/ty_python_semantic/src/types/infer/builder.rs: use crate::types::{\n    +     ProgramEnvironment, PropertyDeprecations, SentinelInstance, Signature, SpecialFormType,\n          SubclassOfType, Type, TypeAliasType, TypeAndQualifiers, TypeContext, TypeQualifiers,\n          TypeVarBoundOrConstraints, TypeVarKind, TypeVarVariance, TypingModule, UnionAccumulator,\n    -     UnionBuilder, UnionType, any_over_type, binding_type,\n    +-    UnionBuilder, UnionType, any_over_type, binding_type,\n     -    extract_fixed_length_iterable_element_types, infer_complete_scope_types, infer_scope_types,\n     -    is_discarded_dict_key_assignment, todo_type,\n    -+    infer_complete_scope_types, infer_scope_types, is_discarded_dict_key_assignment, todo_type,\n    ++    UnionBuilder, UnionType, any_over_type, binding_type, infer_complete_scope_types,\n    ++    infer_scope_types, is_discarded_dict_key_assignment, todo_type,\n      };\n      use crate::{AnalysisSettings, Db, DisplaySettings, FxIndexSet, FxOrderSet, SemanticModel};\n      use ty_python_core::ast_ids::PlaceUse;\n```"
       }
-    ]
+    ],
+    "nextAction": "Investigate and reduce the reproduced inherited_method_union_256 regression on the actual CI trees; qualify any proposed repair before requesting review or updating the PR."
   },
   {
     "id": "related-upstream-29027",
