@@ -682,8 +682,9 @@ impl ty_python_semantic::Db for Database {
         &'db self,
         file: ProgramFile<'db>,
         receiver: Type<'db>,
+        key: Type<'db>,
     ) -> Option<Type<'db>> {
-        native::subscript_result_bound(self, file, receiver)
+        native::subscript_result_bound(self, file, receiver, key)
     }
 
     fn provided_allocation_class<'db>(

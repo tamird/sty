@@ -27,6 +27,7 @@ use ty_python_core::definition::ParameterDefinitionNodeKind;
 use ty_python_core::scope::FileScopeId;
 use ty_python_core::ProgramFile;
 use ty_python_semantic::provided::ProvidedClass;
+use ty_python_semantic::provided::ProvidedData;
 use ty_python_semantic::provided::ProvidedField;
 use ty_python_semantic::provided::ProvidedFieldImplication;
 use ty_python_semantic::provided::ProvidedInstanceFields;
@@ -765,7 +766,9 @@ fn registration_parameter_type<'db>(
         BuiltinFunction::Provider => return None,
         BuiltinFunction::Select => return None,
         BuiltinFunction::Download { always_blocking: _ } => return None,
-        BuiltinFunction::ArgsMapEach | BuiltinFunction::ExistingRules => return None,
+        BuiltinFunction::ArgsMapEach
+        | BuiltinFunction::ExistingRules
+        | BuiltinFunction::ToolchainType => return None,
     };
     let parameter_count = if context_kind == ContextKind::Aspect {
         2
@@ -1089,18 +1092,12 @@ fn context_type<'db>(
     });
     let complete = complete || conditional_attributes.is_some();
     let conditional_attributes = conditional_attributes.unwrap_or_default();
-    let make_class = |name, base, fields, has_dynamic_fields, implications| {
+    let make_class = |name, base, storage: ProvidedInstanceFields<'db>| {
         let class = class_type(ProvidedClass {
             name: Name::new(name),
             bases: vec![base].into_boxed_slice(),
             class_members: Box::default(),
-            instance_fields: ProvidedInstanceFields {
-                fields,
-                has_dynamic_fields,
-                implications,
-                data: None,
-            }
-            .into(),
+            instance_fields: storage.into(),
         })?;
         class.to_instance_approximation(db, &environment)
     };
@@ -1239,9 +1236,11 @@ fn context_type<'db>(
         let ty = make_class(
             view.name(),
             base,
-            fields.into_boxed_slice(),
-            !complete,
-            Box::default(),
+            ProvidedInstanceFields {
+                fields: fields.into_boxed_slice(),
+                has_dynamic_fields: !complete,
+                ..ProvidedInstanceFields::default()
+            },
         )?;
         context_fields.push(ProvidedField {
             name: Name::new(view.name()),
@@ -1263,6 +1262,26 @@ fn context_type<'db>(
             REPOSITORY_CONTEXT_SCHEMA,
             vec![attribute_view],
         );
+    }
+    if let Some(required) = rule
+        .map(|rule| &rule.required_toolchains)
+        .filter(|labels| !labels.is_empty())
+    {
+        if let Some(base) = factory::native_class(db, declarations, "ToolchainContext") {
+            context_fields.push(ProvidedField {
+                name: Name::new("toolchains"),
+                ty: make_class(
+                    "ToolchainContext",
+                    base,
+                    ProvidedInstanceFields {
+                        data: Some(ProvidedData::new(required.clone())),
+                        ..ProvidedInstanceFields::default()
+                    },
+                )?,
+                is_required: true,
+                source: None,
+            });
+        }
     }
     let fragment_names = match context_kind {
         ContextKind::Build => rule.map_or(&[][..], |rule| rule.fragments.names.as_slice()),
@@ -1287,7 +1306,15 @@ fn context_type<'db>(
             .collect();
         if open_fragments || !fields.is_empty() {
             if let Some(base) = factory::native_class(db, declarations, "fragments") {
-                let ty = make_class("fragments", base, fields, open_fragments, Box::default())?;
+                let ty = make_class(
+                    "fragments",
+                    base,
+                    ProvidedInstanceFields {
+                        fields,
+                        has_dynamic_fields: open_fragments,
+                        ..ProvidedInstanceFields::default()
+                    },
+                )?;
                 context_fields.push(ProvidedField {
                     name: Name::new("fragments"),
                     ty,
@@ -1364,9 +1391,11 @@ fn context_type<'db>(
     make_class(
         "ctx",
         base,
-        context_fields.into_boxed_slice(),
-        false,
-        implications.into_boxed_slice(),
+        ProvidedInstanceFields {
+            fields: context_fields.into_boxed_slice(),
+            implications: implications.into_boxed_slice(),
+            ..ProvidedInstanceFields::default()
+        },
     )
 }
 
@@ -1892,6 +1921,59 @@ with_target = subrule(implementation = shared, attrs = {
         assert_eq!(
             &source[error.primary_span().unwrap().range().unwrap()],
             "ctx.fragments.apple.missing_member"
+        );
+    }
+
+    #[test]
+    fn rule_toolchain_lookups_use_the_requirements_of_the_declaring_module() {
+        let source = r#"load('parent/defs.bzl', 'base')
+
+NEEDED = "@tools//:compiler"
+def impl(ctx):
+    ctx.toolchains[NEEDED].tool
+    ctx.toolchains["//:also_needed"].tool
+    ctx.toolchains["//:optional"].tool
+    ctx.toolchains[":inherited"].tool
+    return []
+
+child = rule(
+    parent = base,
+    implementation = impl,
+    toolchains = [
+        NEEDED,
+        config_common.toolchain_type("//:also_needed"),
+        config_common.toolchain_type("//:optional", mandatory = False),
+    ],
+)
+"#;
+        let (mut analysis, mut fixture) = Analysis::from_single_file_fixture(source);
+        enable_context(&mut analysis);
+        fixture.add_file(&mut analysis.db, "parent/defs.bzl", "def impl(ctx): return []\nbase = rule(implementation=impl, toolchains=[':inherited'], extendable=True)\n");
+        let diagnostics = analysis
+            .snapshot()
+            .diagnostics(fixture.main_file())
+            .unwrap();
+        let actual: Vec<_> = diagnostics
+            .iter()
+            .map(|diagnostic| {
+                (
+                    diagnostic.id().as_str(),
+                    &source[diagnostic.range().unwrap()],
+                )
+            })
+            .collect();
+        assert_eq!(
+            actual,
+            [
+                (
+                    "missing-union-attribute",
+                    "ctx.toolchains[\"//:optional\"].tool"
+                ),
+                (
+                    "missing-union-attribute",
+                    "ctx.toolchains[\":inherited\"].tool"
+                ),
+            ]
         );
     }
 

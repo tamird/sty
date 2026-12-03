@@ -175,11 +175,11 @@ pub(super) fn is_builtin_declaration(
     }
 }
 
-/// Package and environment groups return only DefaultInfo or PackageSpecificationInfo.
 pub(super) fn subscript_result_bound<'db>(
     db: &'db crate::Database,
     file: ProgramFile<'db>,
     receiver: SemanticType<'db>,
+    key: SemanticType<'db>,
 ) -> Option<SemanticType<'db>> {
     let source = db.starlark_file(file)?;
     if source.dialect != Dialect::Bazel {
@@ -188,6 +188,18 @@ pub(super) fn subscript_result_bound<'db>(
     let native_file = db.files.try_virtual_file(&path(source.dialect))?;
     let declarations = ty_python_semantic::Db::program_file(db, native_file.file());
     let environment = ProgramEnvironment::from_file(file);
+    if let (SemanticType::NominalInstance(_), Some(key)) = (receiver, key.string_literal_value(db))
+    {
+        if receiver
+            .provided_data(db, &environment)
+            .and_then(|data| data.downcast_ref::<super::factory::RequiredToolchains>())
+            .is_some_and(|required| required.contains(file.file(db), key))
+        {
+            return super::factory::native_class(db, declarations, "ToolchainInfo")?
+                .to_instance_approximation(db, &environment);
+        }
+    }
+    // Package and environment groups return only DefaultInfo or PackageSpecificationInfo.
     let files_to_run =
         super::factory::native_type_argument(db, &environment, declarations, receiver, "Target")?;
     if files_to_run != SemanticType::none(db, &environment) {

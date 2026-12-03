@@ -122,6 +122,7 @@ pub(super) struct RuleData {
     pub(super) conditional_context_attributes: Option<Box<[RuleAttributeData]>>,
     pub(super) outputs: Option<RuleOutputs>,
     pub(super) fragments: Fragments,
+    pub(super) required_toolchains: RequiredToolchains,
     pub(super) complete: bool,
     /// Whether the generated call signature has no unresolved shape requirements.
     call_shape_complete: bool,
@@ -129,6 +130,51 @@ pub(super) struct RuleData {
     may_have_initializer: bool,
     pub(super) executable: Option<bool>,
     pub(super) build_setting: Option<BuildSetting>,
+}
+
+/// A string toolchain label is resolved relative to the .bzl module that uses it.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash, get_size2::GetSize)]
+pub(super) struct RequiredToolchains(Vec<RequiredToolchain>);
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash, get_size2::GetSize)]
+struct RequiredToolchain {
+    origin: ruff_db::files::File,
+    label: Name,
+}
+
+impl RequiredToolchains {
+    pub(super) fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    pub(super) fn contains(&self, file: ruff_db::files::File, key: &str) -> bool {
+        self.0
+            .iter()
+            .any(|required| required.origin == file && required.label.as_str() == key)
+    }
+
+    fn extend_from_call(&mut self, db: &Database, call: &CheckedCall<'_, '_>) {
+        let CheckedArgument::Value { expression, .. } = call.argument("toolchains") else {
+            return;
+        };
+        let Some(elements) = expression.and_then(literal_sequence_elements) else {
+            return;
+        };
+        let environment = ProgramEnvironment::from_file(call.file());
+        self.0.extend(elements.iter().filter_map(|element| {
+            let value = call.expression_type(element)?;
+            if let Some(label) = value.string_literal_value(db) {
+                return Some(RequiredToolchain {
+                    origin: call.file().file(db),
+                    label: Name::new(label),
+                });
+            }
+            value
+                .provided_data(db, &environment)?
+                .downcast_ref::<RequiredToolchain>()
+                .cloned()
+        }));
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash, get_size2::GetSize, salsa::SalsaValue)]
@@ -820,6 +866,7 @@ pub(super) enum BuiltinFunction {
     Download { always_blocking: bool },
     ArgsMapEach,
     ExistingRules,
+    ToolchainType,
 }
 
 // Keep parse and lexical-owner dependencies behind a small, backdated declaration identity.
@@ -868,6 +915,9 @@ pub(super) fn declaration<'db>(
             return None;
         }
         return match class.node(&parsed).name.as_str() {
+            "config_common" if function.name.as_str() == "toolchain_type" => {
+                Some(BuiltinFunction::ToolchainType)
+            }
             "native" if function.name.as_str() == "existing_rules" => {
                 Some(BuiltinFunction::ExistingRules)
             }
@@ -1000,6 +1050,36 @@ pub(super) fn result<'db>(
         }
         BuiltinFunction::Provider => provider(db, call, diagnostics),
         BuiltinFunction::Download { always_blocking } => download(db, call, always_blocking),
+        BuiltinFunction::ToolchainType => {
+            if !db.environment().options(db).infer_ctx_attributes || call.has_binding_errors() {
+                return None;
+            }
+            let environment = ProgramEnvironment::from_file(call.file());
+            if declared_class(db, call, "toolchain_type")?
+                .to_instance_approximation(db, &environment)
+                != Some(call.return_type())
+            {
+                return None;
+            }
+            match call.argument("mandatory") {
+                CheckedArgument::Omitted => {}
+                CheckedArgument::Value { ty, .. } if ty.as_bool_literal() == Some(true) => {}
+                _ => return None,
+            }
+            let CheckedArgument::Value { ty, .. } = call.argument("name") else {
+                return None;
+            };
+            let label = Name::new(ty.string_literal_value(db)?);
+            descriptor(
+                db,
+                call,
+                "toolchain_type",
+                ProvidedData::new(RequiredToolchain {
+                    origin: call.file().file(db),
+                    label,
+                }),
+            )
+        }
         BuiltinFunction::ExistingRules => {
             existing_rules_result(db, call, || super::reflection::rows_for_call(db, call))
         }
@@ -1835,6 +1915,16 @@ fn rule_with_inputs<'a, 'db>(
         } else {
             Fragments::default()
         };
+    let mut required_toolchains = RequiredToolchains::default();
+    if matches!(kind, RuleKind::Build) && db.environment().options(db).infer_ctx_attributes {
+        if let Some(parent) = parent_data {
+            required_toolchains.clone_from(&parent.required_toolchains);
+        }
+        // A wrapper may construct the declaration in a different module than its caller.
+        if forwarded.is_none() {
+            required_toolchains.extend_from_call(db, call);
+        }
+    }
     let outputs = if matches!(kind, RuleKind::Build)
         && db.environment().options(db).infer_ctx_attributes
     {
@@ -2412,6 +2502,7 @@ fn rule_with_inputs<'a, 'db>(
                     conditional_context_attributes,
                     outputs,
                     fragments,
+                    required_toolchains,
                     complete,
                     call_shape_complete,
                     may_have_initializer,
