@@ -904,7 +904,7 @@ impl AnalysisSnapshot {
     pub fn selection_ranges(&self, pos: FilePosition) -> Cancellable<Vec<TextRange>> {
         self.query(|db| {
             let file = db.starlark_program_file(pos.file_id).python_file(db);
-            ty_ide::selection_range(db, file, u32::from(pos.pos).into())
+            ty_ide::selection_range(db, file, u32::from(pos.pos).into(), None)
                 .into_iter()
                 .map(util::text_range)
                 .collect()

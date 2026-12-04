@@ -94,7 +94,7 @@ impl AnnotationChecks<'_> {
     fn check_function(&mut self, function: &StmtFunctionDef) {
         let db = self.db;
         let index = ty_python_core::semantic_index(db, self.model.program_file());
-        let Some(definitions) = index.try_definitions(function.into()) else {
+        let Some(definitions) = index.try_definitions(db, function) else {
             return;
         };
         let [definition] = definitions else {
@@ -118,7 +118,7 @@ impl AnnotationChecks<'_> {
             definition.scope(db).scope(db).kind() == ty_python_core::scope::ScopeKind::Class;
         for (position, parameter) in function.parameters.iter().enumerate() {
             let parameter = parameter.as_parameter();
-            let Some(definitions) = index.try_definitions(parameter.into()) else {
+            let Some(definitions) = index.try_definitions(db, parameter) else {
                 continue;
             };
             let [definition] = definitions else {

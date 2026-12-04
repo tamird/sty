@@ -112,7 +112,7 @@ impl<'db> Checks<'_, 'db> {
 
     fn definition(&self, node: AnyNodeRef<'_>) -> Option<Definition<'db>> {
         let index = ty_python_core::semantic_index(self.db, self.model.program_file());
-        let definitions = index.try_definitions(node)?;
+        let definitions = index.try_definitions(self.db, node)?;
         let [definition] = definitions else {
             return None;
         };

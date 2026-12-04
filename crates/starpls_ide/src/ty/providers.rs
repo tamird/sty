@@ -880,7 +880,7 @@ pub(super) fn parameter_type<'db>(
         }
         let input = constructor.parameters.vararg.as_deref()?;
         let definitions =
-            ty_python_core::semantic_index(db, contract_file).try_definitions(input.into())?;
+            ty_python_core::semantic_index(db, contract_file).try_definitions(db, input)?;
         let [definition] = definitions else {
             return None;
         };
@@ -929,7 +929,7 @@ pub(super) fn parameter_type<'db>(
                 .and_then(|annotation| annotation.inferred_type(&model))
                 .unwrap_or_else(Type::unknown);
             let binding_type = ty_python_core::semantic_index(db, contract_file)
-                .try_definitions(kwargs.as_ref().into())
+                .try_definitions(db, kwargs.as_ref())
                 .and_then(|definitions| match definitions {
                     [definition] => Some(model.definition_type(*definition)),
                     _ => None,
@@ -1404,7 +1404,7 @@ pub(super) fn declaration_diagnostics(
         let Stmt::FunctionDef(function) = statement else {
             continue;
         };
-        let Some([definition]) = index.try_definitions(function.into()) else {
+        let Some([definition]) = index.try_definitions(db, function) else {
             continue;
         };
         let definition = *definition;

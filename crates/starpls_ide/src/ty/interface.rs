@@ -182,7 +182,7 @@ pub(super) fn diagnostics(db: &Database, file: File) -> InterfaceDiagnostics<'_>
         let Stmt::ClassDef(class) = statement else {
             continue;
         };
-        let Some([definition]) = index.try_definitions(class.into()) else {
+        let Some([definition]) = index.try_definitions(db, class) else {
             continue;
         };
         if !is_provider_class(class) {
@@ -736,7 +736,7 @@ pub(super) fn source_parameter<'db>(
     let ruff_python_ast::AnyRootNodeRef::Parameter(parameter) = parsed.get_by_index(owner) else {
         return None;
     };
-    let [definition] = semantic_index(db, program).try_definitions(parameter.into())? else {
+    let [definition] = semantic_index(db, program).try_definitions(db, parameter)? else {
         return None;
     };
     Some(*definition)
@@ -804,7 +804,7 @@ fn function_diagnostics(db: &Database, file: File) -> InterfaceDiagnostics<'_> {
         else {
             unreachable!("function annotations refer to function declarations");
         };
-        let Some([definition]) = index.try_definitions(function.into()) else {
+        let Some([definition]) = index.try_definitions(db, function) else {
             diagnostics.push(invalid(
                 function.name.range(),
                 declaration.name.range(),
@@ -833,7 +833,7 @@ fn function_diagnostics(db: &Database, file: File) -> InterfaceDiagnostics<'_> {
     }
     for (definition, declaration) in functions {
         let source_range = definition.kind(db).target_range(&parsed);
-        let Some([stub_definition]) = stub_index.try_definitions(declaration.into()) else {
+        let Some([stub_definition]) = stub_index.try_definitions(db, declaration) else {
             diagnostics.push(invalid(
                 source_range,
                 declaration.name.range(),
@@ -1011,7 +1011,9 @@ pub(super) fn pairing_diagnostics(
     };
     let index = semantic_index(db, program);
     for statement in parsed.suite() {
-        let Some([definition]) = index.try_definitions(statement.into()) else {
+        let Some([definition]) =
+            index.try_definitions(db, ruff_python_ast::AnyNodeRef::from(statement))
+        else {
             continue;
         };
         if !is_provider_definition(db, *definition) {

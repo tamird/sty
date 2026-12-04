@@ -191,7 +191,7 @@ pub(crate) fn hover(
             let (name, _) =
                 string_value(&source[value.range()], file.source_mode(db).string_mode())?;
             let index = ty_python_core::semantic_index(db, model.program_file());
-            let [definition] = index.try_definitions(target)? else {
+            let [definition] = index.try_definitions(db, target)? else {
                 return None;
             };
             Some(format_for_name(&model, &name, model.definition_type(*definition)).into())

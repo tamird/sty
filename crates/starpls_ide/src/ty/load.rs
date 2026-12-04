@@ -261,7 +261,7 @@ fn binding_at_name<'db>(
     let index = ty_python_core::semantic_index(db, scope.program_file(db));
     let use_id = index.try_expression_use_id(name.into())?;
     let mut bindings = index
-        .use_def_map(scope.file_scope_id(db))
+        .use_def_map(db, scope.file_scope_id(db))
         .bindings_at_use(use_id);
     let binding = bindings.next()?.binding.definition()?;
     bindings.next().is_none().then_some(binding)
@@ -524,7 +524,7 @@ fn load_statements(
 
 // This recursion reads only module edges. A Salsa cycle therefore identifies
 // a load cycle, independently of value inference or the order of checked roots.
-#[salsa::tracked(returns(copy), cycle_initial=|_, _, _, _| true)]
+#[salsa::tracked(returns(copy), cycle_initial=|_, _, _, _, _| true)]
 fn reaches_cycle(
     db: &dyn Db,
     source: ruff_db::files::File,

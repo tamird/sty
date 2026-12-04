@@ -439,7 +439,7 @@ fn args_expression_arity(db: &Database, file: ProgramFile<'_>, expression: &Expr
     let index = ty_python_core::semantic_index(db, file);
     let scope = index.try_expression_scope_id(expression)?;
     let use_id = index.try_expression_use_id(name.into())?;
-    let mut bindings = index.use_def_map(scope).bindings_at_use(use_id);
+    let mut bindings = index.use_def_map(db, scope).bindings_at_use(use_id);
     let definition = bindings.next()?.binding.definition()?;
     if bindings.next().is_some() {
         return None;

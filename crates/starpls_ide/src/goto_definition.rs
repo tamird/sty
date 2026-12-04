@@ -90,12 +90,12 @@ impl<'db> GotoDefinitionHandler<'db> {
                 target_file_id: sema.resolve_load_stmt(*file, call)?.source,
             }]),
             Selection::LoadItem { call: _, item } => {
-                let target = match item {
+                let target: ruff_python_ast::AnyNodeRef<'_> = match item {
                     ArgOrKeyword::Arg(expression) => expression.into(),
                     ArgOrKeyword::Keyword(keyword) => keyword.into(),
                 };
                 let index = semantic_index(model.db(), model.program_file());
-                let [definition] = index.try_definitions(target)? else {
+                let [definition] = index.try_definitions(model.db(), target)? else {
                     return None;
                 };
                 let definitions = self.load_definitions(*definition, &mut FxHashSet::default());
