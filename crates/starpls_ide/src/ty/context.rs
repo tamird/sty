@@ -144,7 +144,12 @@ fn constructor<'db>(
     source: Definition<'db>,
 ) -> Option<(Definition<'db>, BuiltinFunction, Name)> {
     if let Some(kind) = factory::declaration(db, source) {
-        return Some((source, kind, Name::new("implementation")));
+        let parameter = if kind == BuiltinFunction::Buck2Rule {
+            "impl"
+        } else {
+            "implementation"
+        };
+        return Some((source, kind, Name::new(parameter)));
     }
     let summary = super::forwarded_rule::definition(db, source).as_ref()?;
     Some((
@@ -613,7 +618,10 @@ pub(super) fn parameter_type<'db>(
     }
     let definition = super::interface::source_parameter(db, definition).unwrap_or(definition);
     let file = definition.program_file(db);
-    if db.starlark_file(file)?.dialect != Dialect::Bazel {
+    if !matches!(
+        db.starlark_file(file)?.dialect,
+        Dialect::Bazel | Dialect::Buck2
+    ) {
         return None;
     }
     let DefinitionKind::Parameter(parameter) = definition.kind(db) else {
@@ -651,6 +659,7 @@ pub(super) fn parameter_type<'db>(
         if !matches!(
             factory,
             BuiltinFunction::Rule { repository: _ }
+                | BuiltinFunction::Buck2Rule
                 | BuiltinFunction::Aspect
                 | BuiltinFunction::Subrule
                 | BuiltinFunction::Macro
@@ -722,6 +731,65 @@ fn registration_parameter_type<'db>(
     let (declaration, factory, _) = constructor(db, signature.definition?)?;
     let declarations = declaration.program_file(db);
     let context_kind = match factory {
+        BuiltinFunction::Buck2Rule => {
+            let first = function.parameters.iter_non_variadic_params().next()?;
+            if first.parameter.name.as_str() != parameter
+                || function.parameters.index(parameter) != Some(0)
+            {
+                return None;
+            }
+            let Argument::Expression(expr) = argument(call, signature, "attrs").ok()?? else {
+                return None;
+            };
+            let mapping = model.dictionary_items(expr)?;
+            let export = |name| {
+                ty_python_semantic::provided::ProvidedBindingValue::Export {
+                    value: None,
+                    file: declarations,
+                    name: Name::new(name),
+                }
+                .resolve_type(db)
+            };
+            let (descriptor, _) = export("_Buck2Attr")?
+                .to_instance_approximation(db, &environment)?
+                .class_specialization(db, &environment)?;
+            let mut fields = Vec::new();
+            for item in mapping.items.iter().filter(|item| item.is_required()) {
+                let ty = item
+                    .ty
+                    .base_class_specialization(db, &environment, descriptor)
+                    .and_then(|spec| spec.types(db).first().copied())
+                    .unwrap_or_else(Type::unknown);
+                fields.push(ProvidedField {
+                    name: item.name.clone(),
+                    ty,
+                    is_required: true,
+                    source: None,
+                });
+            }
+            let attributes = model
+                .provided_class_at_call(
+                    call,
+                    ProvidedClass {
+                        name: Name::new("attrs"),
+                        bases: Box::from([export("_Buck2Open")?]),
+                        class_members: Box::default(),
+                        instance_fields: ProvidedInstanceFields {
+                            fields: fields.into(),
+                            ..Default::default()
+                        }
+                        .into(),
+                    },
+                )?
+                .to_instance_approximation(db, &environment)?;
+            return factory::specialized_native_instance(
+                db,
+                &environment,
+                declarations,
+                "AnalysisContext",
+                vec![attributes],
+            );
+        }
         BuiltinFunction::Macro => {
             let result = call.inferred_type(model)?;
             let data = result.provided_data(db, &environment)?;

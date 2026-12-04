@@ -46,7 +46,8 @@ const IMMUTABLE_ATOMS: [&str; 4] = ["Label", "File", "DottedVersion", "depset"];
 
 const STANDARD_PATH: &str = "starpls-native:standard.pyi";
 const BAZEL_PATH: &str = "starpls-native:bazel.pyi";
-pub(super) const BUCK2_FUNCTIONS: &[&str] = &["glob", "oncall", "record", "field", "enum"];
+pub(super) const BUCK2_FUNCTIONS: &[&str] = &["glob", "oncall", "record", "field", "enum", "rule"];
+pub(super) const BUCK2_VALUES: &[&str] = &["attrs", "AnalysisContext"];
 const STORED_GLOB: &str = "_starpls_native_stored_glob";
 const GROUP_TARGET_PROVIDER_BOUND_NAME: &str = "_starpls_group_target_provider_bound";
 const GROUP_TARGET_PROVIDER_BOUND: &str = "_starpls_types.DefaultInfo[_starpls_types.depset[_starpls_types.File], None] | _starpls_types.PackageSpecificationInfo";
@@ -2427,6 +2428,21 @@ def glob(include: _Buck2Patterns, *, exclude: _Buck2Patterns = ...) -> _builtins
 def oncall(name: _builtins.str, /) -> None: ...
 def enum(*values: _builtins.str) -> _starpls_unknown: ...
 def record(**fields: _builtins.object) -> _starpls_unknown: ...
+
+class _Buck2Attr[_Value]: ...
+class _Buck2Open:
+    def __getattr__(self, name: _builtins.str) -> _starpls_unknown: ...
+
+class _Buck2Attrs(_Buck2Open):
+    def enum[V: _builtins.str](self, variants: _builtins.list[V] | _builtins.tuple[V, ...], /, *, default: _builtins.object = ..., doc: _builtins.str = ...) -> _Buck2Attr[V]: ...
+attrs: _Buck2Attrs
+
+class AnalysisContext[_Attrs = _starpls_unknown](_Buck2Open):
+    @property
+    def attrs(self) -> _Attrs: ...
+_starpls_annotation_AnalysisContext = AnalysisContext
+
+def rule[V](*, impl: _typing.Callable[..., _builtins.object], attrs: _typing.Mapping[_builtins.str, _Buck2Attr[V]], cfg: _builtins.object = ..., supports_incoming_transition: _builtins.bool | None = ..., doc: _builtins.str = ..., is_configuration_rule: _builtins.bool = ..., is_toolchain_rule: _builtins.bool = ..., uses_plugins: _Buck2SequenceForm = ..., exec_groups: _Buck2SequenceForm = ...) -> _typing.Callable[..., None]: ...
 
 class _Buck2EnumMeta(_builtins.type):
     @property

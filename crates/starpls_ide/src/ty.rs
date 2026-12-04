@@ -376,7 +376,12 @@ impl Database {
             names.extend(
                 native::BUCK2_FUNCTIONS
                     .iter()
-                    .map(|name| ((*name).to_owned(), true)),
+                    .map(|name| ((*name).to_owned(), true))
+                    .chain(
+                        native::BUCK2_VALUES
+                            .iter()
+                            .map(|name| ((*name).to_owned(), false)),
+                    ),
             );
         }
         if let Some(context) = file.api_context() {
@@ -513,7 +518,9 @@ impl Database {
         };
         let name = if matches!(usage, BuiltinUsage::Annotation) {
             Name::new(format!("_starpls_annotation_{name}"))
-        } else if source_file.dialect == Dialect::Buck2 && native::BUCK2_FUNCTIONS.contains(&name) {
+        } else if source_file.dialect == Dialect::Buck2
+            && (native::BUCK2_FUNCTIONS.contains(&name) || native::BUCK2_VALUES.contains(&name))
+        {
             Name::new(name)
         } else {
             let original = Name::new(native::export_name(context, name));

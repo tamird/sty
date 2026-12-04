@@ -859,6 +859,7 @@ pub(super) enum BuiltinFunction {
     UseExtension,
     UseRepositoryRule,
     Buck2Field,
+    Buck2Rule,
     Buck2Enum,
     Buck2Record,
     KeywordRecord(KeywordRecord),
@@ -963,6 +964,7 @@ pub(super) fn declaration<'db>(
         return None;
     }
     Some(match function.name.as_str() {
+        "rule" if path.as_str() == "starpls-native:standard.pyi" => BuiltinFunction::Buck2Rule,
         "enum" if path.as_str() == "starpls-native:standard.pyi" => BuiltinFunction::Buck2Enum,
         "field" if path.as_str() == "starpls-native:standard.pyi" => BuiltinFunction::Buck2Field,
         "record" if path.as_str() == "starpls-native:standard.pyi" => BuiltinFunction::Buck2Record,
@@ -1052,6 +1054,7 @@ pub(super) fn result<'db>(
             }
             refined
         }
+        BuiltinFunction::Buck2Rule => None,
         BuiltinFunction::Buck2Enum => buck2_enum(db, call),
         BuiltinFunction::Buck2Record => buck2_record(db, call, diagnostics),
         BuiltinFunction::KeywordRecord(record) => keyword_record(db, call, record),
