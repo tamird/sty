@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-04T05:56:50.909351+00:00';
+export const reviewedAt = '2026-12-04T06:28:36.968455+00:00';
 
 export const projects = [
  {
@@ -80,101 +80,117 @@ export const projects = [
   }
 },
  {
-  "name": "rules_cc",
-  "nextAction": "Review the qualified cumulative amendment and decide whether to update the existing draft PR.",
-  "repo": "bazelbuild/rules_cc",
-  "number": 940,
-  "head": "370815600228a45d71ee2509222ad24b298a45cb",
-  "draft": true,
-  "summary": "C++ toolchain helper contracts and an upstream integration, with generic implementation signatures replacing redundant companion declarations.",
-  "checks": "Final fork 4815cf9b on Sty 68fff58: 135 strict files, zero errors and 120 warnings. All 267 advisory requests are covered across 289 files (38,049 errors, 28 warnings, 13 infos), with no diagnostic changes from the preceding checker pin. Six two-sided caller controls pass. Seven native targets and buildifier pass on the same source before the workflow-only pin update.",
-  "followup": "The public draft remains at 3708156. The source-binder audit is complete in the qualified fork candidate below; no amendment has been sent upstream. The prior 1e18 proposal remains held history.",
-  "dependencies": [
-    [
-      "rules_cc #960",
-      "https://github.com/bazelbuild/rules_cc/pull/960"
-    ],
-    [
-      "rules_cc #967",
-      "https://github.com/bazelbuild/rules_cc/pull/967"
-    ]
-  ],
-  "evidence": [
-    {
-      "label": "Exact final 68fff58 action and caller controls",
-      "url": "https://app.buildbuddy.io/invocation/74eea04c-7d19-47e5-b51b-4776d82a584d"
-    },
-    {
-      "label": "Native targets and buildifier on final source",
-      "url": "https://app.buildbuddy.io/invocation/411ea597-e7dc-434d-bbe9-e3ec68049350"
-    },
-    {
-      "label": "Final reachable fork candidate",
-      "url": "https://github.com/tamird/rules_cc/commit/4815cf9bca469a0e16bc1602172261325beacd80"
-    },
-    {
-      "label": "Historical 1e18 fork-candidate qualification on bb64d86f",
-      "url": "https://app.buildbuddy.io/invocation/ef822007-8ac5-4ca2-829c-a8dc83185fce"
-    },
-    {
-      "label": "Earlier f587 qualification on Sty 383a1b4",
-      "url": "https://app.buildbuddy.io/invocation/dbe5a459-ab5b-4745-b4bc-67c9764133d4"
-    },
-    {
-      "label": "46 native tests on f587",
-      "url": "https://app.buildbuddy.io/invocation/3caa5253-b8d0-48ee-93fd-b998742a8d3e"
-    },
-    {
-      "label": "Current published PR head",
-      "url": "https://github.com/tamird/rules_cc/commit/370815600228a45d71ee2509222ad24b298a45cb"
-    },
-    {
-      "label": "Held prior amendment range-diff",
-      "url": "https://tamird.github.io/sty/draft.html?view=table&draft=amendment-f25a766643c8efb2de5f#pr%3Abazelbuild%2Frules_cc%3A940"
-    },
-    {
-      "label": "Historical 765 source-binder qualification",
-      "url": "https://app.buildbuddy.io/invocation/59d7e21c-ce82-4263-a4a7-c2870ae33c8b"
-    },
-    {
-      "label": "765 caller A/B: identical diagnostics",
-      "url": "https://app.buildbuddy.io/invocation/c471011e-f3f6-48e7-9949-ab8573ddf71b"
-    }
-  ],
-  "refinement": {
-    "before": {
-      "base": "af07e548792cea0f81e667f09649bba32d406697",
-      "head": "370815600228a45d71ee2509222ad24b298a45cb"
-    },
-    "after": {
-      "base": "5acb7716bff5b62c5980720045f880b3cd0c3961",
-      "head": "4815cf9bca469a0e16bc1602172261325beacd80"
-    }
-  },
-  "settledReviews": [
-    {
-      "kind": "amendment",
-      "status": "settled",
-      "head": "1e18b226e8d4d1cfc37cb007d3c1dd56baac08c3",
-      "baseHead": "370815600228a45d71ee2509222ad24b298a45cb",
-      "url": "https://github.com/tamird/rules_cc/commit/1e18b226e8d4d1cfc37cb007d3c1dd56baac08c3",
-      "title": "Update rules_cc #940 for upstream argument grouping",
-      "summary": "Approve the upstream integration, added helper contracts and qualified Sty bb64d86f pin. The public PR remains unchanged.",
-      "body": "Approve updating [rules_cc #940](https://github.com/bazelbuild/rules_cc/pull/940) to [1e18b226e](https://github.com/tamird/rules_cc/commit/1e18b226e8d4d1cfc37cb007d3c1dd56baac08c3)? The existing PR remains a draft.\n\nThe original 19 commits are unchanged. The upstream integration removes the retired `ArgsListInfo.by_action` contract, uses the new `get_args_by_action` helper, and preserves upstream’s empty-source and missing-factory handling. [The added helper contracts](https://github.com/tamird/rules_cc/commit/f587ab7e86919f9d7e7b6a6d97ad9aeaf091a4d9) describe the grouping and validation functions, with typed local collections and a value-preserving `dict(overrides)` copy. The last commit selects qualified Sty bb64d86f.\n\n[Exact-tree RBE workflow qualification](https://app.buildbuddy.io/invocation/ef822007-8ac5-4ca2-829c-a8dc83185fce): 136 strict files, zero errors and 120 warnings; all 267 advisory requests covered across 290 checked files, with 38,049 errors, 28 warnings and 13 infos. Every diagnostic matches the [earlier f587 candidate on Sty 383a1b4](https://app.buildbuddy.io/invocation/dbe5a459-ab5b-4745-b4bc-67c9764133d4). [46 native tests passed on f587](https://app.buildbuddy.io/invocation/3caa5253-b8d0-48ee-93fd-b998742a8d3e); only the workflow pin changed afterward.\n\nThe native range-diff omits merge commits, so the merge resolution is shown separately below.\n\n`git range-diff --no-color --no-dual-color --creation-factor=999 af07e548792cea0f81e667f09649bba32d406697..370815600228a45d71ee2509222ad24b298a45cb 5acb7716bff5b62c5980720045f880b3cd0c3961..1e18b226e8d4d1cfc37cb007d3c1dd56baac08c3`\n\n```diff\n 1:  49a5243 =  1:  49a5243 Describe C++ toolchain helpers and providers\n 2:  499a940 =  2:  499a940 Check and distribute rules_cc type contracts\n 3:  137977b =  3:  137977b Keep toolchain contracts beside their source\n 4:  eb77337 =  4:  eb77337 Move tool and repository types into source\n 5:  9726ba3 =  5:  9726ba3 Document the type source for forwarded keywords\n 6:  f7b50c8 =  6:  f7b50c8 Explain the source annotation limits\n 7:  8c03c36 =  7:  8c03c36 Reference sty by release tag\n 8:  77b942c =  8:  77b942c Select the strict sty rules as a group\n 9:  1659eaf =  9:  1659eaf Check rules_cc against released Skylib\n10:  2c2d835 = 10:  2c2d835 Refresh sty and diagnostic names\n11:  4a4d684 = 11:  4a4d684 Use the rebased sty receiver checkpoint\n12:  6640ec5 = 12:  6640ec5 Use the current Starlark checker\n13:  2d2a2f6 = 13:  2d2a2f6 Update the Sty checker\n14:  a5ec858 = 14:  a5ec858 Update the Sty checker\n15:  2cb902f = 15:  2cb902f Refresh sty\n16:  be53102 = 16:  be53102 Update the Sty checker\n17:  a8ab724 = 17:  a8ab724 Update sty to c1f42d68\n18:  a182352 = 18:  a182352 Update sty to 43d26607\n19:  3708156 = 19:  3708156 Update sty to 14d05b98\n -:  ------- > 20:  f587ab7 Type the rule-based toolchain argument helpers\n -:  ------- > 21:  1e18b22 Check rules_cc with the refreshed Sty checker\n```\n\n`git show --remerge-diff --format= b38ed7094b4d5aa4bbcd8b6efe9444ed72d0de5f`\n\n```diff\ndiff --git a/.github/workflows/sty.yaml b/.github/workflows/sty.yaml\nindex 952d36b..9f59184 100644\n--- a/.github/workflows/sty.yaml\n+++ b/.github/workflows/sty.yaml\n@@ -20,7 +20,7 @@ jobs:\n       - uses: actions/checkout@v4\n         with:\n           persist-credentials: false\n-      - uses: tamird/sty@14d05b98238e2c0bf7773c81bbeb209861a7145b\n+      - uses: tamird/sty@383a1b4330ac85ae1161dc7f5b29e9773194895f\n         with:\n           audit-loads: true\n           bazel-version: '9.3.0'\ndiff --git a/cc/private/rules_impl/objc_compilation_artifacts_info.bzl b/cc/private/rules_impl/objc_compilation_artifacts_info.bzl\nremerge CONFLICT (content): Merge conflict in cc/private/rules_impl/objc_compilation_artifacts_info.bzl\nindex 6ea303c..8a4746d 100644\n--- a/cc/private/rules_impl/objc_compilation_artifacts_info.bzl\n+++ b/cc/private/rules_impl/objc_compilation_artifacts_info.bzl\n@@ -56,26 +56,12 @@ def _compilation_artifacts_init(\n     # TODO(https://github.com/bazelbuild/rules_cc/pull/967): handle omitted sources and artifacts.\n     if (\n         non_arc_srcs or\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-        [s for s in srcs if s.is_directory or  # ty: ignore[not-iterable]\n-                            s.extension in COMPILABLE_OR_PRECOMPILED_SRC_EXTENSIONS]\n-||||||| af07e54\n-        [s for s in srcs if s.is_directory or\n-                            s.extension in COMPILABLE_OR_PRECOMPILED_SRC_EXTENSIONS]\n-=======\n         [s for s in (srcs or ()) if s.is_directory or\n                                     s.extension in COMPILABLE_OR_PRECOMPILED_SRC_EXTENSIONS]\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n     ):\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-        archive = intermediate_artifacts.archive()  # ty: ignore[missing-union-attribute]\n-||||||| af07e54\n-        archive = intermediate_artifacts.archive()\n-=======\n         if intermediate_artifacts == None:\n             fail(\"intermediate_artifacts is required to produce an archive\")\n         archive = intermediate_artifacts.archive()\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n     else:\n         archive = None\n     return {\ndiff --git a/cc/toolchains/cc_toolchain_info.bzli b/cc/toolchains/cc_toolchain_info.bzli\nindex fc8129b..337ec61 100644\n--- a/cc/toolchains/cc_toolchain_info.bzli\n+++ b/cc/toolchains/cc_toolchain_info.bzli\n@@ -4,7 +4,6 @@ load(\"@bazel_skylib//rules/directory:providers.bzl\", \"DirectoryInfo\")\n load(\"//cc:cc_toolchain_config_lib.bzli\", \"FlagGroupInfo\")\n \n type TypeRequirement = struct[{\"msg\": str, \"valid_types\": list[str], \"after_option_unwrap\": bool}]\n-type ActionArgs = struct[{\"action\": ActionTypeInfo, \"args\": Sequence[ArgsInfo], \"files\": depset[File]}]\n # TODO(https://github.com/bazelbuild/bazel/issues/31770): annotate the toolchain variable dictionaries\n # in Starlark once Bazel supports dictionaries with named, typed keys.\n type LeafVariableType = dict[{\"name\": Literal[\"unknown\", \"void\", \"string\", \"bool\", \"file\", \"directory\"], \"repr\": str}]\n@@ -128,14 +127,12 @@ def ArgsListInfo(\n         label: Label,\n         args: Sequence[ArgsInfo],\n         files: depset[File],\n-        by_action: Sequence[ActionArgs],\n         allowlist_include_directories: depset[DirectoryInfo],\n         allowlist_absolute_include_directories: depset[str],\n ) -> record[{\n     \"label\": Label,\n     \"args\": Sequence[ArgsInfo],\n     \"files\": depset[File],\n-    \"by_action\": Sequence[ActionArgs],\n     \"allowlist_include_directories\": depset[DirectoryInfo],\n     \"allowlist_absolute_include_directories\": depset[str],\n }]: ...\ndiff --git a/cc/toolchains/impl/collect.bzl b/cc/toolchains/impl/collect.bzl\nremerge CONFLICT (content): Merge conflict in cc/toolchains/impl/collect.bzl\nindex b814ecc..dfb34f1 100644\n--- a/cc/toolchains/impl/collect.bzl\n+++ b/cc/toolchains/impl/collect.bzl\n@@ -137,38 +137,11 @@ def collect_args_lists(targets, label):\n         together.\n     \"\"\"\n     args = []\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-    by_action = {}  # type: dict[ActionTypeInfo, _ActionAccumulator]\n-||||||| af07e54\n-    by_action = {}\n-=======\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n     transitive_files = []\n     for target in targets:\n         args_list = target[ArgsListInfo]\n         args.extend(args_list.args)\n         transitive_files.extend([args_info.files for args_info in args_list.args])\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-        for value in args_list.by_action:\n-            action_args = []  # type: list[ArgsInfo]\n-\n-            action_files = []  # type: list[depset[File]]\n-            out = by_action.setdefault(\n-                value.action,\n-                struct(args = action_args, transitive_files = action_files, action = value.action),\n-            )\n-            out.args.extend(value.args)\n-            out.transitive_files.append(value.files)\n-||||||| af07e54\n-        for value in args_list.by_action:\n-            out = by_action.setdefault(\n-                value.action,\n-                struct(args = [], transitive_files = [], action = value.action),\n-            )\n-            out.args.extend(value.args)\n-            out.transitive_files.append(value.files)\n-=======\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n \n     return ArgsListInfo(\n         label = label,\ndiff --git a/cc/toolchains/impl/collect.bzli b/cc/toolchains/impl/collect.bzli\nindex ac74ac1..3f20813 100644\n--- a/cc/toolchains/impl/collect.bzli\n+++ b/cc/toolchains/impl/collect.bzli\n@@ -3,9 +3,7 @@\n # TODO(https://github.com/bazelbuild/starlark/pull/362): Move collect_provider into source when a function declaration can bind\n # P to its provider and result. A comment cannot bind P or declare the collector protocol.\n \n-load(\"//cc/toolchains:cc_toolchain_info.bzli\", \"ActionTypeInfo\", \"ArgsInfo\", \"ArgsListInfo\", \"ToolInfo\")\n-\n-type _ActionAccumulator = struct[{\"action\": ActionTypeInfo, \"args\": list[ArgsInfo], \"transitive_files\": list[depset[File]]}]\n+load(\"//cc/toolchains:cc_toolchain_info.bzli\", \"ArgsListInfo\", \"ToolInfo\")\n \n class _Collector[T](Protocol):\n     def __call__(self, targets: Sequence[Target], direct: Sequence[T] = ..., transitive: list[depset[T]] = ...) -> depset[T]: ...\ndiff --git a/cc/toolchains/impl/external_feature.bzl b/cc/toolchains/impl/external_feature.bzl\nremerge CONFLICT (content): Merge conflict in cc/toolchains/impl/external_feature.bzl\nindex d518aa6..b9b899b 100644\n--- a/cc/toolchains/impl/external_feature.bzl\n+++ b/cc/toolchains/impl/external_feature.bzl\n@@ -36,14 +36,8 @@ def _cc_external_feature_impl(ctx):\n             label = ctx.label,\n             args = (),\n             files = depset([]),\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-            by_action = (),\n             allowlist_include_directories = depset(),\n             allowlist_absolute_include_directories = depset(),\n-||||||| af07e54\n-            by_action = (),\n-=======\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n         ),\n         implies = depset([]),\n         requires_any_of = (),\ndiff --git a/cc/toolchains/impl/legacy_converter.bzl b/cc/toolchains/impl/legacy_converter.bzl\nremerge CONFLICT (content): Merge conflict in cc/toolchains/impl/legacy_converter.bzl\nindex f4f66cc..019fa1e 100644\n--- a/cc/toolchains/impl/legacy_converter.bzl\n+++ b/cc/toolchains/impl/legacy_converter.bzl\n@@ -195,24 +195,12 @@ def convert_toolchain(toolchain):\n     # For that reason, there's additional logic in this function to ensure that the args are\n     # attached to the action configs directly, as that is the only way to ensure the correct\n     # ordering.\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n     args_by_action = {}  # type: dict[str, LegacyArgs]\n-    for a in toolchain.args.by_action:\n+    for action, action_args in get_args_by_action(toolchain.args.args).items():\n         flag_sets = []  # type: list[FlagSetInfo]\n         env_sets = []  # type: list[EnvSetInfo]\n-        args = args_by_action.setdefault(a.action.name, struct(flag_sets = flag_sets, env_sets = env_sets))\n-        new_args = _convert_args_sequence(a.args, strip_actions = True)\n-||||||| af07e54\n-    args_by_action = {}\n-    for a in toolchain.args.by_action:\n-        args = args_by_action.setdefault(a.action.name, struct(flag_sets = [], env_sets = []))\n-        new_args = _convert_args_sequence(a.args, strip_actions = True)\n-=======\n-    args_by_action = {}\n-    for action, action_args in get_args_by_action(toolchain.args.args).items():\n-        args = args_by_action.setdefault(action.name, struct(flag_sets = [], env_sets = []))\n+        args = args_by_action.setdefault(action.name, struct(flag_sets = flag_sets, env_sets = env_sets))\n         new_args = _convert_args_sequence(action_args, strip_actions = True)\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n         args.flag_sets.extend(new_args.flag_sets)\n         args.env_sets.extend(new_args.env_sets)\n \n```",
-      "outcome": "held"
-    }
-  ],
-  "contributorReview": {
-    "kind": "amendment",
-    "status": "pending",
-    "head": "4815cf9bca469a0e16bc1602172261325beacd80",
-    "baseHead": "370815600228a45d71ee2509222ad24b298a45cb",
-    "url": "https://github.com/tamird/rules_cc/commit/4815cf9bca469a0e16bc1602172261325beacd80",
-    "title": "Update rules_cc #940 with source generic contracts",
-    "summary": "Approve the upstream integration, source generic signatures and qualified Sty pin as one amendment to the existing draft PR.",
-    "body": "Approve updating [rules_cc #940](https://github.com/bazelbuild/rules_cc/pull/940) from `370815600` to [4815cf9bc](https://github.com/tamird/rules_cc/commit/4815cf9bca469a0e16bc1602172261325beacd80)? Keep the existing PR as a draft.\n\nThe original 19 commits are unchanged. The upstream merge adapts toolchain argument grouping to `get_args_by_action`, preserves empty-source and missing-factory handling, and adds the helper contracts reviewed in the earlier proposal. The merge resolution is shown separately because native range-diff omits merge commits.\n\nThe follow-through moves 16 generic helper signatures from companions onto their implementations. Shared protocols and schemas stay in companions; the now-empty postmark-initializer companion is removed and its implementation stays in strict checking. Runtime ASTs are identical across this signature migration. The final workflow pins qualified Sty `68fff58`.\n\n[Exact final action and six positive/negative caller controls](https://app.buildbuddy.io/invocation/74eea04c-7d19-47e5-b51b-4776d82a584d): 135 strict files, zero errors and 120 warnings; all 267 advisory requests covered across 289 checked files, with 38,049 errors, 28 warnings and 13 infos. Removing the empty companion accounts for the one-file decrease. Every advisory diagnostic matches the preceding Sty `71f3d75` run by file, location, rule, message and severity. The caller controls include rejecting integer keys against the declared `Target` bound.\n\n[Seven native targets and buildifier passed](https://app.buildbuddy.io/invocation/411ea597-e7dc-434d-bbe9-e3ec68049350) before the final workflow-only pin update. [The tool_map caller A/B](https://app.buildbuddy.io/invocation/c471011e-f3f6-48e7-9949-ab8573ddf71b) also produced identical diagnostics.\n\n`git range-diff --no-color --no-dual-color --creation-factor=999 af07e548792cea0f81e667f09649bba32d406697..370815600228a45d71ee2509222ad24b298a45cb 5acb7716bff5b62c5980720045f880b3cd0c3961..4815cf9bca469a0e16bc1602172261325beacd80`\n\n```diff\n 1:  49a5243 =  1:  49a5243 Describe C++ toolchain helpers and providers\n 2:  499a940 =  2:  499a940 Check and distribute rules_cc type contracts\n 3:  137977b =  3:  137977b Keep toolchain contracts beside their source\n 4:  eb77337 =  4:  eb77337 Move tool and repository types into source\n 5:  9726ba3 =  5:  9726ba3 Document the type source for forwarded keywords\n 6:  f7b50c8 =  6:  f7b50c8 Explain the source annotation limits\n 7:  8c03c36 =  7:  8c03c36 Reference sty by release tag\n 8:  77b942c =  8:  77b942c Select the strict sty rules as a group\n 9:  1659eaf =  9:  1659eaf Check rules_cc against released Skylib\n10:  2c2d835 = 10:  2c2d835 Refresh sty and diagnostic names\n11:  4a4d684 = 11:  4a4d684 Use the rebased sty receiver checkpoint\n12:  6640ec5 = 12:  6640ec5 Use the current Starlark checker\n13:  2d2a2f6 = 13:  2d2a2f6 Update the Sty checker\n14:  a5ec858 = 14:  a5ec858 Update the Sty checker\n15:  2cb902f = 15:  2cb902f Refresh sty\n16:  be53102 = 16:  be53102 Update the Sty checker\n17:  a8ab724 = 17:  a8ab724 Update sty to c1f42d68\n18:  a182352 = 18:  a182352 Update sty to 43d26607\n19:  3708156 = 19:  3708156 Update sty to 14d05b98\n -:  ------- > 20:  f587ab7 Type the rule-based toolchain argument helpers\n -:  ------- > 21:  1e18b22 Check rules_cc with the refreshed Sty checker\n -:  ------- > 22:  765748d Declare the cc_tool_map signature on its implementation\n -:  ------- > 23:  f5e4963 Move generic helper signatures into their implementations\n -:  ------- > 24:  4815cf9 Check the C++ toolchain contracts with Sty 68fff58\n```\n\n`git show --remerge-diff --format= b38ed7094b4d5aa4bbcd8b6efe9444ed72d0de5f`\n\n```diff\ndiff --git a/.github/workflows/sty.yaml b/.github/workflows/sty.yaml\nindex 952d36b..9f59184 100644\n--- a/.github/workflows/sty.yaml\n+++ b/.github/workflows/sty.yaml\n@@ -20,7 +20,7 @@ jobs:\n       - uses: actions/checkout@v4\n         with:\n           persist-credentials: false\n-      - uses: tamird/sty@14d05b98238e2c0bf7773c81bbeb209861a7145b\n+      - uses: tamird/sty@383a1b4330ac85ae1161dc7f5b29e9773194895f\n         with:\n           audit-loads: true\n           bazel-version: '9.3.0'\ndiff --git a/cc/private/rules_impl/objc_compilation_artifacts_info.bzl b/cc/private/rules_impl/objc_compilation_artifacts_info.bzl\nremerge CONFLICT (content): Merge conflict in cc/private/rules_impl/objc_compilation_artifacts_info.bzl\nindex 6ea303c..8a4746d 100644\n--- a/cc/private/rules_impl/objc_compilation_artifacts_info.bzl\n+++ b/cc/private/rules_impl/objc_compilation_artifacts_info.bzl\n@@ -56,26 +56,12 @@ def _compilation_artifacts_init(\n     # TODO(https://github.com/bazelbuild/rules_cc/pull/967): handle omitted sources and artifacts.\n     if (\n         non_arc_srcs or\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-        [s for s in srcs if s.is_directory or  # ty: ignore[not-iterable]\n-                            s.extension in COMPILABLE_OR_PRECOMPILED_SRC_EXTENSIONS]\n-||||||| af07e54\n-        [s for s in srcs if s.is_directory or\n-                            s.extension in COMPILABLE_OR_PRECOMPILED_SRC_EXTENSIONS]\n-=======\n         [s for s in (srcs or ()) if s.is_directory or\n                                     s.extension in COMPILABLE_OR_PRECOMPILED_SRC_EXTENSIONS]\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n     ):\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-        archive = intermediate_artifacts.archive()  # ty: ignore[missing-union-attribute]\n-||||||| af07e54\n-        archive = intermediate_artifacts.archive()\n-=======\n         if intermediate_artifacts == None:\n             fail(\"intermediate_artifacts is required to produce an archive\")\n         archive = intermediate_artifacts.archive()\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n     else:\n         archive = None\n     return {\ndiff --git a/cc/toolchains/cc_toolchain_info.bzli b/cc/toolchains/cc_toolchain_info.bzli\nindex fc8129b..337ec61 100644\n--- a/cc/toolchains/cc_toolchain_info.bzli\n+++ b/cc/toolchains/cc_toolchain_info.bzli\n@@ -4,7 +4,6 @@ load(\"@bazel_skylib//rules/directory:providers.bzl\", \"DirectoryInfo\")\n load(\"//cc:cc_toolchain_config_lib.bzli\", \"FlagGroupInfo\")\n \n type TypeRequirement = struct[{\"msg\": str, \"valid_types\": list[str], \"after_option_unwrap\": bool}]\n-type ActionArgs = struct[{\"action\": ActionTypeInfo, \"args\": Sequence[ArgsInfo], \"files\": depset[File]}]\n # TODO(https://github.com/bazelbuild/bazel/issues/31770): annotate the toolchain variable dictionaries\n # in Starlark once Bazel supports dictionaries with named, typed keys.\n type LeafVariableType = dict[{\"name\": Literal[\"unknown\", \"void\", \"string\", \"bool\", \"file\", \"directory\"], \"repr\": str}]\n@@ -128,14 +127,12 @@ def ArgsListInfo(\n         label: Label,\n         args: Sequence[ArgsInfo],\n         files: depset[File],\n-        by_action: Sequence[ActionArgs],\n         allowlist_include_directories: depset[DirectoryInfo],\n         allowlist_absolute_include_directories: depset[str],\n ) -> record[{\n     \"label\": Label,\n     \"args\": Sequence[ArgsInfo],\n     \"files\": depset[File],\n-    \"by_action\": Sequence[ActionArgs],\n     \"allowlist_include_directories\": depset[DirectoryInfo],\n     \"allowlist_absolute_include_directories\": depset[str],\n }]: ...\ndiff --git a/cc/toolchains/impl/collect.bzl b/cc/toolchains/impl/collect.bzl\nremerge CONFLICT (content): Merge conflict in cc/toolchains/impl/collect.bzl\nindex b814ecc..dfb34f1 100644\n--- a/cc/toolchains/impl/collect.bzl\n+++ b/cc/toolchains/impl/collect.bzl\n@@ -137,38 +137,11 @@ def collect_args_lists(targets, label):\n         together.\n     \"\"\"\n     args = []\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-    by_action = {}  # type: dict[ActionTypeInfo, _ActionAccumulator]\n-||||||| af07e54\n-    by_action = {}\n-=======\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n     transitive_files = []\n     for target in targets:\n         args_list = target[ArgsListInfo]\n         args.extend(args_list.args)\n         transitive_files.extend([args_info.files for args_info in args_list.args])\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-        for value in args_list.by_action:\n-            action_args = []  # type: list[ArgsInfo]\n-\n-            action_files = []  # type: list[depset[File]]\n-            out = by_action.setdefault(\n-                value.action,\n-                struct(args = action_args, transitive_files = action_files, action = value.action),\n-            )\n-            out.args.extend(value.args)\n-            out.transitive_files.append(value.files)\n-||||||| af07e54\n-        for value in args_list.by_action:\n-            out = by_action.setdefault(\n-                value.action,\n-                struct(args = [], transitive_files = [], action = value.action),\n-            )\n-            out.args.extend(value.args)\n-            out.transitive_files.append(value.files)\n-=======\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n \n     return ArgsListInfo(\n         label = label,\ndiff --git a/cc/toolchains/impl/collect.bzli b/cc/toolchains/impl/collect.bzli\nindex ac74ac1..3f20813 100644\n--- a/cc/toolchains/impl/collect.bzli\n+++ b/cc/toolchains/impl/collect.bzli\n@@ -3,9 +3,7 @@\n # TODO(https://github.com/bazelbuild/starlark/pull/362): Move collect_provider into source when a function declaration can bind\n # P to its provider and result. A comment cannot bind P or declare the collector protocol.\n \n-load(\"//cc/toolchains:cc_toolchain_info.bzli\", \"ActionTypeInfo\", \"ArgsInfo\", \"ArgsListInfo\", \"ToolInfo\")\n-\n-type _ActionAccumulator = struct[{\"action\": ActionTypeInfo, \"args\": list[ArgsInfo], \"transitive_files\": list[depset[File]]}]\n+load(\"//cc/toolchains:cc_toolchain_info.bzli\", \"ArgsListInfo\", \"ToolInfo\")\n \n class _Collector[T](Protocol):\n     def __call__(self, targets: Sequence[Target], direct: Sequence[T] = ..., transitive: list[depset[T]] = ...) -> depset[T]: ...\ndiff --git a/cc/toolchains/impl/external_feature.bzl b/cc/toolchains/impl/external_feature.bzl\nremerge CONFLICT (content): Merge conflict in cc/toolchains/impl/external_feature.bzl\nindex d518aa6..b9b899b 100644\n--- a/cc/toolchains/impl/external_feature.bzl\n+++ b/cc/toolchains/impl/external_feature.bzl\n@@ -36,14 +36,8 @@ def _cc_external_feature_impl(ctx):\n             label = ctx.label,\n             args = (),\n             files = depset([]),\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-            by_action = (),\n             allowlist_include_directories = depset(),\n             allowlist_absolute_include_directories = depset(),\n-||||||| af07e54\n-            by_action = (),\n-=======\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n         ),\n         implies = depset([]),\n         requires_any_of = (),\ndiff --git a/cc/toolchains/impl/legacy_converter.bzl b/cc/toolchains/impl/legacy_converter.bzl\nremerge CONFLICT (content): Merge conflict in cc/toolchains/impl/legacy_converter.bzl\nindex f4f66cc..019fa1e 100644\n--- a/cc/toolchains/impl/legacy_converter.bzl\n+++ b/cc/toolchains/impl/legacy_converter.bzl\n@@ -195,24 +195,12 @@ def convert_toolchain(toolchain):\n     # For that reason, there's additional logic in this function to ensure that the args are\n     # attached to the action configs directly, as that is the only way to ensure the correct\n     # ordering.\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n     args_by_action = {}  # type: dict[str, LegacyArgs]\n-    for a in toolchain.args.by_action:\n+    for action, action_args in get_args_by_action(toolchain.args.args).items():\n         flag_sets = []  # type: list[FlagSetInfo]\n         env_sets = []  # type: list[EnvSetInfo]\n-        args = args_by_action.setdefault(a.action.name, struct(flag_sets = flag_sets, env_sets = env_sets))\n-        new_args = _convert_args_sequence(a.args, strip_actions = True)\n-||||||| af07e54\n-    args_by_action = {}\n-    for a in toolchain.args.by_action:\n-        args = args_by_action.setdefault(a.action.name, struct(flag_sets = [], env_sets = []))\n-        new_args = _convert_args_sequence(a.args, strip_actions = True)\n-=======\n-    args_by_action = {}\n-    for action, action_args in get_args_by_action(toolchain.args.args).items():\n-        args = args_by_action.setdefault(action.name, struct(flag_sets = [], env_sets = []))\n+        args = args_by_action.setdefault(action.name, struct(flag_sets = flag_sets, env_sets = env_sets))\n         new_args = _convert_args_sequence(action_args, strip_actions = True)\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n         args.flag_sets.extend(new_args.flag_sets)\n         args.env_sets.extend(new_args.env_sets)\n```\n"
-  }
-},
+   "name": "rules_cc",
+   "nextAction": "Review the qualified cumulative amendment and decide whether to update the existing draft PR.",
+   "repo": "bazelbuild/rules_cc",
+   "number": 940,
+   "head": "370815600228a45d71ee2509222ad24b298a45cb",
+   "draft": true,
+   "summary": "C++ toolchain helper contracts and an upstream integration, with generic implementation signatures replacing redundant companion declarations.",
+   "checks": "Final fork 4815cf9b on Sty 68fff58: 135 strict files, zero errors and 120 warnings. All 267 advisory requests are covered across 289 files (38,049 errors, 28 warnings, 13 infos), with no diagnostic changes from the preceding checker pin. Six two-sided caller controls pass. Seven native targets and buildifier pass on the same source before the workflow-only pin update.",
+   "followup": "The public draft remains at 3708156. The source-binder audit is complete in the qualified fork candidate below; no amendment has been sent upstream. The prior 1e18 proposal remains held history. Published Sty 59312b0 repairs Subrule calls: the real six-argument rules_cc call and injected-private-override negative pass their controls. The file still has 323 strict diagnostics; this call now reports its unannotated input rather than not-callable, so this is not an overall count decrease. Coverage kwargs remain an upstream metadata dependency: native permissions apply at the calling module even after rebinding, while the exporter omits the three restricted arguments and their availability. A supported-discovery issue draft is recorded separately; no permissive checker overload is proposed.",
+   "dependencies": [
+     [
+       "rules_cc #960",
+       "https://github.com/bazelbuild/rules_cc/pull/960"
+     ],
+     [
+       "rules_cc #967",
+       "https://github.com/bazelbuild/rules_cc/pull/967"
+     ]
+   ],
+   "evidence": [
+     {
+       "label": "Exact final 68fff58 action and caller controls",
+       "url": "https://app.buildbuddy.io/invocation/74eea04c-7d19-47e5-b51b-4776d82a584d"
+     },
+     {
+       "label": "Native targets and buildifier on final source",
+       "url": "https://app.buildbuddy.io/invocation/411ea597-e7dc-434d-bbe9-e3ec68049350"
+     },
+     {
+       "label": "Final reachable fork candidate",
+       "url": "https://github.com/tamird/rules_cc/commit/4815cf9bca469a0e16bc1602172261325beacd80"
+     },
+     {
+       "label": "Historical 1e18 fork-candidate qualification on bb64d86f",
+       "url": "https://app.buildbuddy.io/invocation/ef822007-8ac5-4ca2-829c-a8dc83185fce"
+     },
+     {
+       "label": "Earlier f587 qualification on Sty 383a1b4",
+       "url": "https://app.buildbuddy.io/invocation/dbe5a459-ab5b-4745-b4bc-67c9764133d4"
+     },
+     {
+       "label": "46 native tests on f587",
+       "url": "https://app.buildbuddy.io/invocation/3caa5253-b8d0-48ee-93fd-b998742a8d3e"
+     },
+     {
+       "label": "Current published PR head",
+       "url": "https://github.com/tamird/rules_cc/commit/370815600228a45d71ee2509222ad24b298a45cb"
+     },
+     {
+       "label": "Held prior amendment range-diff",
+       "url": "https://tamird.github.io/sty/draft.html?view=table&draft=amendment-f25a766643c8efb2de5f#pr%3Abazelbuild%2Frules_cc%3A940"
+     },
+     {
+       "label": "Historical 765 source-binder qualification",
+       "url": "https://app.buildbuddy.io/invocation/59d7e21c-ce82-4263-a4a7-c2870ae33c8b"
+     },
+     {
+       "label": "765 caller A/B: identical diagnostics",
+       "url": "https://app.buildbuddy.io/invocation/c471011e-f3f6-48e7-9949-ab8573ddf71b"
+     },
+     {
+       "label": "Delivered Subrule call and private-override control",
+       "url": "https://app.buildbuddy.io/invocation/19ee842e-08a6-4b11-837b-da49db21ec20"
+     },
+     {
+       "label": "Cross-module coverage caller restriction and omitted export",
+       "url": "https://app.buildbuddy.io/invocation/e82a43d2-9d29-4ac1-a35d-776811eccc64"
+     },
+     {
+       "label": "Actual rules_cc coverage off/on caller",
+       "url": "https://app.buildbuddy.io/invocation/87d2d035-13a9-4638-b49b-9d7e97a91754"
+     },
+     {
+       "label": "Published Sty Subrule call fix",
+       "url": "https://github.com/tamird/sty/commit/59312b0aa5efccb986f97f0eaaf667d56262a008"
+     }
+   ],
+   "refinement": {
+     "before": {
+       "base": "af07e548792cea0f81e667f09649bba32d406697",
+       "head": "370815600228a45d71ee2509222ad24b298a45cb"
+     },
+     "after": {
+       "base": "5acb7716bff5b62c5980720045f880b3cd0c3961",
+       "head": "4815cf9bca469a0e16bc1602172261325beacd80"
+     }
+   },
+   "settledReviews": [
+     {
+       "kind": "amendment",
+       "status": "settled",
+       "head": "1e18b226e8d4d1cfc37cb007d3c1dd56baac08c3",
+       "baseHead": "370815600228a45d71ee2509222ad24b298a45cb",
+       "url": "https://github.com/tamird/rules_cc/commit/1e18b226e8d4d1cfc37cb007d3c1dd56baac08c3",
+       "title": "Update rules_cc #940 for upstream argument grouping",
+       "summary": "Approve the upstream integration, added helper contracts and qualified Sty bb64d86f pin. The public PR remains unchanged.",
+       "body": "Approve updating [rules_cc #940](https://github.com/bazelbuild/rules_cc/pull/940) to [1e18b226e](https://github.com/tamird/rules_cc/commit/1e18b226e8d4d1cfc37cb007d3c1dd56baac08c3)? The existing PR remains a draft.\n\nThe original 19 commits are unchanged. The upstream integration removes the retired `ArgsListInfo.by_action` contract, uses the new `get_args_by_action` helper, and preserves upstream’s empty-source and missing-factory handling. [The added helper contracts](https://github.com/tamird/rules_cc/commit/f587ab7e86919f9d7e7b6a6d97ad9aeaf091a4d9) describe the grouping and validation functions, with typed local collections and a value-preserving `dict(overrides)` copy. The last commit selects qualified Sty bb64d86f.\n\n[Exact-tree RBE workflow qualification](https://app.buildbuddy.io/invocation/ef822007-8ac5-4ca2-829c-a8dc83185fce): 136 strict files, zero errors and 120 warnings; all 267 advisory requests covered across 290 checked files, with 38,049 errors, 28 warnings and 13 infos. Every diagnostic matches the [earlier f587 candidate on Sty 383a1b4](https://app.buildbuddy.io/invocation/dbe5a459-ab5b-4745-b4bc-67c9764133d4). [46 native tests passed on f587](https://app.buildbuddy.io/invocation/3caa5253-b8d0-48ee-93fd-b998742a8d3e); only the workflow pin changed afterward.\n\nThe native range-diff omits merge commits, so the merge resolution is shown separately below.\n\n`git range-diff --no-color --no-dual-color --creation-factor=999 af07e548792cea0f81e667f09649bba32d406697..370815600228a45d71ee2509222ad24b298a45cb 5acb7716bff5b62c5980720045f880b3cd0c3961..1e18b226e8d4d1cfc37cb007d3c1dd56baac08c3`\n\n```diff\n 1:  49a5243 =  1:  49a5243 Describe C++ toolchain helpers and providers\n 2:  499a940 =  2:  499a940 Check and distribute rules_cc type contracts\n 3:  137977b =  3:  137977b Keep toolchain contracts beside their source\n 4:  eb77337 =  4:  eb77337 Move tool and repository types into source\n 5:  9726ba3 =  5:  9726ba3 Document the type source for forwarded keywords\n 6:  f7b50c8 =  6:  f7b50c8 Explain the source annotation limits\n 7:  8c03c36 =  7:  8c03c36 Reference sty by release tag\n 8:  77b942c =  8:  77b942c Select the strict sty rules as a group\n 9:  1659eaf =  9:  1659eaf Check rules_cc against released Skylib\n10:  2c2d835 = 10:  2c2d835 Refresh sty and diagnostic names\n11:  4a4d684 = 11:  4a4d684 Use the rebased sty receiver checkpoint\n12:  6640ec5 = 12:  6640ec5 Use the current Starlark checker\n13:  2d2a2f6 = 13:  2d2a2f6 Update the Sty checker\n14:  a5ec858 = 14:  a5ec858 Update the Sty checker\n15:  2cb902f = 15:  2cb902f Refresh sty\n16:  be53102 = 16:  be53102 Update the Sty checker\n17:  a8ab724 = 17:  a8ab724 Update sty to c1f42d68\n18:  a182352 = 18:  a182352 Update sty to 43d26607\n19:  3708156 = 19:  3708156 Update sty to 14d05b98\n -:  ------- > 20:  f587ab7 Type the rule-based toolchain argument helpers\n -:  ------- > 21:  1e18b22 Check rules_cc with the refreshed Sty checker\n```\n\n`git show --remerge-diff --format= b38ed7094b4d5aa4bbcd8b6efe9444ed72d0de5f`\n\n```diff\ndiff --git a/.github/workflows/sty.yaml b/.github/workflows/sty.yaml\nindex 952d36b..9f59184 100644\n--- a/.github/workflows/sty.yaml\n+++ b/.github/workflows/sty.yaml\n@@ -20,7 +20,7 @@ jobs:\n       - uses: actions/checkout@v4\n         with:\n           persist-credentials: false\n-      - uses: tamird/sty@14d05b98238e2c0bf7773c81bbeb209861a7145b\n+      - uses: tamird/sty@383a1b4330ac85ae1161dc7f5b29e9773194895f\n         with:\n           audit-loads: true\n           bazel-version: '9.3.0'\ndiff --git a/cc/private/rules_impl/objc_compilation_artifacts_info.bzl b/cc/private/rules_impl/objc_compilation_artifacts_info.bzl\nremerge CONFLICT (content): Merge conflict in cc/private/rules_impl/objc_compilation_artifacts_info.bzl\nindex 6ea303c..8a4746d 100644\n--- a/cc/private/rules_impl/objc_compilation_artifacts_info.bzl\n+++ b/cc/private/rules_impl/objc_compilation_artifacts_info.bzl\n@@ -56,26 +56,12 @@ def _compilation_artifacts_init(\n     # TODO(https://github.com/bazelbuild/rules_cc/pull/967): handle omitted sources and artifacts.\n     if (\n         non_arc_srcs or\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-        [s for s in srcs if s.is_directory or  # ty: ignore[not-iterable]\n-                            s.extension in COMPILABLE_OR_PRECOMPILED_SRC_EXTENSIONS]\n-||||||| af07e54\n-        [s for s in srcs if s.is_directory or\n-                            s.extension in COMPILABLE_OR_PRECOMPILED_SRC_EXTENSIONS]\n-=======\n         [s for s in (srcs or ()) if s.is_directory or\n                                     s.extension in COMPILABLE_OR_PRECOMPILED_SRC_EXTENSIONS]\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n     ):\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-        archive = intermediate_artifacts.archive()  # ty: ignore[missing-union-attribute]\n-||||||| af07e54\n-        archive = intermediate_artifacts.archive()\n-=======\n         if intermediate_artifacts == None:\n             fail(\"intermediate_artifacts is required to produce an archive\")\n         archive = intermediate_artifacts.archive()\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n     else:\n         archive = None\n     return {\ndiff --git a/cc/toolchains/cc_toolchain_info.bzli b/cc/toolchains/cc_toolchain_info.bzli\nindex fc8129b..337ec61 100644\n--- a/cc/toolchains/cc_toolchain_info.bzli\n+++ b/cc/toolchains/cc_toolchain_info.bzli\n@@ -4,7 +4,6 @@ load(\"@bazel_skylib//rules/directory:providers.bzl\", \"DirectoryInfo\")\n load(\"//cc:cc_toolchain_config_lib.bzli\", \"FlagGroupInfo\")\n \n type TypeRequirement = struct[{\"msg\": str, \"valid_types\": list[str], \"after_option_unwrap\": bool}]\n-type ActionArgs = struct[{\"action\": ActionTypeInfo, \"args\": Sequence[ArgsInfo], \"files\": depset[File]}]\n # TODO(https://github.com/bazelbuild/bazel/issues/31770): annotate the toolchain variable dictionaries\n # in Starlark once Bazel supports dictionaries with named, typed keys.\n type LeafVariableType = dict[{\"name\": Literal[\"unknown\", \"void\", \"string\", \"bool\", \"file\", \"directory\"], \"repr\": str}]\n@@ -128,14 +127,12 @@ def ArgsListInfo(\n         label: Label,\n         args: Sequence[ArgsInfo],\n         files: depset[File],\n-        by_action: Sequence[ActionArgs],\n         allowlist_include_directories: depset[DirectoryInfo],\n         allowlist_absolute_include_directories: depset[str],\n ) -> record[{\n     \"label\": Label,\n     \"args\": Sequence[ArgsInfo],\n     \"files\": depset[File],\n-    \"by_action\": Sequence[ActionArgs],\n     \"allowlist_include_directories\": depset[DirectoryInfo],\n     \"allowlist_absolute_include_directories\": depset[str],\n }]: ...\ndiff --git a/cc/toolchains/impl/collect.bzl b/cc/toolchains/impl/collect.bzl\nremerge CONFLICT (content): Merge conflict in cc/toolchains/impl/collect.bzl\nindex b814ecc..dfb34f1 100644\n--- a/cc/toolchains/impl/collect.bzl\n+++ b/cc/toolchains/impl/collect.bzl\n@@ -137,38 +137,11 @@ def collect_args_lists(targets, label):\n         together.\n     \"\"\"\n     args = []\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-    by_action = {}  # type: dict[ActionTypeInfo, _ActionAccumulator]\n-||||||| af07e54\n-    by_action = {}\n-=======\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n     transitive_files = []\n     for target in targets:\n         args_list = target[ArgsListInfo]\n         args.extend(args_list.args)\n         transitive_files.extend([args_info.files for args_info in args_list.args])\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-        for value in args_list.by_action:\n-            action_args = []  # type: list[ArgsInfo]\n-\n-            action_files = []  # type: list[depset[File]]\n-            out = by_action.setdefault(\n-                value.action,\n-                struct(args = action_args, transitive_files = action_files, action = value.action),\n-            )\n-            out.args.extend(value.args)\n-            out.transitive_files.append(value.files)\n-||||||| af07e54\n-        for value in args_list.by_action:\n-            out = by_action.setdefault(\n-                value.action,\n-                struct(args = [], transitive_files = [], action = value.action),\n-            )\n-            out.args.extend(value.args)\n-            out.transitive_files.append(value.files)\n-=======\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n \n     return ArgsListInfo(\n         label = label,\ndiff --git a/cc/toolchains/impl/collect.bzli b/cc/toolchains/impl/collect.bzli\nindex ac74ac1..3f20813 100644\n--- a/cc/toolchains/impl/collect.bzli\n+++ b/cc/toolchains/impl/collect.bzli\n@@ -3,9 +3,7 @@\n # TODO(https://github.com/bazelbuild/starlark/pull/362): Move collect_provider into source when a function declaration can bind\n # P to its provider and result. A comment cannot bind P or declare the collector protocol.\n \n-load(\"//cc/toolchains:cc_toolchain_info.bzli\", \"ActionTypeInfo\", \"ArgsInfo\", \"ArgsListInfo\", \"ToolInfo\")\n-\n-type _ActionAccumulator = struct[{\"action\": ActionTypeInfo, \"args\": list[ArgsInfo], \"transitive_files\": list[depset[File]]}]\n+load(\"//cc/toolchains:cc_toolchain_info.bzli\", \"ArgsListInfo\", \"ToolInfo\")\n \n class _Collector[T](Protocol):\n     def __call__(self, targets: Sequence[Target], direct: Sequence[T] = ..., transitive: list[depset[T]] = ...) -> depset[T]: ...\ndiff --git a/cc/toolchains/impl/external_feature.bzl b/cc/toolchains/impl/external_feature.bzl\nremerge CONFLICT (content): Merge conflict in cc/toolchains/impl/external_feature.bzl\nindex d518aa6..b9b899b 100644\n--- a/cc/toolchains/impl/external_feature.bzl\n+++ b/cc/toolchains/impl/external_feature.bzl\n@@ -36,14 +36,8 @@ def _cc_external_feature_impl(ctx):\n             label = ctx.label,\n             args = (),\n             files = depset([]),\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-            by_action = (),\n             allowlist_include_directories = depset(),\n             allowlist_absolute_include_directories = depset(),\n-||||||| af07e54\n-            by_action = (),\n-=======\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n         ),\n         implies = depset([]),\n         requires_any_of = (),\ndiff --git a/cc/toolchains/impl/legacy_converter.bzl b/cc/toolchains/impl/legacy_converter.bzl\nremerge CONFLICT (content): Merge conflict in cc/toolchains/impl/legacy_converter.bzl\nindex f4f66cc..019fa1e 100644\n--- a/cc/toolchains/impl/legacy_converter.bzl\n+++ b/cc/toolchains/impl/legacy_converter.bzl\n@@ -195,24 +195,12 @@ def convert_toolchain(toolchain):\n     # For that reason, there's additional logic in this function to ensure that the args are\n     # attached to the action configs directly, as that is the only way to ensure the correct\n     # ordering.\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n     args_by_action = {}  # type: dict[str, LegacyArgs]\n-    for a in toolchain.args.by_action:\n+    for action, action_args in get_args_by_action(toolchain.args.args).items():\n         flag_sets = []  # type: list[FlagSetInfo]\n         env_sets = []  # type: list[EnvSetInfo]\n-        args = args_by_action.setdefault(a.action.name, struct(flag_sets = flag_sets, env_sets = env_sets))\n-        new_args = _convert_args_sequence(a.args, strip_actions = True)\n-||||||| af07e54\n-    args_by_action = {}\n-    for a in toolchain.args.by_action:\n-        args = args_by_action.setdefault(a.action.name, struct(flag_sets = [], env_sets = []))\n-        new_args = _convert_args_sequence(a.args, strip_actions = True)\n-=======\n-    args_by_action = {}\n-    for action, action_args in get_args_by_action(toolchain.args.args).items():\n-        args = args_by_action.setdefault(action.name, struct(flag_sets = [], env_sets = []))\n+        args = args_by_action.setdefault(action.name, struct(flag_sets = flag_sets, env_sets = env_sets))\n         new_args = _convert_args_sequence(action_args, strip_actions = True)\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n         args.flag_sets.extend(new_args.flag_sets)\n         args.env_sets.extend(new_args.env_sets)\n \n```",
+       "outcome": "held"
+     }
+   ],
+   "contributorReview": {
+     "kind": "amendment",
+     "status": "pending",
+     "head": "4815cf9bca469a0e16bc1602172261325beacd80",
+     "baseHead": "370815600228a45d71ee2509222ad24b298a45cb",
+     "url": "https://github.com/tamird/rules_cc/commit/4815cf9bca469a0e16bc1602172261325beacd80",
+     "title": "Update rules_cc #940 with source generic contracts",
+     "summary": "Approve the upstream integration, source generic signatures and qualified Sty pin as one amendment to the existing draft PR.",
+     "body": "Approve updating [rules_cc #940](https://github.com/bazelbuild/rules_cc/pull/940) from `370815600` to [4815cf9bc](https://github.com/tamird/rules_cc/commit/4815cf9bca469a0e16bc1602172261325beacd80)? Keep the existing PR as a draft.\n\nThe original 19 commits are unchanged. The upstream merge adapts toolchain argument grouping to `get_args_by_action`, preserves empty-source and missing-factory handling, and adds the helper contracts reviewed in the earlier proposal. The merge resolution is shown separately because native range-diff omits merge commits.\n\nThe follow-through moves 16 generic helper signatures from companions onto their implementations. Shared protocols and schemas stay in companions; the now-empty postmark-initializer companion is removed and its implementation stays in strict checking. Runtime ASTs are identical across this signature migration. The final workflow pins qualified Sty `68fff58`.\n\n[Exact final action and six positive/negative caller controls](https://app.buildbuddy.io/invocation/74eea04c-7d19-47e5-b51b-4776d82a584d): 135 strict files, zero errors and 120 warnings; all 267 advisory requests covered across 289 checked files, with 38,049 errors, 28 warnings and 13 infos. Removing the empty companion accounts for the one-file decrease. Every advisory diagnostic matches the preceding Sty `71f3d75` run by file, location, rule, message and severity. The caller controls include rejecting integer keys against the declared `Target` bound.\n\n[Seven native targets and buildifier passed](https://app.buildbuddy.io/invocation/411ea597-e7dc-434d-bbe9-e3ec68049350) before the final workflow-only pin update. [The tool_map caller A/B](https://app.buildbuddy.io/invocation/c471011e-f3f6-48e7-9949-ab8573ddf71b) also produced identical diagnostics.\n\n`git range-diff --no-color --no-dual-color --creation-factor=999 af07e548792cea0f81e667f09649bba32d406697..370815600228a45d71ee2509222ad24b298a45cb 5acb7716bff5b62c5980720045f880b3cd0c3961..4815cf9bca469a0e16bc1602172261325beacd80`\n\n```diff\n 1:  49a5243 =  1:  49a5243 Describe C++ toolchain helpers and providers\n 2:  499a940 =  2:  499a940 Check and distribute rules_cc type contracts\n 3:  137977b =  3:  137977b Keep toolchain contracts beside their source\n 4:  eb77337 =  4:  eb77337 Move tool and repository types into source\n 5:  9726ba3 =  5:  9726ba3 Document the type source for forwarded keywords\n 6:  f7b50c8 =  6:  f7b50c8 Explain the source annotation limits\n 7:  8c03c36 =  7:  8c03c36 Reference sty by release tag\n 8:  77b942c =  8:  77b942c Select the strict sty rules as a group\n 9:  1659eaf =  9:  1659eaf Check rules_cc against released Skylib\n10:  2c2d835 = 10:  2c2d835 Refresh sty and diagnostic names\n11:  4a4d684 = 11:  4a4d684 Use the rebased sty receiver checkpoint\n12:  6640ec5 = 12:  6640ec5 Use the current Starlark checker\n13:  2d2a2f6 = 13:  2d2a2f6 Update the Sty checker\n14:  a5ec858 = 14:  a5ec858 Update the Sty checker\n15:  2cb902f = 15:  2cb902f Refresh sty\n16:  be53102 = 16:  be53102 Update the Sty checker\n17:  a8ab724 = 17:  a8ab724 Update sty to c1f42d68\n18:  a182352 = 18:  a182352 Update sty to 43d26607\n19:  3708156 = 19:  3708156 Update sty to 14d05b98\n -:  ------- > 20:  f587ab7 Type the rule-based toolchain argument helpers\n -:  ------- > 21:  1e18b22 Check rules_cc with the refreshed Sty checker\n -:  ------- > 22:  765748d Declare the cc_tool_map signature on its implementation\n -:  ------- > 23:  f5e4963 Move generic helper signatures into their implementations\n -:  ------- > 24:  4815cf9 Check the C++ toolchain contracts with Sty 68fff58\n```\n\n`git show --remerge-diff --format= b38ed7094b4d5aa4bbcd8b6efe9444ed72d0de5f`\n\n```diff\ndiff --git a/.github/workflows/sty.yaml b/.github/workflows/sty.yaml\nindex 952d36b..9f59184 100644\n--- a/.github/workflows/sty.yaml\n+++ b/.github/workflows/sty.yaml\n@@ -20,7 +20,7 @@ jobs:\n       - uses: actions/checkout@v4\n         with:\n           persist-credentials: false\n-      - uses: tamird/sty@14d05b98238e2c0bf7773c81bbeb209861a7145b\n+      - uses: tamird/sty@383a1b4330ac85ae1161dc7f5b29e9773194895f\n         with:\n           audit-loads: true\n           bazel-version: '9.3.0'\ndiff --git a/cc/private/rules_impl/objc_compilation_artifacts_info.bzl b/cc/private/rules_impl/objc_compilation_artifacts_info.bzl\nremerge CONFLICT (content): Merge conflict in cc/private/rules_impl/objc_compilation_artifacts_info.bzl\nindex 6ea303c..8a4746d 100644\n--- a/cc/private/rules_impl/objc_compilation_artifacts_info.bzl\n+++ b/cc/private/rules_impl/objc_compilation_artifacts_info.bzl\n@@ -56,26 +56,12 @@ def _compilation_artifacts_init(\n     # TODO(https://github.com/bazelbuild/rules_cc/pull/967): handle omitted sources and artifacts.\n     if (\n         non_arc_srcs or\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-        [s for s in srcs if s.is_directory or  # ty: ignore[not-iterable]\n-                            s.extension in COMPILABLE_OR_PRECOMPILED_SRC_EXTENSIONS]\n-||||||| af07e54\n-        [s for s in srcs if s.is_directory or\n-                            s.extension in COMPILABLE_OR_PRECOMPILED_SRC_EXTENSIONS]\n-=======\n         [s for s in (srcs or ()) if s.is_directory or\n                                     s.extension in COMPILABLE_OR_PRECOMPILED_SRC_EXTENSIONS]\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n     ):\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-        archive = intermediate_artifacts.archive()  # ty: ignore[missing-union-attribute]\n-||||||| af07e54\n-        archive = intermediate_artifacts.archive()\n-=======\n         if intermediate_artifacts == None:\n             fail(\"intermediate_artifacts is required to produce an archive\")\n         archive = intermediate_artifacts.archive()\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n     else:\n         archive = None\n     return {\ndiff --git a/cc/toolchains/cc_toolchain_info.bzli b/cc/toolchains/cc_toolchain_info.bzli\nindex fc8129b..337ec61 100644\n--- a/cc/toolchains/cc_toolchain_info.bzli\n+++ b/cc/toolchains/cc_toolchain_info.bzli\n@@ -4,7 +4,6 @@ load(\"@bazel_skylib//rules/directory:providers.bzl\", \"DirectoryInfo\")\n load(\"//cc:cc_toolchain_config_lib.bzli\", \"FlagGroupInfo\")\n \n type TypeRequirement = struct[{\"msg\": str, \"valid_types\": list[str], \"after_option_unwrap\": bool}]\n-type ActionArgs = struct[{\"action\": ActionTypeInfo, \"args\": Sequence[ArgsInfo], \"files\": depset[File]}]\n # TODO(https://github.com/bazelbuild/bazel/issues/31770): annotate the toolchain variable dictionaries\n # in Starlark once Bazel supports dictionaries with named, typed keys.\n type LeafVariableType = dict[{\"name\": Literal[\"unknown\", \"void\", \"string\", \"bool\", \"file\", \"directory\"], \"repr\": str}]\n@@ -128,14 +127,12 @@ def ArgsListInfo(\n         label: Label,\n         args: Sequence[ArgsInfo],\n         files: depset[File],\n-        by_action: Sequence[ActionArgs],\n         allowlist_include_directories: depset[DirectoryInfo],\n         allowlist_absolute_include_directories: depset[str],\n ) -> record[{\n     \"label\": Label,\n     \"args\": Sequence[ArgsInfo],\n     \"files\": depset[File],\n-    \"by_action\": Sequence[ActionArgs],\n     \"allowlist_include_directories\": depset[DirectoryInfo],\n     \"allowlist_absolute_include_directories\": depset[str],\n }]: ...\ndiff --git a/cc/toolchains/impl/collect.bzl b/cc/toolchains/impl/collect.bzl\nremerge CONFLICT (content): Merge conflict in cc/toolchains/impl/collect.bzl\nindex b814ecc..dfb34f1 100644\n--- a/cc/toolchains/impl/collect.bzl\n+++ b/cc/toolchains/impl/collect.bzl\n@@ -137,38 +137,11 @@ def collect_args_lists(targets, label):\n         together.\n     \"\"\"\n     args = []\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-    by_action = {}  # type: dict[ActionTypeInfo, _ActionAccumulator]\n-||||||| af07e54\n-    by_action = {}\n-=======\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n     transitive_files = []\n     for target in targets:\n         args_list = target[ArgsListInfo]\n         args.extend(args_list.args)\n         transitive_files.extend([args_info.files for args_info in args_list.args])\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-        for value in args_list.by_action:\n-            action_args = []  # type: list[ArgsInfo]\n-\n-            action_files = []  # type: list[depset[File]]\n-            out = by_action.setdefault(\n-                value.action,\n-                struct(args = action_args, transitive_files = action_files, action = value.action),\n-            )\n-            out.args.extend(value.args)\n-            out.transitive_files.append(value.files)\n-||||||| af07e54\n-        for value in args_list.by_action:\n-            out = by_action.setdefault(\n-                value.action,\n-                struct(args = [], transitive_files = [], action = value.action),\n-            )\n-            out.args.extend(value.args)\n-            out.transitive_files.append(value.files)\n-=======\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n \n     return ArgsListInfo(\n         label = label,\ndiff --git a/cc/toolchains/impl/collect.bzli b/cc/toolchains/impl/collect.bzli\nindex ac74ac1..3f20813 100644\n--- a/cc/toolchains/impl/collect.bzli\n+++ b/cc/toolchains/impl/collect.bzli\n@@ -3,9 +3,7 @@\n # TODO(https://github.com/bazelbuild/starlark/pull/362): Move collect_provider into source when a function declaration can bind\n # P to its provider and result. A comment cannot bind P or declare the collector protocol.\n \n-load(\"//cc/toolchains:cc_toolchain_info.bzli\", \"ActionTypeInfo\", \"ArgsInfo\", \"ArgsListInfo\", \"ToolInfo\")\n-\n-type _ActionAccumulator = struct[{\"action\": ActionTypeInfo, \"args\": list[ArgsInfo], \"transitive_files\": list[depset[File]]}]\n+load(\"//cc/toolchains:cc_toolchain_info.bzli\", \"ArgsListInfo\", \"ToolInfo\")\n \n class _Collector[T](Protocol):\n     def __call__(self, targets: Sequence[Target], direct: Sequence[T] = ..., transitive: list[depset[T]] = ...) -> depset[T]: ...\ndiff --git a/cc/toolchains/impl/external_feature.bzl b/cc/toolchains/impl/external_feature.bzl\nremerge CONFLICT (content): Merge conflict in cc/toolchains/impl/external_feature.bzl\nindex d518aa6..b9b899b 100644\n--- a/cc/toolchains/impl/external_feature.bzl\n+++ b/cc/toolchains/impl/external_feature.bzl\n@@ -36,14 +36,8 @@ def _cc_external_feature_impl(ctx):\n             label = ctx.label,\n             args = (),\n             files = depset([]),\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n-            by_action = (),\n             allowlist_include_directories = depset(),\n             allowlist_absolute_include_directories = depset(),\n-||||||| af07e54\n-            by_action = (),\n-=======\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n         ),\n         implies = depset([]),\n         requires_any_of = (),\ndiff --git a/cc/toolchains/impl/legacy_converter.bzl b/cc/toolchains/impl/legacy_converter.bzl\nremerge CONFLICT (content): Merge conflict in cc/toolchains/impl/legacy_converter.bzl\nindex f4f66cc..019fa1e 100644\n--- a/cc/toolchains/impl/legacy_converter.bzl\n+++ b/cc/toolchains/impl/legacy_converter.bzl\n@@ -195,24 +195,12 @@ def convert_toolchain(toolchain):\n     # For that reason, there's additional logic in this function to ensure that the args are\n     # attached to the action configs directly, as that is the only way to ensure the correct\n     # ordering.\n-<<<<<<< 3708156 (Update sty to 14d05b98)\n     args_by_action = {}  # type: dict[str, LegacyArgs]\n-    for a in toolchain.args.by_action:\n+    for action, action_args in get_args_by_action(toolchain.args.args).items():\n         flag_sets = []  # type: list[FlagSetInfo]\n         env_sets = []  # type: list[EnvSetInfo]\n-        args = args_by_action.setdefault(a.action.name, struct(flag_sets = flag_sets, env_sets = env_sets))\n-        new_args = _convert_args_sequence(a.args, strip_actions = True)\n-||||||| af07e54\n-    args_by_action = {}\n-    for a in toolchain.args.by_action:\n-        args = args_by_action.setdefault(a.action.name, struct(flag_sets = [], env_sets = []))\n-        new_args = _convert_args_sequence(a.args, strip_actions = True)\n-=======\n-    args_by_action = {}\n-    for action, action_args in get_args_by_action(toolchain.args.args).items():\n-        args = args_by_action.setdefault(action.name, struct(flag_sets = [], env_sets = []))\n+        args = args_by_action.setdefault(action.name, struct(flag_sets = flag_sets, env_sets = env_sets))\n         new_args = _convert_args_sequence(action_args, strip_actions = True)\n->>>>>>> 5acb771 (Fix archive output path mapping in cc_static_library (#998))\n         args.flag_sets.extend(new_args.flag_sets)\n         args.env_sets.extend(new_args.env_sets)\n```\n"
+   }
+ },
  {
   "name": "hermetic-llvm",
   "nextAction": "Resolve repository-sensitive native-rule selection after reviewing the separately qualified fallback factory change.",
@@ -670,6 +686,45 @@ export const goals = [
 ];
 
 export const upstream = [
+{
+  "id": "operator-result-context",
+  "ref": "prep/operator-result-context",
+  "title": "[ty] Use the expected result when inferring binary operator calls",
+  "state": "Awaiting Tamir review",
+  "source": "95199acf32af73312ceb6606f11b62b02b65cfec",
+  "summary": "Qualified first Python proposal makes generic normal and reflected operators use the expected result while keeping nested operator context separate.",
+  "qualifiedBase": "dc095a5ad962995b607be3c9629e21756ea183c8",
+  "qualifiedHead": "95199acf32af73312ceb6606f11b62b02b65cfec",
+  "qualifiedCommitCount": 1,
+  "qualifiedURL": "https://github.com/tamird/ruff/commit/95199acf32af73312ceb6606f11b62b02b65cfec",
+  "qualification": {
+    "summary": "Exact final five canonical targets and hooks pass. Parent rejects normal/reflected expressions that explicit calls accept; the nested prototype regression is corrected. Timing varied across runs; neither workload showed a consistent slowdown.",
+    "evidence": [
+      {
+        "label": "Exact final native targets and hooks",
+        "url": "https://app.buildbuddy.io/invocation/029965d8-f568-40ba-ab6b-d830910d1c40"
+      },
+      {
+        "label": "Upstream explicit method versus operator control",
+        "url": "https://app.buildbuddy.io/invocation/3b96e015-5883-4768-be58-9bd6cc341ec7"
+      },
+      {
+        "label": "Same-core balanced optimized comparison",
+        "url": "https://app.buildbuddy.io/invocation/f03eac98-46bb-40f6-a856-5569f1405200"
+      }
+    ]
+  },
+  "contributorReview": {
+    "kind": "proposal",
+    "status": "pending",
+    "head": "95199acf32af73312ceb6606f11b62b02b65cfec",
+    "baseHead": "dc095a5ad962995b607be3c9629e21756ea183c8",
+    "url": "https://github.com/tamird/ruff/commit/95199acf32af73312ceb6606f11b62b02b65cfec",
+    "title": "Submit expected-result operator inference",
+    "summary": "Approve submitting this exact first proposal. Generic operator results use expected types; nested operator specialization remains separate.",
+    "body": "Approve submitting [95199acf32](https://github.com/tamird/ruff/commit/95199acf32af73312ceb6606f11b62b02b65cfec) to Ruff? This first proposal is one commit on verified personal branch `prep/operator-result-context`, based on upstream `dc095a5ad`.\n\nFor a generic `__add__` returning `list[T]`, an assignment to `list[int | str]` can select `T = int | str` for an integer operand. An explicit method call already does this; upstream rejects the corresponding normal and reflected operator expressions. The fix passes the expected result to the selected operator call and includes it in the cached lookup.\n\nIn `(a + b) + c`, the assignment describes the outer result. The inner method must not be specialized by that result; collection hints still reach nested literals. The committed fixture covers the normal, reflected and chained expressions, a narrower valid result and a rejected wrong result.\n\n[The upstream control](https://app.buildbuddy.io/invocation/3b96e015-5883-4768-be58-9bd6cc341ec7) distinguishes the working explicit method call from the two failing operator expressions. A [prior local prototype regressed the nested case](https://app.buildbuddy.io/invocation/def2ae19-cb9f-4dab-a6de-0b1307550242); that prototype is not proposed. [All five canonical targets and hooks pass on the exact final commit](https://app.buildbuddy.io/invocation/029965d8-f568-40ba-ab6b-d830910d1c40).\n\n[Optimized final-versus-upstream measurements](https://app.buildbuddy.io/invocation/f03eac98-46bb-40f6-a856-5569f1405200) used 16 balanced blocks on the same core. Binary tests had median −1.64% and TOML −0.73%, with wide variation; these do not establish a measurable speed improvement.\n\nNothing has been submitted upstream."
+  }
+},
   {
     "id": "runtime-finite-getattr",
     "ref": "prep/runtime-getattr-initializer",
@@ -2954,8 +3009,8 @@ const reviewedTyWork = [
   {
     "id": "ty-operator-context",
     "title": "Use expected types when inferring operator calls",
-    "state": "Python enhancement candidate",
-    "summary": "Normal and reflected operator calls can use the caller's expected type. Keep dispatch order and cache identity correct. Source reviewed at dfe98a7d; extraction and runtime qualification remain incomplete.",
+    "state": "Python operator-result fix qualified",
+    "summary": "95199acf32 qualifies normal/reflected operator expected-result inference with a nested-call regression test. The exact native submission decision is recorded separately.",
     "sources": [
       {
         "commit": "dfe98a7daef8d3e8076f20e55ece2f4a98769331",
@@ -2965,11 +3020,15 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Reduce a Python example; test reflected subclass priority, contextual callbacks and recursive calls.",
+    "nextAction": "Review the exact operator-result proposal; retain unrelated host dispatch requirements separately.",
     "evidence": [
       {
         "label": "Reviewed implementation",
         "url": "https://github.com/tamird/ruff/blob/dfe98a7daef8d3e8076f20e55ece2f4a98769331/crates/ty_python_semantic/src/types/call.rs#L235"
+      },
+      {
+        "label": "Qualified first operator-result proposal",
+        "url": "https://github.com/tamird/ruff/commit/95199acf32af73312ceb6606f11b62b02b65cfec"
       }
     ]
   },
@@ -4329,8 +4388,8 @@ const reviewedTyWork = [
   {
     "id": "ty-recursive-protocol-materialization",
     "title": "Subtract landed recursive-protocol materialization work",
-    "state": "Old-fork candidate; current-upstream reproduction pending",
-    "summary": "Upstream 19cb997763936be5bd7f3f791965366a99b3989b carries the same #29026 change title. The fork also contains later protocol and constraint changes: this lineage is not proof that the complete instance/protocol/visitor delta is equivalent.",
+    "state": "Historical materialization fix already integrated upstream",
+    "summary": "Upstream 19cb997763 is an ancestor of the pinned 0f49c308 fork. Ten of eleven historical paths match exactly, and visitor.rs production edits match; residual differences only adapt two fork-only visitor tests to the renamed materialization check.",
     "sources": [
       {
         "commit": "cfe08719485af4506aae4ca1462a1dd13042e09e",
@@ -4350,11 +4409,15 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Compare the #29026 patches and subtract their equivalent behavior; benchmark any residual recursive specialization changes using the added recursive protocol microbenchmarks and incremental member-edit test.",
+    "nextAction": "Historical #29026 re-extraction is concluded. Keep later independent protocol and visitor changes with their existing owners.",
     "evidence": [
       {
         "label": "Upstream #29026 commit",
         "url": "https://github.com/astral-sh/ruff/commit/19cb997763936be5bd7f3f791965366a99b3989b"
+      },
+      {
+        "label": "Integrated upstream materialization fix",
+        "url": "https://github.com/astral-sh/ruff/commit/19cb997763"
       }
     ]
   },
@@ -4383,8 +4446,8 @@ const reviewedTyWork = [
   {
     "id": "ty-guard-call-mapping",
     "title": "Keep TypeIs and TypeGuard targets through argument expansion",
-    "state": "Old-fork candidate; current-upstream reproduction pending",
-    "summary": "TypeGuardArgument distinguishes a mapped call argument, an omitted target and unavailable mapping. bind_type_guard_return_type uses parameter provenance rather than guessing another argument after expansion. Later ambiguous-call changes share this boundary.",
+    "state": "Qualified expansion-target proposal awaiting review",
+    "summary": "The existing f082af91c9 proposal preserves guard argument mapping across expansions. Its 30-line fixture and 68-line bind.rs change match the historical extraction; live dc095a5 has not added the equivalent mapping.",
     "sources": [
       {
         "commit": "babd7e2affadeb88fd328fd516d43a5e5f232f4c",
@@ -4396,7 +4459,17 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Reproduce starred/keyword expansion, omitted targets, bound receivers and overload disagreement on current ty; retain identity-function forwarding and provisional inference negatives before extracting any still-needed change."
+    "nextAction": "Use the existing TypeGuard expansion-target review decision. Keep later mixed Boolean-overload work separate.",
+    "evidence": [
+      {
+        "label": "Parent negative expansion-target control",
+        "url": "https://app.buildbuddy.io/invocation/0b9c9d9c-14cb-49b7-b248-794dac3b3ba7"
+      },
+      {
+        "label": "Qualified expansion-target candidate",
+        "url": "https://app.buildbuddy.io/invocation/244f4e63-c790-4675-adb7-73170385ccf4"
+      }
+    ]
   },
   {
     "id": "ty-generic-method-target-variables",
@@ -4516,6 +4589,38 @@ const reviewedTyWork = [
 ];
 
 const standaloneProposals = [
+{
+  "id": "host-coverage-argument-availability",
+  "title": "Discover caller-sensitive coverage arguments",
+  "group": "bazel",
+  "repo": "bazelbuild/bazel",
+  "state": "Qualified issue draft awaiting approval",
+  "summary": "Native coverage permissions depend on the calling module, including after method rebinding; exported metadata omits the restricted argument declarations and availability. The working rules_cc call therefore cannot be described by a blind permissive overload.",
+  "sources": [],
+  "nextAction": "Review the exact supported-discovery question before filing it on Bazel.",
+  "evidence": [
+    {
+      "label": "Cross-module native permission and exported-signature reproduction",
+      "url": "https://app.buildbuddy.io/invocation/e82a43d2-9d29-4ac1-a35d-776811eccc64"
+    },
+    {
+      "label": "Actual rules_cc coverage off/on caller",
+      "url": "https://app.buildbuddy.io/invocation/87d2d035-13a9-4638-b49b-9d7e97a91754"
+    },
+    {
+      "label": "Ordinary-workspace private argument controls",
+      "url": "https://app.buildbuddy.io/invocation/309c957c-88e6-4748-a1be-68b795ea0c3b"
+    }
+  ],
+  "contributorReview": {
+    "kind": "issue",
+    "status": "pending",
+    "url": "https://github.com/bazelbuild/bazel/issues/new",
+    "title": "How can a checker discover which coverage arguments a caller may use?",
+    "summary": "Approve filing this caller-sensitive builtin-signature discovery question. Related Stardoc parameter-type issue #21979 and old runtime Gerrit 180476 do not answer it.",
+    "body": "I'm working on [Sty](https://github.com/tamird/sty), a type checker for Bazel Starlark. rules_cc passes a nonempty `coverage_environment` to `coverage_common.instrumented_files_info`. In an ordinary `.bzl` rule implementation, Bazel accepts `{}` for that keyword but rejects `{\"A\": \"B\"}` as a private API. Passing the bound method through another module still checks the module that calls it. [rules_cc caller](https://github.com/bazelbuild/rules_cc/blob/3067132bb51bfdbd37844425761ab0eb2a414c04/cc/common/cc_helper.bzl#L1213) · [Bazel reproduction](https://app.buildbuddy.io/invocation/e82a43d2-9d29-4ac1-a35d-776811eccc64)\n\nThe exported builtin signature omits `coverage_environment`, so Sty currently flags the working rules_cc call. Is there a supported way for a checker to ask the selected Bazel version whether that keyword may be nonempty at a given `.bzl` call site?\n\nPrepared with Codex."
+  }
+},
   {
     "id": "host-native-rule-availability",
     "title": "Discover native rule availability per repository",
