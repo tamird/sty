@@ -78,13 +78,14 @@ fn sequence_operands<'a>(
 #[derive(Clone, Debug, PartialEq, Eq, salsa::SalsaValue)]
 enum ExtraAttributes<'db> {
     Frozen(Name),
+    LiteralLeft(DictionaryItems<'db>),
     Keywords(DictionaryItems<'db>),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, salsa::SalsaValue)]
 pub(super) struct ForwardedRule<'db> {
     pub(super) native: Definition<'db>,
-    pub(super) implementation: Name,
+    pub(super) implementation: Option<Name>,
     native_type: Type<'db>,
     supplied: Box<[Name]>,
     attrs: Name,
@@ -132,9 +133,6 @@ pub(super) fn definition<'db>(
     }
     let returned = result.value.as_deref()?;
     let call = returned.as_call_expr()?;
-    if !call.arguments.args.is_empty() {
-        return None;
-    }
     let parameter = |expr: &Expr| {
         let name = &expr.as_name_expr()?.id;
         function
@@ -142,7 +140,6 @@ pub(super) fn definition<'db>(
             .iter_non_variadic_params()
             .find(|p| p.parameter.name.id == *name)
     };
-    let implementation = parameter(&call.arguments.find_keyword("implementation")?.value)?;
     let model = SemanticModel::new(db, file);
     let scope = model.scope(call.into())?.to_scope_id(db, file);
     let name = &call.func.as_name_expr()?.id;
@@ -163,36 +160,55 @@ pub(super) fn definition<'db>(
     ) {
         return None;
     }
+    let implementation = match (
+        call.arguments.args.as_ref(),
+        call.arguments.find_keyword("implementation"),
+    ) {
+        ([], Some(keyword)) => &keyword.value,
+        ([positional], None) => positional,
+        _ => return None,
+    };
+    let implementation = if let Some(param) = parameter(implementation) {
+        Some(param.parameter.name.id.clone())
+    } else {
+        implementation.as_name_expr()?;
+        let Type::FunctionLiteral(_) = implementation.inferred_type(&model)? else {
+            return None;
+        };
+        None
+    };
     let attrs = &call.arguments.find_keyword("attrs")?.value;
-    let (attrs, extra) = match attrs {
+    let (operand, extra) = match attrs {
         Expr::BinOp(union) => {
             if union.op != Operator::BitOr {
                 return None;
             }
-            let left = parameter(&union.left)?;
-            let name = &union.right.as_name_expr()?.id;
-            if place_table(db, scope)
-                .symbol_by_name(name)
-                .is_some_and(|s| s.is_bound() || s.is_declared())
-            {
-                return None;
+            if union.left.is_dict_expr() {
+                let entries = model.dictionary_items(&union.left)?;
+                (
+                    union.right.as_ref(),
+                    Some(ExtraAttributes::LiteralLeft(entries)),
+                )
+            } else {
+                let name = &union.right.as_name_expr()?.id;
+                if place_table(db, scope)
+                    .symbol_by_name(name)
+                    .is_some_and(|s| s.is_bound() || s.is_declared())
+                {
+                    return None;
+                }
+                (
+                    union.left.as_ref(),
+                    Some(ExtraAttributes::Frozen(name.clone())),
+                )
             }
-            (left, Some(ExtraAttributes::Frozen(name.clone())))
         }
         Expr::Call(copy) => {
             let [original] = copy.arguments.args.as_ref() else {
                 return None;
             };
-            let attrs = parameter(original)?;
             let builtin = model.builtin_type("dict", BuiltinUsage::Runtime)?;
-            if copy.func.inferred_type(&model)? != builtin
-                || any_over_expr(returned, |expr| {
-                    expr.range() != original.range()
-                        && expr
-                            .as_name_expr()
-                            .is_some_and(|n| n.id == attrs.parameter.name.id)
-                })
-            {
+            if copy.func.inferred_type(&model)? != builtin {
                 return None;
             }
             let mut fixed = super::context::empty_mapping();
@@ -210,11 +226,28 @@ pub(super) fn definition<'db>(
                     })
                 })
                 .collect::<Option<_>>()?;
-            (attrs, Some(ExtraAttributes::Keywords(fixed)))
+            (original, Some(ExtraAttributes::Keywords(fixed)))
         }
-        expr => (parameter(expr)?, None),
+        expr => (expr, None),
     };
-    if attrs.parameter.name == implementation.parameter.name {
+    let attrs = parameter(operand)?;
+    let copied = matches!(
+        extra,
+        Some(ExtraAttributes::Keywords(_) | ExtraAttributes::LiteralLeft(_))
+    );
+    // Calls in the wrapper may mutate the argument before its keys are copied. Only
+    // use its shape when the copy is the wrapper's sole reference to the parameter.
+    if copied
+        && any_over_expr(returned, |expr| {
+            expr.range() != operand.range()
+                && expr
+                    .as_name_expr()
+                    .is_some_and(|n| n.id == attrs.parameter.name.id)
+        })
+    {
+        return None;
+    }
+    if implementation.as_ref() == Some(&attrs.parameter.name.id) {
         return None;
     }
     let mut variadic = None;
@@ -223,11 +256,13 @@ pub(super) fn definition<'db>(
     for keyword in &call.arguments.keywords {
         match keyword.arg.as_ref().map(|arg| arg.as_str()) {
             Some("implementation" | "attrs") => {}
-            Some("fragments" | "toolchains") => {
+            // Options may run code before rule() receives the attributes. Require
+            // inert evaluation when the caller could have an alias to its mapping.
+            Some("fragments" | "toolchains") if !copied => {
                 sequence_operands(&keyword.value, false, &mut operand_names)?
             }
             Some(_) => {
-                if !matches!(extra, Some(ExtraAttributes::Keywords(_))) {
+                if !copied {
                     return None;
                 }
                 let name = keyword.arg.as_ref()?;
@@ -253,7 +288,8 @@ pub(super) fn definition<'db>(
         return None;
     }
     let mut sequence_parameters = Vec::new();
-    let mut requires_load = extra.is_some();
+    // A fixed callback refers to the wrapper module's global at invocation time.
+    let mut requires_load = extra.is_some() || implementation.is_none();
     for name in operand_names {
         if let Some(param) = function
             .parameters
@@ -318,11 +354,17 @@ pub(super) fn definition<'db>(
         requires_load,
         supplied: call
             .arguments
-            .keywords
+            .args
             .iter()
-            .filter_map(|keyword| keyword.arg.as_ref().map(|name| name.id.clone()))
+            .map(|_| Name::new("implementation"))
+            .chain(
+                call.arguments
+                    .keywords
+                    .iter()
+                    .filter_map(|keyword| keyword.arg.as_ref().map(|name| name.id.clone())),
+            )
             .collect(),
-        implementation: implementation.parameter.name.id.clone(),
+        implementation,
         attrs: attrs.parameter.name.id.clone(),
         empty_default: attrs
             .default
@@ -413,11 +455,11 @@ impl<'a, 'db> BoundRule<'a, 'db> {
         }
         let mut attrs = match call.argument(forwarder.attrs.as_str()) {
             CheckedArgument::Value { expression, ty: _ } => {
-                // Fixed keyword expressions may call arbitrary code. A new dictionary
-                // literal has no earlier aliases, and the wrapper reads it only as
-                // the first input to dict(). Its keys survive until that copy.
-                if matches!(forwarder.extra, Some(ExtraAttributes::Keywords(_)))
-                    && !expression.is_some_and(Expr::is_dict_expr)
+                // A fresh dictionary has no aliases that wrapper code could mutate before the copy.
+                if matches!(
+                    forwarder.extra,
+                    Some(ExtraAttributes::Keywords(_) | ExtraAttributes::LiteralLeft(_))
+                ) && !expression.is_some_and(Expr::is_dict_expr)
                 {
                     return None;
                 }
@@ -463,21 +505,31 @@ impl<'a, 'db> BoundRule<'a, 'db> {
         }
         let extra = match &forwarder.extra {
             Some(spec) => {
-                let extra = match spec {
+                let mut extra = match spec {
                     ExtraAttributes::Frozen(name) => {
                         SemanticModel::new(db, owner).frozen_export_dictionary_items(name)?
                     }
-                    ExtraAttributes::Keywords(items) => (owner, items.clone()),
+                    ExtraAttributes::LiteralLeft(items) | ExtraAttributes::Keywords(items) => {
+                        (owner, items.clone())
+                    }
                 };
                 if ![&attrs, &extra.1].into_iter().all(|mapping| {
                     mapping.is_complete() && mapping.items.iter().all(|item| item.is_required())
                 }) {
                     return None;
                 }
-                let mut items = attrs.items.into_vec();
-                items.retain(|item| !extra.1.items.iter().any(|other| other.name == item.name));
-                items.extend(extra.1.items.iter().cloned());
-                attrs.items = items.into_boxed_slice();
+                if matches!(spec, ExtraAttributes::LiteralLeft(_)) {
+                    // Keep definition locations only for fields the caller didn't replace.
+                    extra.1.items = IntoIterator::into_iter(extra.1.items)
+                        .filter(|item| !attrs.items.iter().any(|other| other.name == item.name))
+                        .collect();
+                    attrs.items = extra.1.items.iter().cloned().chain(attrs.items).collect();
+                } else {
+                    attrs.items = IntoIterator::into_iter(attrs.items)
+                        .filter(|item| !extra.1.items.iter().any(|other| other.name == item.name))
+                        .chain(extra.1.items.iter().cloned())
+                        .collect();
+                }
                 attrs.first_entry = DictionaryFirstEntry::Unknown;
                 Some(extra)
             }
