@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-04T03:11:30.360959+00:00';
+export const reviewedAt = '2026-12-04T03:23:51.498657+00:00';
 
 export const projects = [
  {"name": "Bazel Skylib", "nextAction": "Prepare the qualified contribution for maintainer review.", "repo": "bazelbuild/bazel-skylib", "number": 641, "head": "72653c47516d08d74c05df23288b0d478b7e55d5", "draft": true, "summary": "Helper, collection, partial, provider and rule contracts.", "checks": "RBE bb64d86f: 88 root files pass with two warnings; five Gazelle files pass cleanly.", "followup": "The qualified bb64d86f workflow update is published. Public CI and review observations are recorded separately.", "dependencies": [["Skylib #643", "https://github.com/bazelbuild/bazel-skylib/pull/643"], ["Skylib #647", "https://github.com/bazelbuild/bazel-skylib/pull/647"], ["Skylib #644", "https://github.com/bazelbuild/bazel-skylib/pull/644"]], "evidence": [{"label": "bb64d86f workflow qualification", "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"}, {"label": "Published pin-only update", "url": "https://github.com/tamird/bazel-skylib/commit/72653c47516d08d74c05df23288b0d478b7e55d5"}, {"label": "Historical 14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Earlier published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -550,49 +550,66 @@ export const upstream = [
   },
   {
     "id": "sequence-literal-overlap",
-    "ref": "review/sequence-literal-overlap",
-    "title": "[ty] Keep reachable string and bytes literals",
+    "ref": "review/literal-string-sequence-overlap",
+    "title": "[ty] Fix disjointness of literal strings and sequences",
     "state": "Awaiting Tamir review",
-    "source": "9e8bb365d8142fa29def5a5192f732dead69c4c2",
-    "summary": "Qualified Python bugfix: a TypeIs literal guard on Sequence[object] must retain a reachable string literal rather than narrow it to Never and accept assert_never. The narrower string/bytes fix is published for review; no upstream submission is authorized.",
+    "source": "6f397c80073d12e3acec051c84a8ef07e47fb8e2",
+    "summary": "Qualified Python fix covers LiteralString identity and concrete string/bytes literal overlap with compatible sequences. Exact runtime-class comparison preserves disjointness from user-defined str subclasses. The previous 9e8bb365 proposal is superseded; no upstream submission yet.",
     "qualifiedBase": "f4e9e3474bfd45759336315844d68fa7aa55e2c6",
-    "qualifiedHead": "9e8bb365d8142fa29def5a5192f732dead69c4c2",
+    "qualifiedHead": "6f397c80073d12e3acec051c84a8ef07e47fb8e2",
     "qualifiedCommitCount": 1,
-    "qualifiedURL": "https://github.com/tamird/ruff/commit/9e8bb365d8142fa29def5a5192f732dead69c4c2",
+    "qualifiedURL": "https://github.com/tamird/ruff/commit/6f397c80073d12e3acec051c84a8ef07e47fb8e2",
     "qualification": {
-      "summary": "Five native Bazel targets pass with no inherited failures, on executable source before a final Rust comment-only edit. Exact final hooks/rustfmt pass. The real Python misuse is rejected. Native fixture scope uses the existing Markdown/lint-doc discovery adapter and excludes the newer sibling ruff_pull_types corpus and network-only mdtests. Matched ABBA primary workload: 19.245→18.177 ms; eight other related workloads: −5.15%..+2.25%.",
+      "summary": "Exact amended source passes core, semantic and IDE units, semantic Markdown tests, strict Clippy and hooks. Five focused cases cover LiteralString identity with two Sequence types, user-defined str subclasses, unrelated classes and concrete literals. Earlier 9e8bb365 benchmarks are historical and were not rerun on this amendment.",
       "evidence": [
         {
-          "label": "Exact published native commit",
-          "url": "https://github.com/tamird/ruff/commit/9e8bb365d8142fa29def5a5192f732dead69c4c2"
+          "label": "Exact amended native commit",
+          "url": "https://github.com/tamird/ruff/commit/6f397c80073d12e3acec051c84a8ef07e47fb8e2"
         },
         {
-          "label": "Python TypeIs/assert_never misuse probe",
-          "url": "https://app.buildbuddy.io/invocation/46c3cf99-5446-4b85-a9d5-de1aacebf6bc"
+          "label": "Five identity/literal/subclass cases",
+          "url": "https://app.buildbuddy.io/invocation/55d27e51-ec03-49a3-83b9-1bba66da7c14"
         },
         {
-          "label": "Five native Bazel targets and parent controls",
-          "url": "https://app.buildbuddy.io/invocation/895f9439-8065-4f2d-9f29-93e2ca1684db"
+          "label": "Exact core/semantic/IDE/Markdown/strict Clippy and hooks",
+          "url": "https://app.buildbuddy.io/invocation/325fcc07-403f-41e5-92b5-d76e97cb45d5"
         },
         {
-          "label": "Exact final hooks and rustfmt",
-          "url": "https://app.buildbuddy.io/invocation/d2a959a0-329f-427b-bcfe-f231a794c445"
-        },
-        {
-          "label": "Matched primary and eight related-workload ABBA measurements",
-          "url": "https://app.buildbuddy.io/invocation/a69b7364-aa76-4ad5-9fa5-63c7da30388c"
+          "label": "Rejected widened-str approach loses subclass precision",
+          "url": "https://app.buildbuddy.io/invocation/40468890-441d-4991-9eeb-51391fa89fd5"
         }
       ]
     },
     "contributorReview": {
       "kind": "proposal",
       "status": "pending",
-      "head": "9e8bb365d8142fa29def5a5192f732dead69c4c2",
+      "head": "6f397c80073d12e3acec051c84a8ef07e47fb8e2",
       "baseHead": "f4e9e3474bfd45759336315844d68fa7aa55e2c6",
-      "url": "https://github.com/tamird/ruff/commit/9e8bb365d8142fa29def5a5192f732dead69c4c2",
-      "title": "Submit the reachable string and bytes literal fix",
-      "summary": "Approve submitting this exact two-file Python fix to Ruff. The TypeIs/assert_never reproduction, native qualification and matched benchmarks are recorded; nothing has been submitted upstream.",
-      "body": "Approve submitting [9e8bb365d](https://github.com/tamird/ruff/commit/9e8bb365d8142fa29def5a5192f732dead69c4c2) to Ruff? The published personal review branch is `review/sequence-literal-overlap`; its parent is upstream `f4e9e3474`. Nothing has been submitted upstream.\n\nOn that parent, a `TypeIs[Literal[\"ready\"]]` guard applied to `Sequence[object]` narrows the true branch to `Never`, so an `assert_never` call is accepted for a reachable value. [The Python misuse probe](https://app.buildbuddy.io/invocation/46c3cf99-5446-4b85-a9d5-de1aacebf6bc) shows the candidate retaining `Literal[\"ready\"]` and rejecting the call.\n\nThis two-file fix checks concrete string and bytes literals against nominal instances using their assignability, rather than only their builtin classes. `LiteralString` keeps its existing class check. Added cases distinguish `\"aa\"` from `\"ab\"` against `Sequence[Literal[\"a\"]]`, and preserve a bytes literal's overlap with `Sequence[Any]`. This is a Python literal-disjointness fix, with no new host interface.\n\n[Five native Bazel targets pass](https://app.buildbuddy.io/invocation/895f9439-8065-4f2d-9f29-93e2ca1684db): core, semantic and IDE units, semantic Markdown tests and strict Clippy. The parent control fails the two new positive assertions. The native run covers upstream semantic fixtures using the Markdown/lint-doc discovery adapter; the newer sibling `ruff_pull_types` corpus and network-only mdtests are outside that run. The qualified executable source precedes a Rust comment-only edit; [final hooks and rustfmt pass on the exact commit](https://app.buildbuddy.io/invocation/d2a959a0-329f-427b-bcfe-f231a794c445).\n\n[Matched same-worker RBE ABBA](https://app.buildbuddy.io/invocation/a69b7364-aa76-4ad5-9fa5-63c7da30388c) against the upstream parent measures `sequence_literal_union_access` at 19.245 → 18.177 ms (−5.55%). Eight other `string_or_sequence_inference/*` workloads range from −5.15% to +2.25%.\n"
+      "url": "https://github.com/tamird/ruff/commit/6f397c80073d12e3acec051c84a8ef07e47fb8e2",
+      "title": "Submit the literal-string and sequence disjointness fix",
+      "summary": "Approve this exact amended proposal, including LiteralString identity and concrete literal overlap while preserving subclass precision. Review the native range-diff from 9e8bb365.",
+      "body": "Approve submitting [6f397c8007](https://github.com/tamird/ruff/commit/6f397c80073d12e3acec051c84a8ef07e47fb8e2) to Ruff? It replaces the pending 9e8bb365 proposal on the verified personal branch `review/literal-string-sequence-overlap`, with the same upstream parent `f4e9e3474`. Nothing has been submitted upstream.\n\nFor `text: LiteralString` and `seq: Sequence[object]`, ty infers `text is seq` as `Literal[False]`, even when both arguments are the same runtime string. `Sequence[Literal[\"a\"]]` has the same problem. This amendment compares the exact runtime class through the existing class-object disjointness check. It preserves the concrete string/bytes literal fix: a reachable `TypeIs[Literal[\"ready\"]]` branch must not become `Never` and hide an invalid `assert_never`.\n\nSimply widening to a `str` instance [loses precision for user-defined string subclasses and unrelated classes](https://app.buildbuddy.io/invocation/40468890-441d-4991-9eeb-51391fa89fd5). The selected exact-class comparison [passes all five focused cases](https://app.buildbuddy.io/invocation/55d27e51-ec03-49a3-83b9-1bba66da7c14). [The exact amendment passes core, semantic and IDE units, semantic Markdown tests, strict Clippy and hooks](https://app.buildbuddy.io/invocation/325fcc07-403f-41e5-92b5-d76e97cb45d5). Earlier 9e8bb365 performance measurements are historical; no benchmark was rerun on this amendment.\n\nThe native range-diff below compares the previous proposal with the amended one. The generic-subclass identity investigation is folded into this proposal, with no separate approval request.\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 f4e9e3474bfd45759336315844d68fa7aa55e2c6..9e8bb365d8142fa29def5a5192f732dead69c4c2 f4e9e3474bfd45759336315844d68fa7aa55e2c6..6f397c80073d12e3acec051c84a8ef07e47fb8e2\n```\n\n```diff\n1:  9e8bb365d8 ! 1:  6f397c8007 [ty] Keep reachable string and bytes literals\n    @@ Metadata\n     Author: Tamir Duberstein <tamird@gmail.com>\n     \n      ## Commit message ##\n    -    [ty] Keep reachable string and bytes literals\n    +    [ty] Fix disjointness of literal strings and sequences\n     \n    -    A TypeIs guard for Literal[\"ready\"] narrowed a Sequence[object] to Never\n    -    in the positive branch. Passing \"ready\" reaches that branch at runtime,\n    -    but ty accepted an assert_never call there.\n    +    Given text: LiteralString and items: Sequence[object], ty inferred\n    +    Literal[False] for `text is items`. Passing the same string for both\n    +    arguments makes the comparison true. The disjointness check looked\n    +    for Sequence[object] in the MRO of str, which contains Sequence[str].\n     \n    -    Disjointness looked for the target's exact specialization in the MRO of\n    -    str or bytes. That missed both covariance and the narrower element types\n    -    of a particular value. For example, \"aa\" fits Sequence[Literal[\"a\"]],\n    -    while \"ab\" does not.\n    +    For LiteralString, ask whether str can be the runtime class of items.\n    +    This accounts for compatible sequence specializations and still rules\n    +    out instances of a user-defined str subclass.\n     \n    -    Use the existing assignability check for the literal itself. A concrete\n    -    literal denotes one value, and a gradual sequence element type can also\n    -    admit that value.\n    +    For a concrete string or bytes literal, check assignability of the\n    +    value itself. For example, \"aa\" fits Sequence[Literal[\"a\"]], while\n    +    \"ab\" does not.\n     \n      ## crates/ty_python_semantic/resources/mdtest/type_properties/is_disjoint_from.md ##\n     @@ crates/ty_python_semantic/resources/mdtest/type_properties/is_disjoint_from.md: static_assert(is_disjoint_from(None, int & ~str))\n    @@ crates/ty_python_semantic/resources/mdtest/type_properties/is_disjoint_from.md:\n      static_assert(not is_disjoint_from(Literal[\"a\"], LiteralString))\n      static_assert(not is_disjoint_from(Literal[\"a\"], str))\n      \n    ++class CustomStr(str): ...\n    ++\n    ++static_assert(is_disjoint_from(LiteralString, CustomStr))\n    ++static_assert(not is_disjoint_from(LiteralString, Sequence[Literal[\"a\"]]))\n     +static_assert(not is_disjoint_from(Literal[\"aa\"], Sequence[Literal[\"a\"]]))\n     +static_assert(is_disjoint_from(Literal[\"ab\"], Sequence[Literal[\"a\"]]))\n     +static_assert(not is_disjoint_from(Literal[b\"a\"], Sequence[Any]))\n    @@ crates/ty_python_semantic/src/types/relation.rs: impl<'a, 'c, 'db> DisjointnessC\n                              ),\n     -                        LiteralValueTypeKind::LiteralString | LiteralValueTypeKind::String(_) => {\n     -                            KnownClass::Str.when_subclass_of(\n    --                                db,\n    ++                        LiteralValueTypeKind::LiteralString => {\n    ++                            // Every string literal has runtime class `str`, even when its value is unknown.\n    ++                            return self.check_type_pair(\n    +                                 db,\n     -                                env,\n     -                                instance.class(db, env),\n     -                                self.constraints.builder,\n     -                            )\n    --                        }\n    ++                                KnownClass::Str.to_class_literal(db, env),\n    ++                                instance.to_meta_type(db, env),\n    ++                            );\n    +                         }\n     -                        LiteralValueTypeKind::Bytes(_) => KnownClass::Bytes.when_subclass_of(\n    -+                        LiteralValueTypeKind::LiteralString => KnownClass::Str.when_subclass_of(\n    -                             db,\n    -                             env,\n    -                             instance.class(db, env),\n    -                             self.constraints.builder,\n    -                         ),\n    +-                            db,\n    +-                            env,\n    +-                            instance.class(db, env),\n    +-                            self.constraints.builder,\n    +-                        ),\n     +                        // A string or bytes literal can fit a narrower sequence type than its\n     +                        // class does. For example, `\"aa\"` is a `Sequence[Literal[\"a\"]]`.\n     +                        LiteralValueTypeKind::String(_) | LiteralValueTypeKind::Bytes(_) => self\n```\n"
+    },
+    "settledReviews": [
+      {
+        "kind": "proposal",
+        "status": "settled",
+        "head": "9e8bb365d8142fa29def5a5192f732dead69c4c2",
+        "baseHead": "f4e9e3474bfd45759336315844d68fa7aa55e2c6",
+        "url": "https://github.com/tamird/ruff/commit/9e8bb365d8142fa29def5a5192f732dead69c4c2",
+        "title": "Submit the reachable string and bytes literal fix",
+        "summary": "Superseded by the qualified LiteralString and concrete-literal proposal 6f397c8007; not submitted upstream.",
+        "body": "Approve submitting [9e8bb365d](https://github.com/tamird/ruff/commit/9e8bb365d8142fa29def5a5192f732dead69c4c2) to Ruff? The published personal review branch is `review/sequence-literal-overlap`; its parent is upstream `f4e9e3474`. Nothing has been submitted upstream.\n\nOn that parent, a `TypeIs[Literal[\"ready\"]]` guard applied to `Sequence[object]` narrows the true branch to `Never`, so an `assert_never` call is accepted for a reachable value. [The Python misuse probe](https://app.buildbuddy.io/invocation/46c3cf99-5446-4b85-a9d5-de1aacebf6bc) shows the candidate retaining `Literal[\"ready\"]` and rejecting the call.\n\nThis two-file fix checks concrete string and bytes literals against nominal instances using their assignability, rather than only their builtin classes. `LiteralString` keeps its existing class check. Added cases distinguish `\"aa\"` from `\"ab\"` against `Sequence[Literal[\"a\"]]`, and preserve a bytes literal's overlap with `Sequence[Any]`. This is a Python literal-disjointness fix, with no new host interface.\n\n[Five native Bazel targets pass](https://app.buildbuddy.io/invocation/895f9439-8065-4f2d-9f29-93e2ca1684db): core, semantic and IDE units, semantic Markdown tests and strict Clippy. The parent control fails the two new positive assertions. The native run covers upstream semantic fixtures using the Markdown/lint-doc discovery adapter; the newer sibling `ruff_pull_types` corpus and network-only mdtests are outside that run. The qualified executable source precedes a Rust comment-only edit; [final hooks and rustfmt pass on the exact commit](https://app.buildbuddy.io/invocation/d2a959a0-329f-427b-bcfe-f231a794c445).\n\n[Matched same-worker RBE ABBA](https://app.buildbuddy.io/invocation/a69b7364-aa76-4ad5-9fa5-63c7da30388c) against the upstream parent measures `sequence_literal_union_access` at 19.245 → 18.177 ms (−5.55%). Eight other `string_or_sequence_inference/*` workloads range from −5.15% to +2.25%.\n",
+        "outcome": "superseded"
+      }
+    ],
+    "refinement": {
+      "before": {
+        "head": "9e8bb365d8142fa29def5a5192f732dead69c4c2"
+      },
+      "after": {
+        "head": "6f397c80073d12e3acec051c84a8ef07e47fb8e2"
+      }
     }
   },
   {
@@ -2257,7 +2274,7 @@ export const bazelFeedback = [
   {
     "number": 32059,
     "title": "Accept iterable OutputGroupInfo values as Collection",
-    "summary": "OutputGroupInfo iteration works, but both retested Bazel versions reject its use at a Collection annotation. Gerrit 389330 proposes the distinct Iterable[str] classification; Bazel’s classification differs from Sty’s structural Collection acceptance.",
+    "summary": "Maintainer points to open Gerrit 389330 (patch 33d2970b): OutputGroupInfo becomes Iterable[str], not Collection. Its native test accepts Iterable[str] and rejects Iterable[int]. Consumers that only iterate can use Iterable once available; the old Collection call remains rejected.",
     "state": "open",
     "updatedAt": "2026-10-25T16:00:36Z",
     "nextAction": "After Gerrit 389330 lands, retest Iterable[str] and the negative Iterable[int] case. Align Sty’s public annotation availability, completion and .bzl/.bzli fixtures with supported Bazel behavior, retaining iteration-as-str and native length/index/membership coverage.",
@@ -2267,6 +2284,10 @@ export const bazelFeedback = [
       "url": "https://app.buildbuddy.io/invocation/1d47e08f-eb3e-429e-88b3-29415a58151b"
     },
     "evidence": [
+      {
+        "label": "Maintainer follow-up links the open Iterable change",
+        "url": "https://github.com/bazelbuild/bazel/issues/32059#issuecomment-7357631642"
+      },
       {
         "label": "Open proposal: OutputGroupInfo as Iterable[str]",
         "url": "https://bazel-review.googlesource.com/c/bazel/+/389330"
@@ -2788,8 +2809,8 @@ const reviewedTyWork = [
   {
     "id": "ty-known-generic-subclass",
     "title": "Specialize known generic subclasses before checking them",
-    "state": "Python identity failure reproduced; subclass assessment pending",
-    "summary": "After 9e8bb365, LiteralString text and Sequence[object] seq still infer text is seq as Literal[False], even for the same runtime string. Sequence[Literal[\"a\"]] is also affected. Comparing runtime str instance disjointness restores bool while keeping text is number false for int; string-subclass assessment remains pending.",
+    "state": "Identity fix folded into qualified literal proposal",
+    "summary": "The LiteralString identity failure for Sequence[object] and Sequence[Literal[\"a\"]] is covered by qualified 6f397c8007. Exact runtime-class comparison preserves user-defined str subclass and unrelated-class precision; no separate generic-subclass proposal is pending.",
     "sources": [
       {
         "commit": "dfe98a7daef8d3e8076f20e55ece2f4a98769331",
@@ -2799,7 +2820,7 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Assess string-subclass behavior before qualifying a separate proposal; keep the concrete 9e8bb365 literal-value fix distinct.",
+    "nextAction": "Review the amended literal-string proposal; broader generic-subclass requirements remain separate.",
     "evidence": [
       {
         "label": "Reviewed implementation",
@@ -2812,6 +2833,22 @@ const reviewedTyWork = [
       {
         "label": "Existing full semantic Markdown run",
         "url": "https://app.buildbuddy.io/invocation/c2c9d94c-4506-4853-a764-a16b832deaac"
+      },
+      {
+        "label": "Exact amended native commit",
+        "url": "https://github.com/tamird/ruff/commit/6f397c80073d12e3acec051c84a8ef07e47fb8e2"
+      },
+      {
+        "label": "Five identity/literal/subclass cases",
+        "url": "https://app.buildbuddy.io/invocation/55d27e51-ec03-49a3-83b9-1bba66da7c14"
+      },
+      {
+        "label": "Exact core/semantic/IDE/Markdown/strict Clippy and hooks",
+        "url": "https://app.buildbuddy.io/invocation/325fcc07-403f-41e5-92b5-d76e97cb45d5"
+      },
+      {
+        "label": "Rejected widened-str approach loses subclass precision",
+        "url": "https://app.buildbuddy.io/invocation/40468890-441d-4991-9eeb-51391fa89fd5"
       }
     ]
   },

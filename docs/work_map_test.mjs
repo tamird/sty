@@ -415,7 +415,11 @@ for (const item of upstream) {
         assert.ok(drafts.includes(delivery), 'The current delivery has a reader alongside earlier deliveries');
         assert.ok(delivery.body.includes('```diff\n'), 'Delivered source changes retain their actual range-diff');
       }
-    } else assert.equal(node.settledReviews, undefined, 'Assessment is not approval');
+    } else {
+      assert.deepEqual(node.settledReviews, item.settledReviews, 'Retain assessment history without treating it as approval');
+      assert.ok((node.settledReviews || []).every(review => review.outcome !== 'approved' && review.outcome !== 'posted'),
+        'Assessment history does not authorize submission');
+    }
     if (item.state === 'Submitted') {
       assert.equal(node.url, `https://github.com/astral-sh/ruff/pull/${item.number}`);
       assert.ok(node.evidence.some(evidence => evidence.url === item.qualifiedURL), 'Submitted PR keeps its native commit review artifact');
