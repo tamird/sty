@@ -502,11 +502,22 @@ for (const item of tyWork) {
     assert.deepEqual(node.contributorReview, item.contributorReview);
     assert.equal(node.repo, item.repo);
     assert.equal(node.group, item.group || 'ty');
-    const reason = item.contributorReview.kind === 'issue' ? 'post-reply' : 'review-changes';
+    const reason = item.contributorReview.kind === 'issue' ? 'post-reply'
+      : item.contributorReview.kind === 'scope' ? 'authorize-scope' : 'review-changes';
     assert.ok(tracker.attentionReasons(node, 'tamird').some(item => item.id === reason));
     const links = await tracker.renderDecisionLinks(node);
     const reader = new URL(links.find(link => link.label === 'Read draft').url);
     assert.deepEqual(await tracker.findDraft(node, reader.searchParams.get('draft')), item.contributorReview);
+    if (item.contributorReview.kind === 'scope') {
+      assert.equal(links.find(link => link.label === 'Open qualification ↗').url, item.contributorReview.url);
+      const unrecordedEvidence = structuredClone(generated.registry);
+      unrecordedEvidence.investigations.find(other => other.id === node.id).contributorReview.url = 'https://example.com/unrecorded';
+      assert.throws(() => tracker.validateRegistry(unrecordedEvidence), /Invalid contributor decision/);
+      const unpublishedProposal = structuredClone(generated.registry);
+      unpublishedProposal.investigations.find(other => other.id === node.id).contributorReview.kind = 'proposal';
+      assert.throws(() => tracker.validateRegistry(unpublishedProposal), /Invalid contributor decision/,
+        'Publication permission must not make an unpublished commit eligible for code approval');
+    }
     if (item.contributorReview.kind === 'issue') {
       const destination = new URL(links.find(link => link.label === 'Open prefilled issue ↗').url);
       assert.equal(destination.origin + destination.pathname, `https://github.com/${item.repo}/issues/new`);

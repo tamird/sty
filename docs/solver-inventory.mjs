@@ -684,8 +684,8 @@ export const solverInventory = {
     {
       "id": "ty-native-getattr-context",
       "title": "Infer finite getattr results and empty defaults",
-      "state": "Python issue reproduced; descriptor-safe extraction held",
-      "summary": "Stock upstream 559f2b loses str in the real ty #3964 getattr case and accepts a nonexistent method. A private prototype fixes that case and preserves raised-descriptor fallback to custom __getattr__ and an explicit default, but lookup precedence remains unresolved.",
+      "state": "Literal-name Python fix qualified; host/default extensions remain separate",
+      "summary": "Qualified a43b2e9 addresses ty #3964 through the descriptor owner, retaining defaults for raised properties and instance-only fields before writes. Fresh-empty-default contextual inference and immutable host-storage elision remain separate unqualified requirements.",
       "sources": [
         {
           "commit": "dfe98a7daef8d3e8076f20e55ece2f4a98769331",
@@ -696,7 +696,7 @@ export const solverInventory = {
           ]
         }
       ],
-      "nextAction": "Continue at the existing descriptor-resolution boundary. Unconditional fallback widens bound methods; static lookup confuses instance storage, and reconstructing MRO precedence in the binder misses a class descriptor shadowing a non-data metaclass method. No qualified proposal.",
+      "nextAction": "Keep contextual empty-default inference and immutable-storage elision distinct from the qualified literal-name proposal.",
       "evidence": [
         {
           "label": "types/call/bind.rs",
@@ -733,6 +733,14 @@ export const solverInventory = {
         {
           "label": "Held:class descriptor shadows non-data metaclass method",
           "url": "https://app.buildbuddy.io/invocation/2f8b2980-50d7-4f30-9ef1-625e90d0b655"
+        },
+        {
+          "label": "Qualified literal-name getattr proposal",
+          "url": "https://github.com/tamird/ruff/commit/a43b2e9dcd38d40c47380ab43076937e8b5eaab7"
+        },
+        {
+          "label": "Qualified native/adversarial coverage",
+          "url": "https://app.buildbuddy.io/invocation/edbc67da-7939-45f6-adec-04aa34494563"
         }
       ],
       "qualified": false,

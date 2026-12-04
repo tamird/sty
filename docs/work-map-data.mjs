@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-04T05:31:08.435661+00:00';
+export const reviewedAt = '2026-12-04T05:56:50.909351+00:00';
 
 export const projects = [
  {
@@ -550,14 +550,14 @@ export const projects = [
 },
  {
   "name": "bazel_features",
-  "nextAction": "Review the qualified five-helper amendment before updating the existing PR.",
+  "nextAction": "Review the archive-isolation amendment; retain helper annotations as a separate follow-on.",
   "repo": "bazel-contrib/bazel_features",
   "number": 158,
   "head": "3e73d9226aa2989eed66e54ab412b2a2a9991426",
   "draft": false,
-  "summary": "Qualified fork amendment adds five loading-time helper signatures and pins published checker 2a68ef8. The sixth callback remains held on a released Skylib boundary.",
-  "checks": "Matched checker 2a68ef8: parent root/BCR advisory errors 64/22; proposed 00dabff root/BCR 1/17. The strict workflow succeeds in both; the existing root warning is unchanged. A bad integer version is rejected.",
-  "followup": "PR #158 is unchanged at 3e73d922 and remains ready for review. A separate typed-Skylib plus obsolete-suppression-removal scenario reaches zero root/BCR errors with all six helpers, but is outside the proposed five-helper amendment. No author action has been taken on the PR.",
+  "summary": "Qualified archive-isolation fix keeps analyzer-only stubs out of ordinary module resolution while preserving standalone Sty and Bazel 6 compatibility.",
+  "checks": "The actual published workflow pin bb64d86f and current 680abd0 both pass strict checking on 10 root inputs plus one interface. Complete advisory JSON is unchanged: 64 root errors/one warning, 22 BCR errors. Native root 9 and BCR 6/7 tests pass even with the archive unavailable; real stub fetches and legacy 6 tests pass. Pinned buildifier 8.0.1 passes.",
+  "followup": "Public #158 remains ready at 3e73d922. New 769a458 registers the same immutable archive through a dev-only module extension; its apparent repository name is unchanged. Direct use_repo_rule is unavailable on supported Bazel 6. The prior 00dabff five-helper amendment is retained as follow-on, with its original native range and qualification. On current 680 its 1 root / 17 BCR errors remain unchanged when combined with this dependency fix.",
   "dependencies": [],
   "evidence": [
     {
@@ -587,18 +587,24 @@ export const projects = [
     {
       "label": "Historical 14d05b98 qualification",
       "url": "https://app.buildbuddy.io/invocation/fd8a4ebc-dc39-486a-bd33-a252767c94eb"
+    },
+    {
+      "label": "Qualified archive-isolation commit; public PR unchanged",
+      "url": "https://github.com/tamird/bazel_features/commit/769a458d1ade3ca14bd3e6f4fba75249e02a8aac"
+    },
+    {
+      "label": "Native unavailable/recovered archive controls and canonical formatter",
+      "url": "https://app.buildbuddy.io/invocation/d4162a6d-8b51-47ab-ba30-462abcc1c681"
+    },
+    {
+      "label": "Standalone public/current checker actions; raw diagnostics unchanged",
+      "url": "https://app.buildbuddy.io/invocation/0d988468-2897-4e61-8710-893bce9da23f"
+    },
+    {
+      "label": "Held prior amendment range-diff",
+      "url": "https://tamird.github.io/sty/draft.html?view=table&draft=amendment-fa6b1856bcbf6beb18a4#pr%3Abazel-contrib%2Fbazel_features%3A158"
     }
   ],
-  "contributorReview": {
-    "kind": "amendment",
-    "status": "pending",
-    "head": "00dabffda5afd281ce23c6baf62c454dc9d2409a",
-    "baseHead": "3e73d9226aa2989eed66e54ab412b2a2a9991426",
-    "url": "https://github.com/tamird/bazel_features/commit/00dabffda5afd281ce23c6baf62c454dc9d2409a",
-    "title": "Update #158 with five typed test helpers",
-    "summary": "Approve the substantive five-helper amendment and published checker pin. Matched root/BCR advisory errors drop 64/22→1/17; the conditional sixth-helper scenario is separate.",
-    "body": "Approve updating [bazel_features #158](https://github.com/bazel-contrib/bazel_features/pull/158) from `3e73d9226` to [00dabffda](https://github.com/tamird/bazel_features/commit/00dabffda5afd281ce23c6baf62c454dc9d2409a)? Keep its ready-for-review status. The original eleven commits are unchanged; one added commit types five loading-time helpers and pins published checker source `2a68ef8`.\n\nFour helpers in `test/test.bzl` and the BCR suite helper receive concrete parameter and return signature comments. Function bodies are unchanged.\n\nWith checker `2a68ef8` held constant, the [parent control](https://app.buildbuddy.io/invocation/8721fc94-be95-4381-bfc8-8025ee9f635d) has 64 root and 22 BCR advisory errors. The [exact revised action](https://app.buildbuddy.io/invocation/434da933-215a-46b6-95f6-3d72284b3546) has one root and 17 BCR errors. The strict workflow succeeds in both; the one pre-existing root warning is unchanged. [A bad integer version is rejected](https://app.buildbuddy.io/invocation/816ce9d9-7c30-4e73-91d6-ab4c9ca12b0b).\n\nThe sixth BCR callback, `_is_bzlmod_enabled_test`, stays unannotated because released Skylib leaves a partly unknown return. A [separate conditional scenario](https://app.buildbuddy.io/invocation/56cd9216-0247-4918-8655-9097cd575a3a) uses typed Skylib #641 and removes the project's documented obsolete `modules.as_extension` suppression: all six helpers can then be typed, with zero root/BCR advisory errors. That scenario is outside this five-helper review head.\n\n`git range-diff --no-color --no-dual-color --creation-factor=999 12a2661296e93b02dc25f105af7176845e82dafa..3e73d9226aa2989eed66e54ab412b2a2a9991426 12a2661296e93b02dc25f105af7176845e82dafa..00dabffda5afd281ce23c6baf62c454dc9d2409a`\n\n```diff\n 1:  b4a1d99 =  1:  b4a1d99 Describe version and repository helpers with type comments\n 2:  3d594ab =  2:  3d594ab Check the helpers and their BCR consumer with sty\n 3:  08a8efd =  3:  08a8efd Use release tags for the sty workflow\n 4:  60eab03 =  4:  60eab03 Use the strict rule group for sty\n 5:  f125dda =  5:  f125dda Complete the Sty workflow refresh\n 6:  c4a2668 =  6:  c4a2668 Refresh sty\n 7:  657a891 =  7:  657a891 Update the Sty checker\n 8:  411e75c =  8:  411e75c Update sty to c1f42d68\n 9:  3ebd06b =  9:  3ebd06b Update sty to 43d26607\n10:  bd893b7 = 10:  bd893b7 Update sty to 14d05b98\n11:  3e73d92 = 11:  3e73d92 Update Sty to bb64d86f\n -:  ------- > 12:  00dabff Type the loading-time test helpers\n```\n\n`git show --format= 00dabffda5afd281ce23c6baf62c454dc9d2409a`\n\n```diff\ndiff --git a/.github/workflows/sty.yaml b/.github/workflows/sty.yaml\nindex 9a70885..4d065fc 100644\n--- a/.github/workflows/sty.yaml\n+++ b/.github/workflows/sty.yaml\n@@ -21,7 +21,7 @@ jobs:\n         id: checkout\n         with:\n           persist-credentials: false\n-      - uses: &sty tamird/sty@bb64d86f857c970d18b73b8255a40106fbf813ce\n+      - uses: &sty tamird/sty@2a68ef824732311b8d58862939e8343a6b698034\n         with:\n           advisory-pathspecs: |\n             *.bzl\ndiff --git a/test/bcr_test/test.bzl b/test/bcr_test/test.bzl\nindex 2a47df1..d8ac13a 100644\n--- a/test/bcr_test/test.bzl\n+++ b/test/bcr_test/test.bzl\n@@ -13,6 +13,7 @@ def _is_bzlmod_enabled_test(ctx):\n is_bzlmod_enabled_test = unittest.make(_is_bzlmod_enabled_test)\n \n def bazel_features_test_suite(name):\n+    # type: (str) -> None\n     return unittest.suite(\n         name,\n         is_bzlmod_enabled_test,\ndiff --git a/test/test.bzl b/test/test.bzl\nindex 49f3a24..9979fdf 100644\n--- a/test/test.bzl\n+++ b/test/test.bzl\n@@ -6,19 +6,23 @@ load(\"//private:parse.bzl\", \"parse_version\")\n load(\"//private:util.bzl\", \"BAZEL_VERSION\", \"ge\", \"lt\", \"parse_incompatible_env\")\n \n def _assert_lt(a, b):\n+    # type: (str, str) -> None\n     if parse_version(a) >= parse_version(b):\n         fail(\"expected '{}' to be less than '{}', but was not the case\".format(a, b))\n \n def _assert_eq(a, b):\n+    # type: (str, str) -> None\n     if parse_version(a) != parse_version(b):\n         fail(\"expected '{}' to be equal to '{}', but was not the case\".format(a, b))\n \n def _assert_incompatible_env(value, default, expected):\n+    # type: (str | None, bool, bool) -> None\n     actual = parse_incompatible_env(\"TEST_VAR\", value, default)\n     if actual != expected:\n         fail(\"expected parse_incompatible_env('TEST_VAR', {}, {}) to be {}, got {}\".format(repr(value), default, expected, actual))\n \n def run_test(name):\n+    # type: (str) -> None\n     \"\"\"Performs some loading-time assertions about bazel_features' APIs, and creates a fake test target.\n \n     Args:\n```\n"
-  },
   "refinement": {
     "before": {
       "base": "12a2661296e93b02dc25f105af7176845e82dafa",
@@ -606,8 +612,31 @@ export const projects = [
     },
     "after": {
       "base": "12a2661296e93b02dc25f105af7176845e82dafa",
-      "head": "00dabffda5afd281ce23c6baf62c454dc9d2409a"
+      "head": "769a458d1ade3ca14bd3e6f4fba75249e02a8aac"
     }
+  },
+  "settledReviews": [
+    {
+      "kind": "amendment",
+      "status": "settled",
+      "head": "00dabffda5afd281ce23c6baf62c454dc9d2409a",
+      "baseHead": "3e73d9226aa2989eed66e54ab412b2a2a9991426",
+      "url": "https://github.com/tamird/bazel_features/commit/00dabffda5afd281ce23c6baf62c454dc9d2409a",
+      "title": "Update #158 with five typed test helpers",
+      "summary": "Retained five-helper follow-on. Review the independent archive-isolation fix first; this original helper range will need a new base after delivery.",
+      "body": "Approve updating [bazel_features #158](https://github.com/bazel-contrib/bazel_features/pull/158) from `3e73d9226` to [00dabffda](https://github.com/tamird/bazel_features/commit/00dabffda5afd281ce23c6baf62c454dc9d2409a)? Keep its ready-for-review status. The original eleven commits are unchanged; one added commit types five loading-time helpers and pins published checker source `2a68ef8`.\n\nFour helpers in `test/test.bzl` and the BCR suite helper receive concrete parameter and return signature comments. Function bodies are unchanged.\n\nWith checker `2a68ef8` held constant, the [parent control](https://app.buildbuddy.io/invocation/8721fc94-be95-4381-bfc8-8025ee9f635d) has 64 root and 22 BCR advisory errors. The [exact revised action](https://app.buildbuddy.io/invocation/434da933-215a-46b6-95f6-3d72284b3546) has one root and 17 BCR errors. The strict workflow succeeds in both; the one pre-existing root warning is unchanged. [A bad integer version is rejected](https://app.buildbuddy.io/invocation/816ce9d9-7c30-4e73-91d6-ab4c9ca12b0b).\n\nThe sixth BCR callback, `_is_bzlmod_enabled_test`, stays unannotated because released Skylib leaves a partly unknown return. A [separate conditional scenario](https://app.buildbuddy.io/invocation/56cd9216-0247-4918-8655-9097cd575a3a) uses typed Skylib #641 and removes the project's documented obsolete `modules.as_extension` suppression: all six helpers can then be typed, with zero root/BCR advisory errors. That scenario is outside this five-helper review head.\n\n`git range-diff --no-color --no-dual-color --creation-factor=999 12a2661296e93b02dc25f105af7176845e82dafa..3e73d9226aa2989eed66e54ab412b2a2a9991426 12a2661296e93b02dc25f105af7176845e82dafa..00dabffda5afd281ce23c6baf62c454dc9d2409a`\n\n```diff\n 1:  b4a1d99 =  1:  b4a1d99 Describe version and repository helpers with type comments\n 2:  3d594ab =  2:  3d594ab Check the helpers and their BCR consumer with sty\n 3:  08a8efd =  3:  08a8efd Use release tags for the sty workflow\n 4:  60eab03 =  4:  60eab03 Use the strict rule group for sty\n 5:  f125dda =  5:  f125dda Complete the Sty workflow refresh\n 6:  c4a2668 =  6:  c4a2668 Refresh sty\n 7:  657a891 =  7:  657a891 Update the Sty checker\n 8:  411e75c =  8:  411e75c Update sty to c1f42d68\n 9:  3ebd06b =  9:  3ebd06b Update sty to 43d26607\n10:  bd893b7 = 10:  bd893b7 Update sty to 14d05b98\n11:  3e73d92 = 11:  3e73d92 Update Sty to bb64d86f\n -:  ------- > 12:  00dabff Type the loading-time test helpers\n```\n\n`git show --format= 00dabffda5afd281ce23c6baf62c454dc9d2409a`\n\n```diff\ndiff --git a/.github/workflows/sty.yaml b/.github/workflows/sty.yaml\nindex 9a70885..4d065fc 100644\n--- a/.github/workflows/sty.yaml\n+++ b/.github/workflows/sty.yaml\n@@ -21,7 +21,7 @@ jobs:\n         id: checkout\n         with:\n           persist-credentials: false\n-      - uses: &sty tamird/sty@bb64d86f857c970d18b73b8255a40106fbf813ce\n+      - uses: &sty tamird/sty@2a68ef824732311b8d58862939e8343a6b698034\n         with:\n           advisory-pathspecs: |\n             *.bzl\ndiff --git a/test/bcr_test/test.bzl b/test/bcr_test/test.bzl\nindex 2a47df1..d8ac13a 100644\n--- a/test/bcr_test/test.bzl\n+++ b/test/bcr_test/test.bzl\n@@ -13,6 +13,7 @@ def _is_bzlmod_enabled_test(ctx):\n is_bzlmod_enabled_test = unittest.make(_is_bzlmod_enabled_test)\n \n def bazel_features_test_suite(name):\n+    # type: (str) -> None\n     return unittest.suite(\n         name,\n         is_bzlmod_enabled_test,\ndiff --git a/test/test.bzl b/test/test.bzl\nindex 49f3a24..9979fdf 100644\n--- a/test/test.bzl\n+++ b/test/test.bzl\n@@ -6,19 +6,23 @@ load(\"//private:parse.bzl\", \"parse_version\")\n load(\"//private:util.bzl\", \"BAZEL_VERSION\", \"ge\", \"lt\", \"parse_incompatible_env\")\n \n def _assert_lt(a, b):\n+    # type: (str, str) -> None\n     if parse_version(a) >= parse_version(b):\n         fail(\"expected '{}' to be less than '{}', but was not the case\".format(a, b))\n \n def _assert_eq(a, b):\n+    # type: (str, str) -> None\n     if parse_version(a) != parse_version(b):\n         fail(\"expected '{}' to be equal to '{}', but was not the case\".format(a, b))\n \n def _assert_incompatible_env(value, default, expected):\n+    # type: (str | None, bool, bool) -> None\n     actual = parse_incompatible_env(\"TEST_VAR\", value, default)\n     if actual != expected:\n         fail(\"expected parse_incompatible_env('TEST_VAR', {}, {}) to be {}, got {}\".format(repr(value), default, expected, actual))\n \n def run_test(name):\n+    # type: (str) -> None\n     \"\"\"Performs some loading-time assertions about bazel_features' APIs, and creates a fake test target.\n \n     Args:\n```\n",
+      "outcome": "held"
+    }
+  ],
+  "contributorReview": {
+    "kind": "amendment",
+    "status": "pending",
+    "head": "769a458d1ade3ca14bd3e6f4fba75249e02a8aac",
+    "baseHead": "3e73d9226aa2989eed66e54ab412b2a2a9991426",
+    "url": "https://github.com/tamird/bazel_features/commit/769a458d1ade3ca14bd3e6f4fba75249e02a8aac",
+    "title": "Update #158 to fetch analyzer stubs lazily",
+    "summary": "Approve the exact archive-isolation fix. Native Bazel 6/7/9 and standalone Sty work with the existing alias; helper annotations remain a separate follow-on.",
+    "body": "Approve updating [bazel_features #158](https://github.com/bazel-contrib/bazel_features/pull/158) to [769a458d1a](https://github.com/tamird/bazel_features/commit/769a458d1ade3ca14bd3e6f4fba75249e02a8aac)? The verified personal branch is `prep/lazy-sty-stubs-20261204`, directly above the current public head `3e73d922`. The PR’s ready status and workflow checker pin stay unchanged.\n\nThe analyzer-only archive was a `bazel_dep` with `archive_override` in both root modules. Bazel fetches that archive to read its module manifest during resolution, even for ordinary native tests that do not use Sty. [The unavailable-archive control reproduces the failure before tests run](https://app.buildbuddy.io/invocation/40a2f50c-1d6e-463b-9b46-870eb3f770ad); these original module declarations are identical on the public PR and held helper branch.\n\nThe three-file fix registers the same pinned archive through a dev-only module extension in the existing extensions file. Root and BCR imports retain `@bazel_tools_stubs`. The archive URL, integrity and prefix are unchanged and defined once. A module extension preserves Bazel 6 support; [direct `use_repo_rule` fails on 6.5 while the original BCR test passes](https://app.buildbuddy.io/invocation/6ca31889-376b-4f19-b96f-d11c6ec19af1).\n\n[Exact-source native controls and pinned buildifier 8.0.1 pass](https://app.buildbuddy.io/invocation/d4162a6d-8b51-47ab-ba30-462abcc1c681). Root 9.3.0 and BCR 6.5.0/7.0.2 tests each pass with the archive deliberately unavailable. Explicitly requesting it fails as expected; restoring the real pin fetches it on 6.5/7.1/9.3. The legacy Bazel 6 WORKSPACE test also passes.\n\n[Standalone Sty actions pass](https://app.buildbuddy.io/invocation/0d988468-2897-4e61-8710-893bce9da23f) on both the actual public workflow pin `bb64d86f` and current `680abd0`. Ten root inputs plus one interface pass strict checking. Every advisory JSON record matches the [before controls](https://app.buildbuddy.io/invocation/4a9fb72e-f5ef-406c-b146-0ef9c721b596): root 64 errors/one warning across all 11 requests / 12 checked files; BCR 22 errors across its one request/two checked files.\n\nThe five-helper `00dabff` amendment is a retained follow-on, not part of this commit. On current 680 its 1 root / 17 BCR advisory error results are unchanged by this dependency fix. Approving or delivering this amendment will require rebasing that follow-on onto the new public head.\n\nComplete native range-diff and added commit:\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 12a2661296e93b02dc25f105af7176845e82dafa..3e73d9226aa2989eed66e54ab412b2a2a9991426 12a2661296e93b02dc25f105af7176845e82dafa..769a458d1ade3ca14bd3e6f4fba75249e02a8aac\n```\n\n```diff\n 1:  b4a1d99 =  1:  b4a1d99 Describe version and repository helpers with type comments\n 2:  3d594ab =  2:  3d594ab Check the helpers and their BCR consumer with sty\n 3:  08a8efd =  3:  08a8efd Use release tags for the sty workflow\n 4:  60eab03 =  4:  60eab03 Use the strict rule group for sty\n 5:  f125dda =  5:  f125dda Complete the Sty workflow refresh\n 6:  c4a2668 =  6:  c4a2668 Refresh sty\n 7:  657a891 =  7:  657a891 Update the Sty checker\n 8:  411e75c =  8:  411e75c Update sty to c1f42d68\n 9:  3ebd06b =  9:  3ebd06b Update sty to 43d26607\n10:  bd893b7 = 10:  bd893b7 Update sty to 14d05b98\n11:  3e73d92 = 11:  3e73d92 Update Sty to bb64d86f\n -:  ------- > 12:  769a458 fix: fetch analyzer stubs lazily\n```\n\n```diff\ncommit 769a458d1ade3ca14bd3e6f4fba75249e02a8aac\nAuthor:     Tamir Duberstein <tamird@gmail.com>\nAuthorDate: Fri Dec 4 00:44:26 2026 -0500\nCommit:     Tamir Duberstein <tamird@gmail.com>\nCommitDate: Fri Dec 4 00:44:26 2026 -0500\n\n    fix: fetch analyzer stubs lazily\n    \n    Bazel reads overridden module manifests during dependency resolution.\n    The analyzer-only archive could therefore block ordinary tests in the\n    root and BCR workspaces when its download was unavailable.\n    \n    Register the same pinned archive through a dev module extension. This\n    leaves fetching until the repository is used and preserves Bazel 6\n    compatibility. Standalone Sty keeps the existing bazel_tools_stubs\n    repository name.\n\ndiff --git a/MODULE.bazel b/MODULE.bazel\nindex e475e55..cc2bfe6 100644\n--- a/MODULE.bazel\n+++ b/MODULE.bazel\n@@ -13,11 +13,9 @@ bazel_dep(\n     dev_dependency = True,\n )\n \n-bazel_dep(name = \"bazel_tools_stubs\", dev_dependency = True)\n-\n-archive_override(\n-    module_name = \"bazel_tools_stubs\",\n-    integrity = \"sha256-Di3Cuqfw3Amt/k9MFn5WKe128eboG4LZIL0pfYkpjjU=\",\n-    strip_prefix = \"sty-c6fd17ce572ff4ea6bd781d03ab7d1c593a118fe/crates/starpls_bazel/data/bazel_tools\",\n-    urls = [\"https://github.com/tamird/sty/archive/c6fd17ce572ff4ea6bd781d03ab7d1c593a118fe.tar.gz\"],\n+sty_stubs = use_extension(\n+    \"//private:extensions.bzl\",\n+    \"sty_stubs\",\n+    dev_dependency = True,\n )\n+use_repo(sty_stubs, \"bazel_tools_stubs\")\ndiff --git a/private/extensions.bzl b/private/extensions.bzl\nindex 0f61e09..7142143 100644\n--- a/private/extensions.bzl\n+++ b/private/extensions.bzl\n@@ -1,8 +1,22 @@\n \"\"\"Internal module extensions.\"\"\"\n \n load(\"@bazel_skylib//lib:modules.bzl\", \"modules\")\n+load(\"@bazel_tools//tools/build_defs/repo:http.bzl\", \"http_archive\")\n load(\"//private:repos.bzl\", \"bazel_features_repos\")\n \n # TODO(https://github.com/bazelbuild/bazel-skylib/pull/641): Drop this ignore\n # when the selected Skylib release types modules.as_extension.\n version_extension = modules.as_extension(bazel_features_repos)  # ty: ignore[non-static-type]\n+\n+def _sty_stubs_impl(_module_ctx):\n+    # type: (module_ctx) -> None\n+    # Bazel 7.1 requires this older stub package.\n+    http_archive(\n+        name = \"bazel_tools_stubs\",\n+        integrity = \"sha256-Di3Cuqfw3Amt/k9MFn5WKe128eboG4LZIL0pfYkpjjU=\",\n+        strip_prefix = \"sty-c6fd17ce572ff4ea6bd781d03ab7d1c593a118fe/crates/starpls_bazel/data/bazel_tools\",\n+        urls = [\"https://github.com/tamird/sty/archive/c6fd17ce572ff4ea6bd781d03ab7d1c593a118fe.tar.gz\"],\n+    )\n+\n+# Register the analyzer-only archive lazily, including on Bazel 6.\n+sty_stubs = module_extension(implementation = _sty_stubs_impl)\ndiff --git a/test/bcr_test/MODULE.bazel b/test/bcr_test/MODULE.bazel\nindex 762c38f..7e3a89e 100644\n--- a/test/bcr_test/MODULE.bazel\n+++ b/test/bcr_test/MODULE.bazel\n@@ -5,12 +5,9 @@ local_path_override(\n     path = \"../..\",\n )\n \n-bazel_dep(name = \"bazel_tools_stubs\", dev_dependency = True)\n-\n-# Bazel 7.1 requires this older stub package.\n-archive_override(\n-    module_name = \"bazel_tools_stubs\",\n-    integrity = \"sha256-Di3Cuqfw3Amt/k9MFn5WKe128eboG4LZIL0pfYkpjjU=\",\n-    strip_prefix = \"sty-c6fd17ce572ff4ea6bd781d03ab7d1c593a118fe/crates/starpls_bazel/data/bazel_tools\",\n-    urls = [\"https://github.com/tamird/sty/archive/c6fd17ce572ff4ea6bd781d03ab7d1c593a118fe.tar.gz\"],\n+sty_stubs = use_extension(\n+    \"@bazel_features//private:extensions.bzl\",\n+    \"sty_stubs\",\n+    dev_dependency = True,\n )\n+use_repo(sty_stubs, \"bazel_tools_stubs\")\n```\n"
   }
 }
 ];
@@ -641,6 +670,53 @@ export const goals = [
 ];
 
 export const upstream = [
+  {
+    "id": "runtime-finite-getattr",
+    "ref": "prep/runtime-getattr-initializer",
+    "title": "[ty] Infer getattr results for literal attribute names",
+    "state": "Awaiting Tamir review",
+    "source": "a43b2e9dcd38d40c47380ab43076937e8b5eaab7",
+    "summary": "Qualified Python fix for ty #3964 preserves literal-name attribute results and descriptor/default fallbacks, including fields read before __init__ assigns them. Timing cost remains inconclusive.",
+    "qualifiedBase": "559f2b762a183c5dc0fda0a5e33596cd9378f2f9",
+    "qualifiedHead": "a43b2e9dcd38d40c47380ab43076937e8b5eaab7",
+    "qualifiedCommitCount": 1,
+    "qualifiedURL": "https://github.com/tamird/ruff/commit/a43b2e9dcd38d40c47380ab43076937e8b5eaab7",
+    "qualification": {
+      "summary": "Core/semantic/IDE/Markdown/strict Clippy/hooks and adversarial controls pass; attrs 29 files / 38 callsites retain 66 findings. Class benchmark median +2.39% with substantial variation and repeated-parent drift leaves cost inconclusive.",
+      "evidence": [
+        {
+          "label": "Native targets, hooks and adversarial cases",
+          "url": "https://app.buildbuddy.io/invocation/edbc67da-7939-45f6-adec-04aa34494563"
+        },
+        {
+          "label": "attrs: 29 files / 38 callsites, 66 identical findings",
+          "url": "https://app.buildbuddy.io/invocation/03e3f348-b4ca-4781-bc5b-0f984ee97773"
+        },
+        {
+          "label": "Same-core optimized class timings; inconclusive cost",
+          "url": "https://app.buildbuddy.io/invocation/c9e540ea-2556-4670-b9cf-33f12d0589dc"
+        }
+      ]
+    },
+    "refinement": {
+      "before": {
+        "head": "61b18de54d9c622c9aeccd11f98ca6c3b4f5c0b2"
+      },
+      "after": {
+        "head": "a43b2e9dcd38d40c47380ab43076937e8b5eaab7"
+      }
+    },
+    "contributorReview": {
+      "kind": "proposal",
+      "status": "pending",
+      "head": "a43b2e9dcd38d40c47380ab43076937e8b5eaab7",
+      "baseHead": "559f2b762a183c5dc0fda0a5e33596cd9378f2f9",
+      "url": "https://github.com/tamird/ruff/commit/a43b2e9dcd38d40c47380ab43076937e8b5eaab7",
+      "title": "Submit literal-name getattr inference",
+      "summary": "Approve the exact revised Python fix. Descriptor/default and pre-write storage cases are covered; performance cost remains inconclusive.",
+      "body": "Approve submitting [a43b2e9dcd](https://github.com/tamird/ruff/commit/a43b2e9dcd38d40c47380ab43076937e8b5eaab7) to Ruff? It is one commit on verified personal branch `prep/runtime-getattr-initializer`, based on upstream `559f2b762`. Nothing has been submitted upstream.\n\n[ty #3964](https://github.com/astral-sh/ty/issues/3964) loses the string type when reading a class docstring with `getattr`, so ty accepts a nonexistent string method after a truthiness check. This fix looks up finite literal attribute names through the existing descriptor-resolution boundary. Ordinary methods can be bound without running user code; properties that may raise `AttributeError` retain `__getattr__` and explicit-default results. Instance-only fields retain the default, including before an initializer writes them. Dynamic names and type-checking-only declarations keep the typeshed fallback.\n\nThis replaces the held `61b18de` prototype and addresses its constructor-storage concern. It does not ask approval for that earlier revision or introduce a host-storage promise.\n\n[Core, semantic and IDE units, semantic Markdown tests, strict Clippy, hooks and adversarial controls pass](https://app.buildbuddy.io/invocation/edbc67da-7939-45f6-adec-04aa34494563). [The attrs check](https://app.buildbuddy.io/invocation/03e3f348-b4ca-4781-bc5b-0f984ee97773) covers 29 files and 38 callsites with all 66 findings unchanged.\n\n[Timing is inconclusive](https://app.buildbuddy.io/invocation/c9e540ea-2556-4670-b9cf-33f12d0589dc): the same-core optimized class benchmarks have median +2.39%, range −11.71% to +21.75%, with 10 of 16 slower. A repeated parent has median ratio 0.928. These measurements do not establish a cost-free change or a speedup.\n\nNative amendment range-diff from the held prototype:\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 559f2b762a183c5dc0fda0a5e33596cd9378f2f9..61b18de54d9c622c9aeccd11f98ca6c3b4f5c0b2 559f2b762a183c5dc0fda0a5e33596cd9378f2f9..a43b2e9dcd38d40c47380ab43076937e8b5eaab7\n```\n\n```diff\n1:  61b18de54d ! 1:  a43b2e9dcd [ty] Infer getattr results for literal attribute names\n    @@ Metadata\n      ## Commit message ##\n         [ty] Infer getattr results for literal attribute names\n     \n    -    Reading a class docstring with getattr currently returns Any. Even after a\n    -    truthiness check, ty accepts calls to nonexistent string methods on the\n    -    result (astral-sh/ty #3964).\n    +    Reading a class docstring with getattr currently gives Any. Even after a truthiness check, ty accepts calls to nonexistent string methods (astral-sh/ty #3964).\n     \n    -    Look up each literal name on the receiver. A bound method is callable even\n    -    when the caller supplied None as a default. A property getter can raise\n    -    AttributeError, in which case Python tries __getattr__ and may use the\n    -    default. A bare field annotation can also lack a runtime value.\n    -\n    -    Keep the typeshed result when a name is unknown or its declaration exists\n    -    only during type checking.\n    +    Look up each possible literal name on the receiver. Binding an ordinary method succeeds without running user code. A property can raise AttributeError, and an instance can reach another function before its initializer has assigned a field. In those cases include the result of __getattr__ and any explicit default. Keep the typeshed result when the name is dynamic or the declaration exists only during type checking.\n     \n      ## crates/ty_python_semantic/resources/mdtest/call/builtins.md ##\n     @@ crates/ty_python_semantic/resources/mdtest/call/builtins.md: str(\"Müsli\", \"utf-8\")\n    @@ crates/ty_python_semantic/resources/mdtest/call/builtins.md: str(\"Müsli\", \"utf-\n     +from typing import assert_type\n     +\n     +class Record:\n    -+    label: str\n    ++    def __init__(self, label: str):\n    ++        assert_type(getattr(self, \"label\", None), str | bytes | None)\n    ++        self.label = label\n     +\n     +    def size(self) -> int:\n     +        return 1\n    @@ crates/ty_python_semantic/src/types.rs: impl<'db> Type<'db> {\n     -                let fallback = this.instance_member(db, env, name_str);\n     +                let mut fallback = this.instance_member(db, env, name_str);\n     +                if key.policy(db).contains(MemberLookupPolicy::GETATTR_CALL)\n    -+                    && StaticClassLiteral::annotation_may_lack_value(\n    -+                        db,\n    -+                        name_str,\n    -+                        class_member,\n    -+                        fallback,\n    -+                    )\n    ++                    && !fallback.is_undefined()\n     +                {\n    ++                    // A receiver can escape __init__ before an instance field is assigned.\n    ++                    // A value stored on the class is still available in that case.\n    ++                    let class_has_value = match class_member.place {\n    ++                        Place::Defined(place) if place.is_definitely_defined() => {\n    ++                            place.provenance.definition().is_some_and(|definition| {\n    ++                                !matches!(definition.kind(db), DefinitionKind::AnnotatedAssignment(assignment) if !assignment.has_value())\n    ++                            })\n    ++                        }\n    ++                        _ => false,\n    ++                    };\n     +                    fallback\n     +                        .qualifiers\n    -+                        .insert(TypeQualifiers::MAY_RAISE_ATTRIBUTE_ERROR);\n    ++                        .set(TypeQualifiers::MAY_RAISE_ATTRIBUTE_ERROR, !class_has_value);\n     +                }\n                      let result = Type::resolve_descriptor_access(\n                          db,\n    @@ crates/ty_python_semantic/src/types.rs: impl<'db> Type<'db> {\n      \n                          let result = Type::invoke_descriptor_protocol(\n     @@ crates/ty_python_semantic/src/types.rs: impl<'db> Type<'db> {\n    +                         bound_super.find_name_in_mro_after_pivot(db, env, name_str, policy);\n    + \n    +                     bound_super\n    +-                        .try_call_dunder_get_on_attribute(db, env, owner_attr)\n    ++                        .try_call_dunder_get_on_attribute(db, env, owner_attr, policy)\n    +                         .unwrap_or_else(|| owner_attr.into())\n    +                 }\n    +             }\n    +         }\n    + \n    +         if self.materialized_divergent_fallback().is_none() {\n    +-            if name == \"__class__\" {\n    ++            if name == \"__class__\" && !policy.contains(MemberLookupPolicy::GETATTR_CALL) {\n                      return Place::bound(self.dunder_class(db, env)).into();\n                  }\n      \n    @@ crates/ty_python_semantic/src/types.rs: bitflags! {\n              /// class and `type[C]` when read through a receiver that includes subclasses and could see\n              /// an override.\n              const NESTED_CLASS = 1 << 8;\n    -+        /// An instance field typed by a class-body annotation without a value.\n    -+        const BARE_CLASS_ANNOTATION = 1 << 9;\n     +        /// Reading this attribute can invoke Python code or find uninitialized storage.\n    -+        const MAY_RAISE_ATTRIBUTE_ERROR = 1 << 10;\n    ++        const MAY_RAISE_ATTRIBUTE_ERROR = 1 << 9;\n          }\n      }\n      \n     \n      ## crates/ty_python_semantic/src/types/bound_super.rs ##\n     @@ crates/ty_python_semantic/src/types/bound_super.rs: impl<'db> BoundSuperType<'db> {\n    +         db: &'db dyn Db,\n    +         env: &ProgramEnvironment<'db>,\n              attribute: PlaceAndQualifiers<'db>,\n    ++        policy: crate::types::MemberLookupPolicy,\n          ) -> Option<MemberLookupResult<'db>> {\n              let (instance, owner) = self.owner(db).descriptor_binding(db, env)?;\n    --        let (member, _, descriptor_error) =\n    +         let (member, _, descriptor_error) =\n     -            Type::try_call_dunder_get_on_attribute(db, env, attribute, instance, owner);\n    -+        let (member, _, descriptor_error) = Type::try_call_dunder_get_on_attribute(\n    -+            db,\n    -+            env,\n    -+            attribute,\n    -+            instance,\n    -+            owner,\n    -+            crate::types::MemberLookupPolicy::empty(),\n    -+        );\n    ++            Type::try_call_dunder_get_on_attribute(db, env, attribute, instance, owner, policy);\n              Some(member_lookup_result(\n                  db,\n                  member,\n    @@ crates/ty_python_semantic/src/types/call/bind.rs: impl<'db> Bindings<'db> {\n                                  let [Some(instance_ty), Some(attr_name), default] =\n                                      overload.parameter_types()\n     \n    - ## crates/ty_python_semantic/src/types/class.rs ##\n    -@@ crates/ty_python_semantic/src/types/class.rs: impl<'db, I: Iterator<Item = ClassBase<'db>>> MroLookup<'db, I> {\n    -                         if !overriding_class_default {\n    -                             // Annotations take precedence over inferred writes, including augmented\n    -                             // assignments. Avoid inferring method bodies just to discard their types.\n    --                            return InstanceMemberResult::Done(member.inner);\n    -+                            let mut declared = member.inner;\n    -+                            if definitely_bound_member.is_some() {\n    -+                                declared\n    -+                                    .qualifiers\n    -+                                    .remove(TypeQualifiers::BARE_CLASS_ANNOTATION);\n    -+                            }\n    -+                            return InstanceMemberResult::Done(declared);\n    -                         }\n    -                     }\n    - \n    -\n    - ## crates/ty_python_semantic/src/types/class/static_literal.rs ##\n    -@@ crates/ty_python_semantic/src/types/class/static_literal.rs: impl<'db> StaticClassLiteral<'db> {\n    -                             return union_with_implicit(implicit);\n    -                         }\n    -                         Member {\n    --                            inner: declared.with_qualifiers(qualifiers),\n    -+                            inner: declared.with_qualifiers(\n    -+                                qualifiers | TypeQualifiers::BARE_CLASS_ANNOTATION,\n    -+                            ),\n    -                         }\n    -                     }\n    -                 }\n    -@@ crates/ty_python_semantic/src/types/class/static_literal.rs: impl<'db> StaticClassLiteral<'db> {\n    -         )\n    -     }\n    - \n    -+    /// A bare annotation supplies a type even when no class or instance value backs it.\n    -+    pub(crate) fn annotation_may_lack_value(\n    -+        db: &'db dyn Db,\n    -+        name: &str,\n    -+        class_member: PlaceAndQualifiers<'db>,\n    -+        field: PlaceAndQualifiers<'db>,\n    -+    ) -> bool {\n    -+        if !field\n    -+            .qualifiers\n    -+            .contains(TypeQualifiers::BARE_CLASS_ANNOTATION)\n    -+        {\n    -+            return false;\n    -+        }\n    -+        // A subclass can supply a default for a field declared on a base class.\n    -+        if let Place::Defined(place) = class_member.place\n    -+            && place.is_definitely_defined()\n    -+            && let Some(definition) = place.provenance.definition()\n    -+            && !matches!(definition.kind(db), DefinitionKind::AnnotatedAssignment(assignment) if !assignment.has_value())\n    -+        {\n    -+            return false;\n    -+        }\n    -+        let Place::Defined(field) = field.place else {\n    -+            return false;\n    -+        };\n    -+        let Some(declaration) = field.provenance.definition() else {\n    -+            return true;\n    -+        };\n    -+        let scope = declaration.scope(db);\n    -+        if scope.file(db).is_stub(db) {\n    -+            return false;\n    -+        }\n    -+        let Some(node) = scope.node(db).as_class() else {\n    -+            return true;\n    -+        };\n    -+        let index = semantic_index(db, scope.program_file(db));\n    -+        let Some(class) =\n    -+            crate::types::infer::original_class_type(db, index.expect_single_definition(db, node))\n    -+                .and_then(ClassLiteral::as_static)\n    -+        else {\n    -+            return true;\n    -+        };\n    -+        !(class\n    -+            .member_sources(db)\n    -+            .has_implicit_instance_attribute(db, name)\n    -+            || class.is_own_dataclass_instance_field(db, name))\n    -+    }\n    -+\n    -     /// Returns the converter's input type, i.e. the type of its value parameter (typically the\n    -     /// first positional parameter), for a dataclass field, if the field has a converter function\n    -     /// specified.\n    -\n      ## crates/ty_python_semantic/src/types/function.rs ##\n     @@ crates/ty_python_semantic/src/types/function.rs: pub enum KnownFunction {\n          /// `builtins.issubclass`\n```\n"
+    }
+  },
   {
     "id": "fixed-constructor-type-arguments",
     "ref": "review/fixed-constructor-type-arguments",
@@ -2321,18 +2397,44 @@ export const bazelFeedback = [
   {
     "number": 32381,
     "title": "Express a hashability bound on a generic type parameter",
-    "summary": "Skylib collections.uniq preserves element types but must reject nested unhashable inputs. Bound syntax is rejected; do not equate an unconstrained generic with a safe dictionary key.",
+    "summary": "RC4 and rolling 11 reject the bounded generic at its colon; an unbounded generic also reports T undefined under combined native checking. Runtime dictionary keys remain a separate hashability check.",
     "state": "open",
     "updatedAt": "2026-11-05T02:48:57Z",
-    "nextAction": "Retest the published reproduction on current Bazel before proposing follow-up feedback."
+    "nextAction": "Keep bound syntax/type-parameter binding separate from runtime hashability.",
+    "retest": {
+      "label": "RC4/rolling generic-parameter and runtime-key controls",
+      "summary": "Both releases reject uniq[T: Hashable] at the colon with expected comma, and even uniq[T](xs:list[T])->list[T] reports T undefined under combined native checking. With an unannotated implementation, integer and (1,) keys succeed; ([1],) reaches dictionary construction and fails on its unhashable list.",
+      "url": "https://app.buildbuddy.io/invocation/9ef99c2f-e683-4c0b-80c0-4733dbff5a3d"
+    },
+    "evidence": [
+      {
+        "label": "Unbounded generic binding controls",
+        "url": "https://app.buildbuddy.io/invocation/72ab5c2f-4a11-4a9f-a3c3-ba9d3fd8849a"
+      },
+      {
+        "label": "Real integer/tuple/list dictionary-key behavior",
+        "url": "https://app.buildbuddy.io/invocation/42090972-00df-4ee3-818d-63d77bb2db7b"
+      }
+    ]
   },
   {
     "number": 32379,
     "title": "Describe predicates that narrow a caller’s argument type",
-    "summary": "Skylib types.is_string and types.is_list need caller narrowing that preserves list element types. A boolean return alone does not supply this contract.",
+    "summary": "Released Skylib predicates and inline type guards fail the same native static return checks on RC4/rolling 11; dynamic branches and already-narrow typed controls work. Sty 680 with #641 annotations narrows correctly.",
     "state": "open",
     "updatedAt": "2026-11-03T22:10:37Z",
-    "nextAction": "Retest the published reproduction on current Bazel before proposing follow-up feedback."
+    "nextAction": "Retain exported-predicate/inline-guard controls; distinguish native narrowing from Sty with the proposed Skylib annotations.",
+    "retest": {
+      "label": "Native exported predicates, inline guards and dynamic controls",
+      "summary": "Actual Skylib 1.8.2 exports and inline type(x) guards both fail identical static checks for str|int and list[str]|int on RC4 and 11 prerelease. Dynamic-only execution handles both branches; already-narrow typed controls pass. Sty 680 with #641 annotations accepts the valid cases and emits exactly one JSON diagnostic for list[int] returned as list[str]. Its wrapper expected line 19; recorded source and diagnostic confirm line 18, so that receipt is CLI diagnostic evidence rather than a passing wrapper.",
+      "url": "https://app.buildbuddy.io/invocation/0b9b74cc-da3c-4e87-a48b-99dd679fd709"
+    },
+    "evidence": [
+      {
+        "label": "Sty CLI diagnostic evidence; wrapper line assertion mismatched",
+        "url": "https://app.buildbuddy.io/invocation/ef8d3ba1-74f1-4577-a598-4b51d8477366"
+      }
+    ]
   },
   {
     "number": 32377,
@@ -2368,10 +2470,25 @@ export const bazelFeedback = [
   {
     "number": 32370,
     "title": "Describe the fields a helper reads from a host object",
-    "summary": "A helper requiring readable ctx.file or bazel_module fields cannot accept the real host object through an open struct contract. Distinct from rule callback inference.",
+    "summary": "Whole Ctx values fail native structural checks; projecting ctx.file works statically on both releases and dynamically on 11. Real bazel_module values likewise fail while an explicit field projection runs.",
     "state": "open",
     "updatedAt": "2026-11-03T15:20:19Z",
-    "nextAction": "Retest the published reproduction on current Bazel before proposing follow-up feedback."
+    "nextAction": "Keep whole-value classification and explicit field projections separate; preserve structural consumers.",
+    "retest": {
+      "label": "Ctx versus its file projection on RC4/11",
+      "summary": "Both releases reject whole Ctx statically and dynamically. Passing ctx.file checks statically on both and runs on 11; wrong tool:string is rejected dynamically. RC4 dynamic positive remains inconclusive because its built-in transition fails or an empty transition reaches a resolveTypeSyntax crash. Both releases reject a real bazel_module despite matching fields; projecting its real is_root and tags.marker into a struct runs, and a wrong string is_root is rejected.",
+      "url": "https://app.buildbuddy.io/invocation/6324f923-ac3d-467b-bdfa-4e559ac39b59"
+    },
+    "evidence": [
+      {
+        "label": "RC4 transition/crash controls; not a dynamic-positive pass",
+        "url": "https://app.buildbuddy.io/invocation/9f02572c-2985-4c29-9901-f78441cfd2b3"
+      },
+      {
+        "label": "Real bazel_module versus structural projection controls",
+        "url": "https://app.buildbuddy.io/invocation/ae9f9140-da97-4b6e-9774-04d8745d4648"
+      }
+    ]
   },
   {
     "number": 32369,
@@ -2504,14 +2621,14 @@ export const bazelFeedback = [
   {
     "number": 32024,
     "title": "Accept real Target values in dynamic type checking",
-    "summary": "Dynamic Target checking rejects real configured-rule and source-file dependencies as structs; a bad string is correctly rejected.",
+    "summary": "Real configured and source-file targets report Target, while complete field clones report struct; dynamic argument checking rejects each real/copy pair identically.",
     "state": "open",
     "updatedAt": "2026-10-23T14:39:45Z",
-    "nextAction": "Trace Target identity at ConfiguredTarget’s Structure/getStarlarkType boundary, keeping the real-dependency and bad-string controls distinct.",
+    "nextAction": "Evaluate the Structure/getStarlarkType boundary while preserving structural consumers.",
     "retest": {
-      "label": "Official 11 prerelease: real Target dependencies and bad-string control",
-      "summary": "Bazel 11.0.0-pre.20261117.1 rejects both configured-rule and source-file dependencies as structs for Target. Both real dependencies pass with dynamic checking disabled. RC4’s default transition has an unrelated error; an empty exec transition reproduces both real Target failures. Its static-only run crashes with exit 37 and is not a passing control.",
-      "url": "https://app.buildbuddy.io/invocation/fdd269f9-dad1-4f3c-b305-264227c06f44"
+      "label": "Master actual Target values versus complete field clones",
+      "summary": "On master a5d5d42, type(dep) is Target for both real dependency kinds and type(copy) is struct after cloning every dir(dep) field. Dynamic checking gives byte-identical rejection for each real/copy pair. Target annotations wrap TransitiveInfoCollectionApi, while ConfiguredTarget extends Structure; its inherited getStarlarkType supplies a field map before the nominal fallback.",
+      "url": "https://app.buildbuddy.io/invocation/8d8bd8d5-f87c-4705-9fb4-ffe050fc3fa2"
     },
     "evidence": [
       {
@@ -2521,6 +2638,22 @@ export const bazelFeedback = [
       {
         "label": "RC4 real-Target failures with an empty exec transition",
         "url": "https://app.buildbuddy.io/invocation/ec6c035b-d4aa-446c-beac-fabfabdb84af"
+      },
+      {
+        "label": "Official 11 prerelease: real Target dependencies and bad-string control",
+        "url": "https://app.buildbuddy.io/invocation/fdd269f9-dad1-4f3c-b305-264227c06f44"
+      },
+      {
+        "label": "Target annotation owner",
+        "url": "https://github.com/bazelbuild/bazel/blob/a5d5d42a53d665a7b582d6360191c9b4f01e699e/src/main/java/com/google/devtools/build/lib/analysis/starlark/StarlarkGlobalsImpl.java#L130"
+      },
+      {
+        "label": "ConfiguredTarget extends Structure",
+        "url": "https://github.com/bazelbuild/bazel/blob/a5d5d42a53d665a7b582d6360191c9b4f01e699e/src/main/java/com/google/devtools/build/lib/analysis/ConfiguredTarget.java#L43"
+      },
+      {
+        "label": "Structure field-map type before nominal fallback",
+        "url": "https://github.com/bazelbuild/bazel/blob/a5d5d42a53d665a7b582d6360191c9b4f01e699e/src/main/java/net/starlark/java/eval/Structure.java#L91-L104"
       }
     ]
   },
@@ -3066,67 +3199,86 @@ const reviewedTyWork = [
     ]
   },
   {
-    "id": "host-buck2-source-modes",
-    "title": "Buck2 file modes and builtin scopes",
-    "state": "CLI package builtins qualified on review branch",
-    "summary": "Review-only d3984734 adds glob/oncall signatures atop the qualified loader. The real no_prelude hello_world BUCK goes from three errors to zero, with two dependencies discovered; six malformed calls are rejected and a valid .bzl macro is clean. Ten repository targets pass, and Standard lacks both names. Sty checks signatures, not evaluator invocation phase. BXL and LSP remain outside this scope.",
-    "sources": [],
-    "nextAction": "Finish review/integration of the qualified CLI/editor slices. Investigate structured callable information from Buck2’s evaluated-prelude member lookup; defining-module docs lose valid Select alternatives and cannot describe project-specific aliases.",
-    "evidence": [
-      {
-        "label": "Current dialect and annotation-mode owner",
-        "url": "https://github.com/tamird/sty/blob/0e6aed3cf87fe18936ee8c36762e8085eb668af3/crates/starpls_common/src/lib.rs#L21"
-      },
-      {
-        "label": "Current Bazel builtin-extension owner",
-        "url": "https://github.com/tamird/sty/blob/0e6aed3cf87fe18936ee8c36762e8085eb668af3/crates/starpls_ide/src/ty/host.rs#L28"
-      },
-      {
-        "label": "Buck2 documents three Starlark environments",
-        "url": "https://buck2.build/docs/api/"
-      },
-      {
-        "label": "Native builtin JSON and Markdown boundary probe",
-        "url": "https://app.buildbuddy.io/invocation/f342ec8a-af7b-4fc5-9cd6-23bc9a3d4a25"
-      },
-      {
-        "label": "Qualified CLI source/data controls; editor support not claimed",
-        "url": "https://app.buildbuddy.io/invocation/42a413bb-c49d-45d0-9877-d80c7b36835b"
-      },
-      {
-        "label": "Exact package-builtin review commit; not main",
-        "url": "https://github.com/tamird/sty/commit/d3984734f9a1f72578d35ae956134912f83b5c97"
-      },
-      {
-        "label": "Real BUCK zero errors, dependencies and malformed-call controls",
-        "url": "https://app.buildbuddy.io/invocation/e6511973-a063-4b19-bb25-701183fcbebc"
-      },
-      {
-        "label": "Ten repository test targets pass",
-        "url": "https://app.buildbuddy.io/invocation/80ca3ad0-2410-4d54-9d01-9525a42a917d"
-      },
-      {
-        "label": "Standard dialect excludes glob and oncall",
-        "url": "https://app.buildbuddy.io/invocation/21b7f1d2-aef7-4fb1-a97b-0bd578de3196"
-      },
-      {
-        "label": "Qualified editor follow-up; review branch only",
-        "url": "https://github.com/tamird/sty/commit/35c44b0b1c545b7b62cd6b2bfb1764b7f1c56759"
-      },
-      {
-        "label": "Prelude example:native target configures, Sty misses python_binary",
-        "url": "https://app.buildbuddy.io/invocation/4251d79d-225f-4cda-b1bb-e22d2b2a27ed"
-      },
-      {
-        "label": "Evaluated native members and aliases have project-specific signatures",
-        "url": "https://app.buildbuddy.io/invocation/710c33ad-8fec-4ff4-9c67-ad2612cac7f7"
-      },
-      {
-        "label": "Defining-module docs omit valid Select alternatives",
-        "url": "https://app.buildbuddy.io/invocation/430159fb-782d-49d1-b7dc-969b1382826e"
-      }
-    ]
-  },
+  "id": "host-buck2-source-modes",
+  "title": "Buck2 file modes and builtin scopes",
+  "state": "Qualified file-role slice awaiting publication permission",
+  "summary": "Local 10808f8 distinguishes Buck2 package annotations from loaded modules and validates module caller arguments using released Buck2 behavior. Ten Sty targets and literal CLI/LSP role changes pass. Automatic approval review blocked the fork push under the earlier publication hold; Tamir’s explicit decision is pending. The candidate is not reachable on the fork.",
+  "sources": [],
+  "nextAction": "",
+  "evidence": [
+    {
+      "label": "Current dialect and annotation-mode owner",
+      "url": "https://github.com/tamird/sty/blob/0e6aed3cf87fe18936ee8c36762e8085eb668af3/crates/starpls_common/src/lib.rs#L21"
+    },
+    {
+      "label": "Current Bazel builtin-extension owner",
+      "url": "https://github.com/tamird/sty/blob/0e6aed3cf87fe18936ee8c36762e8085eb668af3/crates/starpls_ide/src/ty/host.rs#L28"
+    },
+    {
+      "label": "Buck2 documents three Starlark environments",
+      "url": "https://buck2.build/docs/api/"
+    },
+    {
+      "label": "Native builtin JSON and Markdown boundary probe",
+      "url": "https://app.buildbuddy.io/invocation/f342ec8a-af7b-4fc5-9cd6-23bc9a3d4a25"
+    },
+    {
+      "label": "Qualified CLI source/data controls; editor support not claimed",
+      "url": "https://app.buildbuddy.io/invocation/42a413bb-c49d-45d0-9877-d80c7b36835b"
+    },
+    {
+      "label": "Exact package-builtin review commit; not main",
+      "url": "https://github.com/tamird/sty/commit/d3984734f9a1f72578d35ae956134912f83b5c97"
+    },
+    {
+      "label": "Real BUCK zero errors, dependencies and malformed-call controls",
+      "url": "https://app.buildbuddy.io/invocation/e6511973-a063-4b19-bb25-701183fcbebc"
+    },
+    {
+      "label": "Ten repository test targets pass",
+      "url": "https://app.buildbuddy.io/invocation/80ca3ad0-2410-4d54-9d01-9525a42a917d"
+    },
+    {
+      "label": "Standard dialect excludes glob and oncall",
+      "url": "https://app.buildbuddy.io/invocation/21b7f1d2-aef7-4fb1-a97b-0bd578de3196"
+    },
+    {
+      "label": "Qualified editor follow-up; review branch only",
+      "url": "https://github.com/tamird/sty/commit/35c44b0b1c545b7b62cd6b2bfb1764b7f1c56759"
+    },
+    {
+      "label": "Prelude example:native target configures, Sty misses python_binary",
+      "url": "https://app.buildbuddy.io/invocation/4251d79d-225f-4cda-b1bb-e22d2b2a27ed"
+    },
+    {
+      "label": "Evaluated native members and aliases have project-specific signatures",
+      "url": "https://app.buildbuddy.io/invocation/710c33ad-8fec-4ff4-9c67-ad2612cac7f7"
+    },
+    {
+      "label": "Defining-module docs omit valid Select alternatives",
+      "url": "https://app.buildbuddy.io/invocation/430159fb-782d-49d1-b7dc-969b1382826e"
+    },
+    {
+      "label": "Exact local file-role slice:ten Sty targets pass",
+      "url": "https://app.buildbuddy.io/invocation/336b2e01-2053-4c31-83a8-5263d6af7c10"
+    },
+    {
+      "label": "Released Buck2, same-file CLI and real editor reclassification",
+      "url": "https://app.buildbuddy.io/invocation/e3dc97b7-6926-4b87-8d5a-afbb002fb2c5"
+    }
+  ],
+  "repo": "tamird/sty",
+  "group": "community",
+  "contributorReview": {
+    "kind": "scope",
+    "status": "pending",
+    "head": "10808f8ce8c879a8d5a7f83d0c8e70da283d2320",
+    "url": "https://app.buildbuddy.io/invocation/e3dc97b7-6926-4b87-8d5a-afbb002fb2c5",
+    "title": "Allow publishing the qualified Buck2 file-role slice?",
+    "summary": "Allow only the pending personal-review fork push for local 10808f8. Automatic approval review blocked it under the prior publication hold; no source approval or main promotion is implied.",
+    "body": "Allow publishing exact local Sty commit `10808f8ce8c879a8d5a7f83d0c8e70da283d2320` to `tamird/sty`, branch `review/buck2-evaluation-role`? This records the publication authorization already requested directly from Tamir. The commit is qualified locally but not reachable on the fork; there is no candidate GitHub link.\n\nThe independent slice distinguishes Buck2 package-file annotations from loaded-module behavior and checks module caller arguments. It uses released Buck2 behavior without a proposed native command or custom-signature configuration. [All ten Sty targets pass](https://app.buildbuddy.io/invocation/336b2e01-2053-4c31-83a8-5263d6af7c10); [released Buck2, same-file CLI and real editor reclassification controls pass](https://app.buildbuddy.io/invocation/e3dc97b7-6926-4b87-8d5a-afbb002fb2c5). Its parent 35c44b0 is already reachable on the personal fork.\n\nAutomatic approval review rejected this fork push because of the earlier publication hold. The agent cannot deliver it until Tamir decides. This decision concerns only publishing that exact personal review ref; it does not authorize a main-branch promotion or upstream submission.\n"
+  }
+},
   {
     "id": "host-buck2-loads",
     "title": "Buck2 cell and data-module loading",
