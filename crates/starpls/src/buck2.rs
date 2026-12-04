@@ -14,6 +14,7 @@ pub(crate) struct Cells {
     roots: Vec<PathBuf>,
     aliases: Mutex<HashMap<PathBuf, HashMap<String, PathBuf>>>,
     buildfiles: Mutex<HashMap<PathBuf, Vec<String>>>,
+    relative_dirs: Mutex<Option<Vec<PathBuf>>>,
 }
 
 impl Cells {
@@ -33,6 +34,7 @@ impl Cells {
             roots,
             aliases: Mutex::new(HashMap::new()),
             buildfiles: Mutex::new(HashMap::new()),
+            relative_dirs: Mutex::default(),
         })
     }
 
@@ -91,23 +93,14 @@ impl Cells {
 
     pub(crate) fn resolve(&self, from: &Path, import: &str) -> anyhow::Result<PathBuf> {
         let cell = self.cell(from)?;
-        let (base, relative) = if let Some((name, rest)) = import.split_once("//") {
+        let (mut base, relative) = if let Some((name, rest)) = import.split_once("//") {
             let base = if matches!(name, "" | "@") {
                 cell.to_owned()
             } else {
                 let alias = name
                     .strip_prefix('@')
                     .context("a Buck2 cell import begins with @")?;
-                let mut aliases = self.aliases.lock();
-                if !aliases.contains_key(cell) {
-                    aliases.insert(cell.to_owned(), audit(cell, true)?);
-                }
-                aliases[cell]
-                    .get(alias)
-                    .with_context(|| {
-                        format!("unknown Buck2 cell alias {alias:?} in {}", cell.display())
-                    })?
-                    .clone()
+                self.cell_alias(cell, alias)?
             };
             (base, rest)
         } else {
@@ -119,7 +112,7 @@ impl Cells {
             )
         };
 
-        let (dir, filename) = if let Some((dir, filename)) = relative.split_once(':') {
+        let (mut dir, filename) = if let Some((dir, filename)) = relative.split_once(':') {
             ensure!(
                 !filename.is_empty()
                     && !filename.contains(['/', ':', '\\'])
@@ -134,8 +127,44 @@ impl Cells {
         } else {
             (relative, None)
         };
-        // Backward relative imports depend on the module's allowed import directory.
-        // Without that Buck2 input, resolving them against the cell root is unsafe.
+        if dir.starts_with("../") && !import.contains("//") {
+            let mut dirs = self.relative_dirs.lock();
+            if dirs.is_none() {
+                *dirs = Some(self.relative_import_dirs()?);
+            }
+            let mut matching = dirs
+                .iter()
+                .flatten()
+                .filter(|d| d.starts_with(cell) && base.starts_with(d));
+            let limit = matching
+                .next()
+                .context("no Buck2 setting allows parent loads here")?;
+            ensure!(
+                matching.next().is_none(),
+                "overlapping Buck2 relative import directories"
+            );
+            for ancestor in base.ancestors() {
+                ensure!(
+                    !ancestor.symlink_metadata()?.is_symlink(),
+                    "symlink in relative Buck2 import directory"
+                );
+                if ancestor == limit {
+                    break;
+                }
+            }
+            while let Some(rest) = dir.strip_prefix("../") {
+                ensure!(
+                    base != *limit,
+                    "Buck2 import {import:?} leaves its allowed directory"
+                );
+                base.pop();
+                dir = rest;
+            }
+            ensure!(
+                !dir.is_empty(),
+                "missing filename in Buck2 import {import:?}"
+            );
+        }
         ensure!(
             dir.is_empty()
                 || dir
@@ -159,6 +188,61 @@ impl Cells {
             "Buck2 import {import:?} crosses a cell boundary; use the destination cell's name"
         );
         Ok(path)
+    }
+
+    fn cell_alias(&self, cell: &Path, alias: &str) -> anyhow::Result<PathBuf> {
+        let mut aliases = self.aliases.lock();
+        if !aliases.contains_key(cell) {
+            aliases.insert(cell.to_owned(), audit(cell, true)?);
+        }
+        aliases[cell]
+            .get(alias)
+            .cloned()
+            .with_context(|| format!("unknown Buck2 cell alias {alias:?} in {}", cell.display()))
+    }
+
+    fn relative_import_dirs(&self) -> anyhow::Result<Vec<PathBuf>> {
+        let report: serde_json::Value =
+            serde_json::from_slice(&buck2(&self.workspace, &["audit", "settings", "--json"])?)?;
+        let value = report["sections"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|section| section["name"] == "paths")
+            .and_then(|section| section["settings"].as_array())
+            .and_then(|settings| {
+                settings
+                    .iter()
+                    .find(|setting| setting["name"] == "allow_relative_in")
+            })
+            .and_then(|setting| setting.get("value"))
+            .context("buck2 audit settings omitted paths.allow_relative_in")?;
+        let names: Option<Vec<String>> = serde_json::from_value(value.clone())?;
+        let mut dirs = Vec::new();
+        for name in names.unwrap_or_default() {
+            let (alias, dir) = name
+                .trim()
+                .split_once("//")
+                .context("invalid Buck2 relative import directory")?;
+            let alias = alias.strip_prefix('@').unwrap_or(alias);
+            let root = if alias.is_empty() {
+                self.workspace.clone()
+            } else {
+                self.cell_alias(&self.workspace, alias)?
+            };
+            ensure!(
+                dir.is_empty()
+                    || dir
+                        .split('/')
+                        .all(|part| !matches!(part, "" | "." | "..") && !part.contains('\\')),
+                "invalid Buck2 relative import directory {dir:?}"
+            );
+            let path = root.join(dir);
+            if self.cell(&path)? == root {
+                dirs.push(path);
+            }
+        }
+        Ok(dirs)
     }
 }
 

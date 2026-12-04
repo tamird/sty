@@ -495,6 +495,9 @@ impl DefaultFileLoader {
     pub(crate) fn with_buck2(mut self, cells: Arc<crate::buck2::Cells>) -> Self {
         self.configuration_inputs.write().clear();
         self.repository_roots.write().clear();
+        for name in [".bucksettings.toml", ".bucksettings.local.toml"] {
+            self.watch_manifest(&cells.workspace.join(name));
+        }
         for root in cells.roots() {
             self.repository_roots.write().insert(root.clone());
             for name in [".buckconfig", ".buckconfig.local", ".buckroot"] {
