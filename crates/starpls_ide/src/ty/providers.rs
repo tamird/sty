@@ -1119,8 +1119,7 @@ pub(super) fn raw_extra_parameters<'db>(
     }
 }
 
-/// Raw constructors make definitely supplied fields present without changing
-/// their declared value types or the provider's nominal identity.
+/// Refine fields supplied to a raw provider constructor.
 pub(super) fn call_result<'db>(
     db: &'db Database,
     call: &CheckedCall<'_, 'db>,
@@ -1131,6 +1130,45 @@ pub(super) fn call_result<'db>(
     let environment = ProgramEnvironment::from_file(call.file());
     let result = call.return_type();
     let data = result.provided_data(db, &environment)?;
+    if let Some(provider) = data.downcast_ref::<super::factory::ProviderData>() {
+        if provider.untyped_fields.is_empty() {
+            return None;
+        }
+        let callee = call
+            .expression_type(&call.call().func)?
+            .provided_data(db, &environment)?;
+        // A custom initializer and a function that returns this provider can
+        // both accept keywords unrelated to the fields they actually store.
+        let is_raw = callee == data
+            || (provider.initializer == super::factory::ProviderInitializer::None
+                && callee
+                    .downcast_ref::<ProviderKeyData>()
+                    .and_then(|key| key.constructor_data.as_ref())
+                    == Some(data));
+        if !is_raw {
+            return None;
+        }
+        let fields = provider
+            .untyped_fields
+            .iter()
+            .filter_map(|(name, source)| {
+                let CheckedArgument::Value { ty, .. } = call.argument(name) else {
+                    return None;
+                };
+                Some(ProvidedField {
+                    name: name.clone(),
+                    ty,
+                    is_required: true,
+                    source: Some(*source),
+                })
+            })
+            .collect();
+        return result.with_provided_instance_fields(
+            db,
+            fields,
+            ProvidedInstanceDisplay::ClassName,
+        );
+    }
     data.downcast_ref::<RecordDeclaration>()?;
     let Expr::Name(callee) = call.call().func.as_ref() else {
         return None;
@@ -1407,6 +1445,12 @@ mod tests {
     #[test]
     fn source_field_comments_type_provider_construction_and_target_lookup() {
         let (mut analysis, loader) = Analysis::new_for_test();
+        analysis.set_rules(
+            crate::DiagnosticRules::from_settings(
+                &[("possibly-missing-attribute".into(), "error".into())].into(),
+            )
+            .unwrap(),
+        );
         let mut fixture = Fixture::new(&mut analysis.db);
         analysis
             .set_builtin_defs(
@@ -1429,6 +1473,8 @@ Other = provider(fields={"version": "SDK version."})
         let source = fixture.add_file(&mut analysis.db, "info.bzl", declaration);
         let valid = r#"load("info.bzl", SDK="Info", Another="Other")
 sdk = SDK(version="7", names=[])
+def supplied() -> None:
+    return Another(version=None).version
 def version(target: Target) -> str:
     return target[SDK].version
 def names(target: Target) -> list[str]:
@@ -1448,6 +1494,10 @@ user = provider(fields={
         for (bad, expected) in [
             ("SDK(version=42, names=[])", "invalid-argument-type"),
             ("SDK(names=[])", "missing-argument"),
+            (
+                "def bad(t: Target) -> object: return t[Another].version",
+                "possibly-missing-attribute",
+            ),
             ("SDK(version='7', names=[1])", "invalid-argument-type"),
             ("SDK(version='7', names=[], typo=0)", "unknown-argument"),
             (

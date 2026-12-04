@@ -801,8 +801,7 @@ pub(crate) struct Documentation {
 pub(super) struct ProviderData {
     pub(super) name: Name,
     pub(super) documentation: Documentation,
-    /// None denotes an unrestricted field namespace.
-    pub(super) fields: Option<Box<[Name]>>,
+    pub(super) untyped_fields: Box<[(Name, FileRange)]>,
     pub(super) initializer: ProviderInitializer,
     pub(super) origin: FileRange,
 }
@@ -3367,6 +3366,7 @@ fn provider<'db>(
         let raw = Type::single_callable(db, signature);
         return Some(Type::heterogeneous_tuple(db, &environment, [key, raw]));
     }
+    let value_type = KnownClass::Object.to_instance(db, &environment);
     let mut fields: Vec<ProvidedField<'_>> = Vec::new();
     let mut open = false;
     let mut documentation = Documentation {
@@ -3392,8 +3392,8 @@ fn provider<'db>(
                         if !fields.iter().any(|field| field.name == name) {
                             fields.push(ProvidedField {
                                 name,
-                                ty: Type::unknown(),
-                                is_required: true,
+                                ty: value_type,
+                                is_required: false,
                                 source: Some(FileRange::new(
                                     call.file().file(db),
                                     expression.range(),
@@ -3422,8 +3422,8 @@ fn provider<'db>(
                         }
                         fields.push(ProvidedField {
                             name,
-                            ty: Type::unknown(),
-                            is_required: true,
+                            ty: value_type,
+                            is_required: false,
                             source: Some(FileRange::new(call.file().file(db), source)),
                         });
                     }
@@ -3431,7 +3431,6 @@ fn provider<'db>(
             }
         }
     }
-    let value_type = KnownClass::Object.to_instance(db, &environment);
     let mut parameters = Vec::with_capacity(fields.len());
     for field in &mut fields {
         let parameter = Parameter::keyword_only(field.name.clone());
@@ -3441,6 +3440,7 @@ fn provider<'db>(
         {
             Some(&ty) => {
                 field.ty = ty;
+                field.is_required = true;
                 parameter.with_annotated_type(ty)
             }
             // Bazel permits omitting a field or supplying any value for it.
@@ -3485,7 +3485,11 @@ fn provider<'db>(
         name: name.unwrap_or_else(|| Name::new("provider")),
         origin: FileRange::new(call.file().file(db), call.call().range()),
         documentation: documentation.clone(),
-        fields: (!open).then(|| fields.iter().map(|field| field.name.clone()).collect()),
+        untyped_fields: fields
+            .iter()
+            .filter(|field| !field.is_required)
+            .filter_map(|field| Some((field.name.clone(), field.source?)))
+            .collect(),
         initializer: match call.argument("init") {
             CheckedArgument::Value { ty, expression } => {
                 if ty.is_none(db) {
