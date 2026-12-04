@@ -193,14 +193,14 @@ export const projects = [
  },
  {
   "name": "hermetic-llvm",
-  "nextAction": "Determine how the rule declares its required CcInfo fields and discover repository-sensitive sh_binary availability; retain released and proposed dependency evidence separately.",
+  "nextAction": "Establish that the glibc input supplies an iterable of Files. Checking for direct_headers with getattr eliminated the missing-field errors but left its type as object, which Sty correctly rejects in the loop.",
   "repo": "hermeticbuild/hermetic-llvm",
   "number": 835,
   "head": "a81a02d0b3dd5b1d7c28c1ba66cb6760104ece0a",
   "draft": true,
-  "summary": "Public #835 is mechanically rebased and mergeable. Its Sty job still fails; separately qualified source and dependency comparisons remain on the personal staging branch.",
+  "summary": "Public draft a81a02d still fails its Sty check. On staged LLVM 484ccfe, Sty resolves sh_binary from the installed rules and rejects an integer in srcs.",
   "checks": "Public a81a02d: 46 successful checks and one failing Sty job (3 released-root, 31 example, 58 proposed-root errors). These results belong to the PR’s original checker pin. Separately, staged 1a621a7 on Sty 89a5b1f passes both root strict selections; its released example has 33 errors. All eight workflow selections ran, including five advisory-only example steps.",
-  "followup": "Personal pin-only staging commit 484ccfe is above 1a621a7, separate from public #835. On that staged source and Sty 89a5b1f, example strict errors are 33 with selected Skylib 1.9.0 / rules_cc 0.2.28, 29 with 0.2.29, and 8 / 4 respectively with Skylib #641 (72653c47). The override drops release-only stub registrations, so total checked files are 20 versus 15. Twenty-five coverage-test errors disappear with typed Skylib; four cc_library errors disappear with released rules_cc 0.2.29. The remaining pairs concern sh_binary and CcInfo.compilation_context.direct_headers. The actual transitioned glibc target returns 2,855 direct headers and its native test passes, but an explicitly supplied compilation context can lack that field; a universal required-field annotation would be unsound.",
+  "followup": "Sty 321c4b0 checks which rule Bazel actually exports when the installed module falls back from native.sh_binary. The example audit went from 56 errors and 870 warnings to 54 and 817. All 25 revised diagnostics were at previously flagged sites: 21 concern the sh_test rule passed to exec_test and four concern select() branches with empty and populated lists. The select experiments are held. Changing ty’s dictionary inference rejected a previously accepted Python write; a list overload still inferred Unknown; consumer annotations added an error when two valid selectors were added. On current Sty main plus both staged fixes (f0f50ef), the example’s CI options give 27 errors: 25 in the coverage test using released Skylib and two on the glibc header access. In the controlled Skylib comparison, #641 removed all 25 coverage errors. The glibc target supplies 2,855 direct headers, but a caller can supply a compilation context without that field.",
   "dependencies": [
     [
       "Skylib #641",
@@ -212,6 +212,38 @@ export const projects = [
     ]
   ],
   "evidence": [
+    {
+      "label": "Checking header presence leaves the iterable type unknown",
+      "url": "https://app.buildbuddy.io/invocation/1ef1c1dd-7a4b-4dea-936a-12933c4dc181"
+    },
+    {
+      "label": "Staged sh_binary resolution and malformed srcs control",
+      "url": "https://github.com/tamird/sty/commit/321c4b0707b749e5dee94bee09b015cb996304af"
+    },
+    {
+      "label": "Parent comparison at all 25 previously diagnosed sites",
+      "url": "https://app.buildbuddy.io/invocation/58baff24-a19e-475f-9d2f-4cfaab03d7e7"
+    },
+    {
+      "label": "Python dictionary mutation regression",
+      "url": "https://app.buildbuddy.io/invocation/6be44014-f7f6-45fe-adf7-20c12f2b6e43"
+    },
+    {
+      "label": "List overload inference",
+      "url": "https://app.buildbuddy.io/invocation/54252933-7b1d-4076-82fe-a76801d7f119"
+    },
+    {
+      "label": "Selector annotations and invalid integer control",
+      "url": "https://app.buildbuddy.io/invocation/197f1796-e5a6-4378-9d0a-794bada7d23b"
+    },
+    {
+      "label": "Integrated checker with the example’s CI options",
+      "url": "https://app.buildbuddy.io/invocation/a6a9cd6e-499c-41fa-a936-03b55178bc7c"
+    },
+    {
+      "label": "Released Skylib and #641 with identical stub settings",
+      "url": "https://app.buildbuddy.io/invocation/5f0ba526-ea75-456c-8c96-5ecd64ac207b"
+    },
     {
       "label": "Current staged fork revision; not the public PR head",
       "url": "https://github.com/tamird/hermetic-llvm/commit/1a621a753f0d9045e44d292a6eb2fc43e6fc0eca"
