@@ -3,7 +3,7 @@
   "repo": "astral-sh/ruff",
   "owner": "tamird",
   "source": "https://github.com/tamird/gvisor/blob/525e2ecb17b15d2022481fc391271c25a44bbc4b/update-status.py",
-  "checkedAt": "2026-12-03T23:55:09.090291+00:00",
+  "checkedAt": "2026-12-04T00:14:58.003336+00:00",
   "prs": [
     {
       "repo": "astral-sh/ruff",
@@ -31850,7 +31850,7 @@
       "base": "3067132bb51bfdbd37844425761ab0eb2a414c04",
       "mergeable": "CONFLICTING",
       "mergeState": "DIRTY",
-      "mergeabilityCheckedAt": "2026-12-03T23:55:09.090291+00:00",
+      "mergeabilityCheckedAt": "2026-12-04T00:14:58.003336+00:00",
       "headCommittedAt": "2026-11-21T17:51:57Z",
       "headHistoryComplete": true,
       "headIntroducedAt": null,
@@ -31936,7 +31936,7 @@
       "importPolicy": "none",
       "imports": [],
       "importsComplete": true,
-      "checkedAt": "2026-12-03T23:55:09.090291+00:00",
+      "checkedAt": "2026-12-04T00:14:58.003336+00:00",
       "reviewDecision": "REVIEW_REQUIRED",
       "approvedHead": null,
       "approvedAt": null
