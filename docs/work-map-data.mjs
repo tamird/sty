@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-04T06:28:36.968455+00:00';
+export const reviewedAt = '2026-12-04T06:44:07.904718+00:00';
 
 export const projects = [
  {
@@ -686,6 +686,37 @@ export const goals = [
 ];
 
 export const upstream = [
+{
+  "id": "syntax-range-db",
+  "ref": "prep/syntax-range-db",
+  "title": "[ty] Accept ruff_db::Db for selection and folding ranges",
+  "state": "Awaiting Tamir review",
+  "source": "4ad865961bd02ded5653c6ef51d66c7c30b2308c",
+  "summary": "Qualified two-import API change lets syntax-only selection and folding queries accept ruff_db::Db rather than requiring ty_project::Db.",
+  "qualifiedBase": "dc095a5ad962995b607be3c9629e21756ea183c8",
+  "qualifiedHead": "4ad865961bd02ded5653c6ef51d66c7c30b2308c",
+  "qualifiedCommitCount": 1,
+  "qualifiedURL": "https://github.com/tamird/ruff/commit/4ad865961bd02ded5653c6ef51d66c7c30b2308c",
+  "qualification": {
+    "summary": "Existing IDE suite, strict Clippy and hooks pass. Algorithms and notebook cell-boundary input are unchanged.",
+    "evidence": [
+      {
+        "label": "IDE suite, strict Clippy and hooks",
+        "url": "https://app.buildbuddy.io/invocation/f5f0526e-ceed-49c7-afc9-99d321179dc0"
+      }
+    ]
+  },
+  "contributorReview": {
+    "kind": "proposal",
+    "status": "pending",
+    "head": "4ad865961bd02ded5653c6ef51d66c7c30b2308c",
+    "baseHead": "dc095a5ad962995b607be3c9629e21756ea183c8",
+    "url": "https://github.com/tamird/ruff/commit/4ad865961bd02ded5653c6ef51d66c7c30b2308c",
+    "title": "Let selection and folding ranges use ruff_db::Db",
+    "summary": "Approve submitting the exact two-import selection/folding API change. Host resolution and presentation remain with callers.",
+    "body": "Approve submitting [4ad865961b](https://github.com/tamird/ruff/commit/4ad865961bd02ded5653c6ef51d66c7c30b2308c) to Ruff? This first proposal is one commit on verified personal branch `prep/syntax-range-db`, based on upstream `dc095a5ad`.\n\nSelection walks the parsed tree. Folding also reads the source text. Neither reads project settings. Sty can call both without implementing `ty_project::Db`. The two-file change imports `ruff_db::Db` for those APIs instead of `ty_project::Db`, removing the stronger database requirement without changing their algorithms.\n\n`ty_server` already supplies notebook cell boundaries. [Sty](https://github.com/tamird/sty) already calls both queries with its own database; the shared query need not own host resolution or presentation policy.\n\n[The existing IDE suite, strict Clippy and hooks pass](https://app.buildbuddy.io/invocation/f5f0526e-ceed-49c7-afc9-99d321179dc0). The native diff contains two imports (+2/−6). No new upstream PR or reply has been posted."
+  }
+},
 {
   "id": "operator-result-context",
   "ref": "prep/operator-result-context",
@@ -4078,8 +4109,8 @@ const reviewedTyWork = [
   {
     "id": "ty-editor-api",
     "title": "Reusable editor queries",
-    "state": "Requires current-upstream reconciliation",
-    "summary": "Expose reusable editor queries while keeping host resolution and presentation policy outside Python semantics.",
+    "state": "Syntax-only query proposal qualified; active signature help delivered",
+    "summary": "4ad86596 qualifies the minimal database boundary for selection and folding ranges. Separately, published Sty 89a5b1f uses the selected active overload in signature help; reusable semantic tokens, references and other host policies remain separate. The parent returned two getattr signatures without activeSignature; the candidate selects index 1 and highlights the default at parameter index 2.",
     "sources": [
       {
         "commit": "7ff920b199c5094e91de972c472abc8aee60f796",
@@ -4114,7 +4145,21 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Compare surviving source with current upstream, classify host-only policy separately, and reproduce each general improvement before preparing a qualified proposal."
+    "nextAction": "Review the exact syntax-range database proposal. Reconcile the remaining editor-query units independently; do not treat them as qualified by this two-import change.",
+    "evidence": [
+      {
+        "label": "Qualified syntax-range database proposal",
+        "url": "https://github.com/tamird/ruff/commit/4ad865961bd02ded5653c6ef51d66c7c30b2308c"
+      },
+      {
+        "label": "Published active-overload signature help",
+        "url": "https://github.com/tamird/sty/commit/89a5b1fddbf85f941fc660f9a39bd9b78f6ec471"
+      },
+      {
+        "label": "Actual stdio overload selection and ten Sty test targets",
+        "url": "https://app.buildbuddy.io/invocation/e4ec3fb5-47c8-4123-95ed-8e865d4f6741"
+      }
+    ]
   },
   {
     "id": "ty-diagnostic-policy",
