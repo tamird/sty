@@ -2,7 +2,7 @@
   "schema": 1,
   "repo": "astral-sh/ruff",
   "owner": "tamird",
-  "registryDate": "2026-12-04T12:20:29.507116+00:00",
+  "registryDate": "2026-12-04T13:26:41.174751+00:00",
   "checkedAt": "2026-12-04T07:33:39.809927+00:00",
   "repositories": {
     "astral-sh/ruff": "none",
@@ -19,7 +19,8 @@
     "bazelbuild/rules_java": "none",
     "bazelbuild/starlark": "none",
     "tamird/sty": "none",
-    "meta/starlark-rust": "none"
+    "meta/starlark-rust": "none",
+    "meta/buck2": "none"
   },
   "prs": [
     {
