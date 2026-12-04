@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-04T01:32:48.926917+00:00';
+export const reviewedAt = '2026-12-04T01:55:08.822086+00:00';
 
 export const projects = [
  {"name": "Bazel Skylib", "nextAction": "Prepare the qualified contribution for maintainer review.", "repo": "bazelbuild/bazel-skylib", "number": 641, "head": "72653c47516d08d74c05df23288b0d478b7e55d5", "draft": true, "summary": "Helper, collection, partial, provider and rule contracts.", "checks": "RBE bb64d86f: 88 root files pass with two warnings; five Gazelle files pass cleanly.", "followup": "The qualified bb64d86f workflow update is published. Public CI and review observations are recorded separately.", "dependencies": [["Skylib #643", "https://github.com/bazelbuild/bazel-skylib/pull/643"], ["Skylib #647", "https://github.com/bazelbuild/bazel-skylib/pull/647"], ["Skylib #644", "https://github.com/bazelbuild/bazel-skylib/pull/644"]], "evidence": [{"label": "bb64d86f workflow qualification", "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"}, {"label": "Published pin-only update", "url": "https://github.com/tamird/bazel-skylib/commit/72653c47516d08d74c05df23288b0d478b7e55d5"}, {"label": "Historical 14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Earlier published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -2062,10 +2062,15 @@ export const bazelFeedback = [
   {
     "number": 32086,
     "title": "Allow AnalysisTestResultInfo as an annotation type",
-    "summary": "The native checker rejects the public analysis-test result constructor as a type.",
+    "summary": "AnalysisTestResultInfo annotation support differs between the two verified Bazel versions: the original reproduction succeeds on 11.0.0-pre.20261117.1 and still fails on 10.0.0rc4.",
     "state": "open",
     "updatedAt": "2026-11-02T22:51:48Z",
-    "nextAction": "Retest the published reproduction on current Bazel before proposing follow-up feedback."
+    "nextAction": "Track released Bazel support for the behavior verified on the 11 prerelease.",
+    "retest": {
+      "label": "Exact original reproduction and bad-return control on two Bazel versions",
+      "summary": "On Bazel 11.0.0-pre.20261117.1 the original annotation succeeds and an incorrect return is rejected. Bazel 10.0.0rc4 retains the original symbol diagnostic.",
+      "url": "https://app.buildbuddy.io/invocation/639689ed-4cc4-4561-b1cd-7ccf3c66db3b"
+    }
   },
   {
     "number": 32085,
@@ -2078,10 +2083,37 @@ export const bazelFeedback = [
   {
     "number": 32059,
     "title": "Accept iterable OutputGroupInfo values as Collection",
-    "summary": "OutputGroupInfo iterates keys and is accepted by native visibility but rejected at a Collection annotation. Starlark #318 already merged the collection distinction.",
+    "summary": "OutputGroupInfo iteration works, but both retested Bazel versions reject its use at a Collection annotation. Gerrit 389330 proposes the distinct Iterable[str] classification; Bazel’s classification differs from Sty’s structural Collection acceptance.",
     "state": "open",
     "updatedAt": "2026-10-25T16:00:36Z",
-    "nextAction": "Retest the published reproduction on current Bazel before proposing follow-up feedback."
+    "nextAction": "After Gerrit 389330 lands, retest Iterable[str] and the negative Iterable[int] case. Align Sty’s public annotation availability, completion and .bzl/.bzli fixtures with supported Bazel behavior, retaining iteration-as-str and native length/index/membership coverage.",
+    "retest": {
+      "label": "Native OutputGroupInfo controls on Bazel 10.0.0rc4 and 11.0.0-pre.20261117.1",
+      "summary": "Both versions accept native visibility use and a loop, reject the Collection call, accept the tuple control and lack Iterable. The spec permits application-defined structures; supporting the required Collection operations does not force the host to classify every such structure as Collection. Gerrit 389330 proposes Iterable[str] for OutputGroupInfo, with positive Iterable[str] and negative Iterable[int] cases. Sty currently excludes Iterable from TYPING_ANNOTATIONS and intentionally diagnoses it as unresolved in .bzl/.bzli fixtures; its OutputGroupInfo fixture already iterates str and rejects Collection[File].",
+      "url": "https://app.buildbuddy.io/invocation/1d47e08f-eb3e-429e-88b3-29415a58151b"
+    },
+    "evidence": [
+      {
+        "label": "Open proposal: OutputGroupInfo as Iterable[str]",
+        "url": "https://bazel-review.googlesource.com/c/bazel/+/389330"
+      },
+      {
+        "label": "Language specification: collection types and application-defined structures",
+        "url": "https://github.com/bazelbuild/starlark/blob/master/spec.md#collection-types"
+      },
+      {
+        "label": "Sty public annotation availability",
+        "url": "https://github.com/tamird/sty/blob/c6a7483252700f0596315a59f2358098f31cb0de/crates/starpls_ide/src/ty/native.rs#L76"
+      },
+      {
+        "label": "Existing .bzl/.bzli unavailable-Iterable controls",
+        "url": "https://github.com/tamird/sty/blob/c6a7483252700f0596315a59f2358098f31cb0de/crates/starpls_ide/src/ty/native.rs#L3728"
+      },
+      {
+        "label": "Existing OutputGroupInfo iteration, Collection and native-operation checks",
+        "url": "https://github.com/tamird/sty/blob/c6a7483252700f0596315a59f2358098f31cb0de/crates/starpls_ide/src/ty/native.rs#L8805"
+      }
+    ]
   },
   {
     "number": 32044,
@@ -2415,8 +2447,8 @@ const reviewedTyWork = [
   {
     "id": "ty-typed-dict-key-groups",
     "title": "Group TypedDict.get keys without losing literals",
-    "state": "Submitted upstream",
-    "summary": "Tamir approved exact 5d2628cbb, submitted as Ruff #30897. The TypedDict.get correction groups keys only within one declared value-type and requiredness group; mixed groups keep existing fallback behavior.",
+    "state": "Concluded: integrated by backport",
+    "summary": "Canonical Ruff pin 0f49c308 descends from 8d39f330dd, which backported the upstream filter, fixture and benchmark. Its grouping matches Ruff #30897, merged December 2 as d68383b0fd444f0be6e85db6b219934304bceedc. This item is integrated; no specific pin update or further fork reconciliation is needed.",
     "sources": [
       {
         "commit": "dfe98a7daef8d3e8076f20e55ece2f4a98769331",
@@ -2434,7 +2466,7 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Reconcile the fork with the outcome of upstream PR #30897 after review and merge.",
+    "nextAction": "",
     "evidence": [
       {
         "label": "Reviewed implementation",
@@ -2447,8 +2479,29 @@ const reviewedTyWork = [
       {
         "label": "Submitted upstream PR #30897",
         "url": "https://github.com/astral-sh/ruff/pull/30897"
+      },
+      {
+        "label": "Landed upstream merge",
+        "url": "https://github.com/astral-sh/ruff/commit/d68383b0fd444f0be6e85db6b219934304bceedc"
+      },
+      {
+        "label": "Canonical pinned fork containing the backport",
+        "url": "https://github.com/tamird/ruff/commit/0f49c308066462ef8d97c0f6d9146b8b5a4c4ec9"
+      },
+      {
+        "label": "Integrated filter, fixture and benchmark backport",
+        "url": "https://github.com/tamird/ruff/commit/8d39f330dd6871b3c96c1325ad7d41c00d77efad"
+      },
+      {
+        "label": "All ten native Sty test targets",
+        "url": "https://app.buildbuddy.io/invocation/0d8b5663-12be-43c1-bca5-b6f2ec88e6ac"
+      },
+      {
+        "label": "All 148 cases on eight actual PR heads",
+        "url": "https://app.buildbuddy.io/invocation/a98cee85-8b90-44c0-99ea-1919072d6f35"
       }
-    ]
+    ],
+    "status": "concluded"
   },
   {
   "id": "ty-typed-dict-views",

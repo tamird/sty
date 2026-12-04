@@ -116,7 +116,7 @@ export function buildRegistry({ projects, additionalProjects, upstream, goals, b
     })).concat(tyWork.map(item => ({ id: `investigation:${item.id}`, title: item.title,
       group: item.group || 'ty', ...(item.repo ? { repo: item.repo } : {}),
       ...(item.contributorReview ? { contributorReview: item.contributorReview } : {}),
-      owner: 'Agent', task: true, status: 'active', updatedAt,
+      owner: 'Agent', task: true, status: item.status || 'active', updatedAt,
       summary: `${item.state}. ${item.summary}`, nextStep: item.nextAction,
       findings: item.sources.map(source => ({ text: source.detail + (source.paths?.length ? ` — ${source.paths.join(', ')}` : ''),
         evidence: [{ label: source.commit, url: `https://github.com/tamird/ruff/commit/${source.commit}` }] }))

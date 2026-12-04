@@ -453,6 +453,12 @@ for (const item of bazelFeedback) {
   const id = `issue:bazelbuild/bazel:${item.number}`;
   const node = nodes.find(node => node.id === id);
   assert.equal(node.type, 'issue');
+  if (item.retest) {
+    assert.ok(node.summary.includes(item.retest.summary), 'Native retest findings reach the issue row');
+    assert.ok(node.evidence.some(link => link.url === item.retest.url));
+  }
+  for (const evidence of item.evidence || [])
+    assert.ok(node.evidence.some(link => link.url === evidence.url), 'Additional issue evidence remains accessible');
   const receipt = generated.snapshot.issues[id];
   assert.equal(receipt.githubState, item.state);
   assert.ok(tracker.status({ ...node, ...receipt }).startsWith(`Issue ${item.state}`));
@@ -483,7 +489,12 @@ invalidIssue.issues[`issue:bazelbuild/bazel:${bazelFeedback[0].number}`].updated
 assert.throws(() => tracker.validateSnapshot(invalidIssue, generated.registry), /Invalid issue provider/);
 for (const item of tyWork) {
   const node = nodes.find(node => node.id === `investigation:${item.id}`);
-  if (item.contributorReview?.status === 'pending') {
+  if (item.status === 'concluded') {
+    assert.equal(node.status, 'concluded');
+    assert.ok(tracker.historical(node), 'Integrated investigations leave the active work queue');
+    assert.equal(tracker.attentionReasons(node, 'tamird').length, 0);
+    assert.equal(node.contributorReview, undefined);
+  } else if (item.contributorReview?.status === 'pending') {
     assert.deepEqual(node.contributorReview, item.contributorReview);
     assert.equal(node.repo, item.repo);
     assert.equal(node.group, item.group || 'ty');
