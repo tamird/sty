@@ -50,7 +50,8 @@ async function readDraft() {
         destination.searchParams.set("body", draft.body);
       }
       source.href = destination.href;
-      source.textContent = draft.kind === "issue" ? "Open prefilled issue ↗" : "Open source ↗";
+      source.textContent = draft.kind === "issue" ? "Open prefilled issue ↗"
+        : draft.kind === "scope" && item.id.startsWith("investigation:") ? "Open qualification ↗" : "Open source ↗";
       source.hidden = false;
     }
   } catch (err) {

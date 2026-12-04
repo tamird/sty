@@ -1230,7 +1230,7 @@ function pendingDecisions(node) {
   const decisions = node.contributorReview ? [node.contributorReview] : [];
   return decisions.concat(node.additionalReviews || []).filter(decision => decision?.status === "pending" && !alreadyReviewed(node, decision) && (node.type === "branch" && decision.head === node.head
     || node.type === "pr" && decision.kind === "amendment" && !providerClosed(node) && decision.head !== node.github?.head
-    || node.type === "investigation" && node.status === "active" && ["issue", "proposal"].includes(decision.kind)
+    || node.type === "investigation" && node.status === "active" && ["issue", "proposal", "scope"].includes(decision.kind)
     || ["pr", "issue"].includes(node.type) && ["reply", "issue"].includes(decision.kind)
     || node.type === "pr" && ["scope", "review"].includes(decision.kind) && !providerClosed(node)));
 }
@@ -2025,7 +2025,9 @@ function appendContributorDecisions(parent, node, decisions) {
       const form = decision.url + "?title=" + encodeURIComponent(decision.title) + "&body=" + encodeURIComponent(decision.body);
       section.append(link("Open prefilled issue ↗", form));
     } else if (["scope", "review", "reply"].includes(decision.kind)) {
-      section.append(link(decision.kind === "reply" ? "Open original discussion ↗" : "Open original PR ↗", decision.url));
+      const label = decision.kind === "scope" && node.type === "investigation" ? "Open qualification ↗"
+        : decision.kind === "reply" ? "Open original discussion ↗" : "Open original PR ↗";
+      section.append(link(label, decision.url));
     } else {
       section.append(reviewChangeLink(node, decision));
       if (decision.kind === "amendment" || decision.kind === "proposal" && decision.body && refinementComparison(node, decision))
@@ -2620,7 +2622,10 @@ function validateRegistry(candidate, { allowRetiredExecution = false } = {}) {
         const fix = draft?.kind === "proposal" && [draft.head, draft.baseHead].every(head => /^[a-f0-9]{40}$/.test(head))
           && draft.head !== draft.baseHead && [draft.title, draft.summary, draft.body].every(nonemptyText)
           && commitLinkMatches(`${candidate.meta.owner}/${repo.split("/")[1]}`, draft.head, draft.url);
-        if (!item.group || draft?.status !== "pending" || !issue && !fix)
+        const scope = draft?.kind === "scope" && /^[a-f0-9]{40}$/.test(draft.head)
+          && [draft.title, draft.summary, draft.body].every(nonemptyText)
+          && item.evidence.some(evidence => evidence.url === draft.url);
+        if (!item.group || draft?.status !== "pending" || !issue && !fix && !scope)
           throw new Error(`Invalid contributor decision for ${item.id}`);
       }
       if (item.comparisons !== undefined && (!Array.isArray(item.comparisons) || !item.comparisons.every(comparison => comparison &&
