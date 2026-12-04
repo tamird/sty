@@ -859,6 +859,7 @@ pub(super) enum BuiltinFunction {
     UseExtension,
     UseRepositoryRule,
     Buck2Field,
+    Buck2Enum,
     Buck2Record,
     KeywordRecord(KeywordRecord),
     KeywordRecordGetattr(KeywordRecord),
@@ -962,6 +963,7 @@ pub(super) fn declaration<'db>(
         return None;
     }
     Some(match function.name.as_str() {
+        "enum" if path.as_str() == "starpls-native:standard.pyi" => BuiltinFunction::Buck2Enum,
         "field" if path.as_str() == "starpls-native:standard.pyi" => BuiltinFunction::Buck2Field,
         "record" if path.as_str() == "starpls-native:standard.pyi" => BuiltinFunction::Buck2Record,
         "existing_rules" => BuiltinFunction::ExistingRules,
@@ -1050,6 +1052,7 @@ pub(super) fn result<'db>(
             }
             refined
         }
+        BuiltinFunction::Buck2Enum => buck2_enum(db, call),
         BuiltinFunction::Buck2Record => buck2_record(db, call, diagnostics),
         BuiltinFunction::KeywordRecord(record) => keyword_record(db, call, record),
         BuiltinFunction::Select => selector(db, call),
@@ -3344,6 +3347,109 @@ fn buck2_field_error(
         Span::from(call.file().file(db)).with_range(expression.range()),
     ));
     diagnostic
+}
+
+/// At module scope, a fresh list can be expanded before anything else gets a chance to change it.
+fn fresh_enum_members<'db>(
+    db: &'db Database,
+    call: &CheckedCall<'_, 'db>,
+) -> Option<Vec<Type<'db>>> {
+    let [Expr::Starred(starred)] = call.call().arguments.args.as_ref() else {
+        return None;
+    };
+    let name = &starred.value.as_name_expr()?.id;
+    call.call().func.as_name_expr()?;
+    if !call.call().arguments.keywords.is_empty() {
+        return None;
+    }
+    let parsed = ruff_db::parsed::parsed_module(db, call.file().python_file(db)).load(db);
+    let body = &parsed.syntax().body;
+    let index = body.partition_point(|stmt| stmt.end() < call.call().start());
+    let Stmt::Assign(current) = body.get(index)? else {
+        return None;
+    };
+    if current.value.range() != call.call().range() {
+        return None;
+    }
+    let Stmt::Assign(previous) = body.get(index.checked_sub(1)?)? else {
+        return None;
+    };
+    let [Expr::Name(target)] = previous.targets.as_slice() else {
+        return None;
+    };
+    if target.id != *name {
+        return None;
+    }
+    literal_sequence_elements(&previous.value)?
+        .iter()
+        .map(|expr| {
+            Some(Type::string_literal(
+                db,
+                expr.as_string_literal_expr()?.value.to_str(),
+            ))
+        })
+        .collect()
+}
+
+fn buck2_enum<'db>(db: &'db Database, call: &CheckedCall<'_, 'db>) -> Option<Type<'db>> {
+    if call.has_binding_errors() {
+        return None;
+    }
+    let environment = ProgramEnvironment::from_file(call.file());
+    let mut values = Vec::new();
+    for argument in &call.call().arguments.args {
+        if let Expr::Starred(starred) = argument {
+            if let Some(elements) = literal_sequence_elements(&starred.value) {
+                for element in elements {
+                    values.push(call.expression_type(element)?);
+                }
+            } else if let Some(members) = fresh_enum_members(db, call) {
+                values.extend(members);
+            } else {
+                let sequence = call.expression_type(&starred.value)?;
+                let (class, specialization) = sequence.class_specialization(db, &environment)?;
+                if Type::from(class) != KnownClass::List.to_class_literal(db, &environment) {
+                    return None;
+                }
+                let [element] = specialization.types(db) else {
+                    return None;
+                };
+                values.push(*element);
+            }
+        } else {
+            values.push(call.expression_type(argument)?);
+        }
+    }
+    let value = UnionType::from_elements(db, &environment, values);
+    let export = |name| {
+        ProvidedBindingValue::Export {
+            value: None,
+            file: call.declaration()?.program_file(db),
+            name: Name::new(name),
+        }
+        .resolve_type(db)
+    };
+    let base = export("_Buck2EnumValue")?.as_class_literal()?;
+    let base = base.apply_specialization(db, |context| context.specialize(db, vec![value]));
+    let member = export("_Buck2EnumMember")?.to_instance_approximation(db, &environment)?;
+    let alternatives = match &value {
+        Type::Union(union) => union.elements(db),
+        _ => std::slice::from_ref(&value),
+    };
+    let class_members = alternatives
+        .iter()
+        .filter_map(|ty| {
+            let name = ty.string_literal_value(db)?;
+            Some((Name::new(name), member))
+        })
+        .collect();
+    ProvidedClass {
+        name: provider_name(db, call, false).unwrap_or_else(|| Name::new("enum")),
+        bases: Box::from([Type::from(base)]),
+        class_members,
+        instance_fields: ProvidedInstanceFields::default().into(),
+    }
+    .into_type_at_expression(db, call.file(), call.call().into())
 }
 
 fn buck2_record<'db>(
