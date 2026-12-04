@@ -759,7 +759,9 @@ fn registration_parameter_type<'db>(
         BuiltinFunction::BuildSetting(_) => return None,
         BuiltinFunction::TagClass | BuiltinFunction::UseExtension => return None,
         BuiltinFunction::UseRepositoryRule => return None,
-        BuiltinFunction::KeywordRecord(_) => return None,
+        BuiltinFunction::Buck2Field
+        | BuiltinFunction::Buck2Record
+        | BuiltinFunction::KeywordRecord(_) => return None,
         BuiltinFunction::KeywordRecordGetattr(_) => return None,
         BuiltinFunction::Getattr => return None,
         BuiltinFunction::Type => return None,

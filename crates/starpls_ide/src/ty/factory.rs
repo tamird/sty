@@ -42,6 +42,7 @@ use ty_python_semantic::types::DictionaryItems;
 use ty_python_semantic::types::DynamicType;
 use ty_python_semantic::types::IntersectionType;
 use ty_python_semantic::types::KnownClass;
+use ty_python_semantic::types::KnownInstanceType;
 use ty_python_semantic::types::Parameter;
 use ty_python_semantic::types::ParameterDefault;
 use ty_python_semantic::types::ParameterKind;
@@ -857,6 +858,8 @@ pub(super) enum BuiltinFunction {
     ModuleExtension,
     UseExtension,
     UseRepositoryRule,
+    Buck2Field,
+    Buck2Record,
     KeywordRecord(KeywordRecord),
     KeywordRecordGetattr(KeywordRecord),
     Getattr,
@@ -959,6 +962,8 @@ pub(super) fn declaration<'db>(
         return None;
     }
     Some(match function.name.as_str() {
+        "field" if path.as_str() == "starpls-native:standard.pyi" => BuiltinFunction::Buck2Field,
+        "record" if path.as_str() == "starpls-native:standard.pyi" => BuiltinFunction::Buck2Record,
         "existing_rules" => BuiltinFunction::ExistingRules,
         "rule" => BuiltinFunction::Rule { repository: false },
         "repository_rule" => BuiltinFunction::Rule { repository: true },
@@ -1036,6 +1041,16 @@ pub(super) fn result<'db>(
         BuiltinFunction::ModuleExtension => super::module_extension::extension(db, call),
         BuiltinFunction::UseExtension => super::module_extension::proxy(db, call),
         BuiltinFunction::UseRepositoryRule => super::repository_rule::proxy(db, call),
+        BuiltinFunction::Buck2Field => {
+            let refined = buck2_sequence_field(db, call);
+            if let Some(diagnostic) =
+                buck2_field_diagnostic(db, call, refined.unwrap_or(call.return_type()))
+            {
+                diagnostics.push(diagnostic);
+            }
+            refined
+        }
+        BuiltinFunction::Buck2Record => buck2_record(db, call, diagnostics),
         BuiltinFunction::KeywordRecord(record) => keyword_record(db, call, record),
         BuiltinFunction::Select => selector(db, call),
         BuiltinFunction::KeywordRecordGetattr(_) => None,
@@ -3183,6 +3198,224 @@ pub(super) fn attribute_value_type<'db>(
         }
         AttributeKind::OutputList => list(output()?),
     })
+}
+
+fn buck2_sequence_field<'db>(db: &'db Database, call: &CheckedCall<'_, 'db>) -> Option<Type<'db>> {
+    let CheckedArgument::Value {
+        expression: Some(expression),
+        ..
+    } = call.argument_at(0)
+    else {
+        return None;
+    };
+    if !matches!(expression, Expr::List(_) | Expr::Tuple(_)) {
+        return None;
+    }
+    let env = ProgramEnvironment::from_file(call.file());
+    let field = buck2_literal_type(db, call, expression, &env)?;
+    let (class, spec) = call.return_type().class_specialization(db, &env)?;
+    let [_, default] = spec.types(db) else {
+        return None;
+    };
+    let class = Type::from(class).as_class_literal()?;
+    Type::from(class.apply_specialization(db, |cx| cx.specialize(db, vec![field, *default])))
+        .to_instance_approximation(db, &env)
+}
+
+fn buck2_literal_type<'db>(
+    db: &'db Database,
+    call: &CheckedCall<'_, 'db>,
+    expr: &Expr,
+    env: &ProgramEnvironment<'db>,
+) -> Option<Type<'db>> {
+    let members = match expr {
+        Expr::List(list) if list.elts.len() >= 2 => &list.elts,
+        Expr::Tuple(tuple) => &tuple.elts,
+        Expr::BinOp(binary)
+            if binary.op == ruff_python_ast::Operator::BitOr
+                && matches!(
+                    call.expression_type(expr)?,
+                    Type::KnownInstance(KnownInstanceType::UnionType(_))
+                ) =>
+        {
+            return Some(UnionType::from_elements(
+                db,
+                env,
+                [
+                    buck2_literal_type(db, call, &binary.left, env)?,
+                    buck2_literal_type(db, call, &binary.right, env)?,
+                ],
+            ));
+        }
+        _ => {
+            let value = call.expression_type(expr)?;
+            return if value.is_none(db) {
+                Some(value)
+            } else {
+                value.to_instance_approximation(db, env)
+            };
+        }
+    };
+    let types: Option<Vec<_>> = members
+        .iter()
+        .map(|item| buck2_literal_type(db, call, item, env))
+        .collect();
+    Some(if matches!(expr, Expr::Tuple(_)) {
+        Type::heterogeneous_tuple(db, env, types?)
+    } else {
+        UnionType::from_elements(db, env, types?)
+    })
+}
+
+fn invalid_buck2_field_form(expr: &Expr) -> Option<(&Expr, &'static str)> {
+    let elements = match expr {
+        Expr::StringLiteral(_) => {
+            return Some((expr, "A string does not denote a Buck2 field type"))
+        }
+        Expr::List(list)
+            if list.elts.len() < 2 && !list.elts.iter().any(|e| matches!(e, Expr::Starred(_))) =>
+        {
+            return Some((
+                expr,
+                "A list used as a Buck2 field type needs at least two alternatives",
+            ))
+        }
+        Expr::List(list) => &list.elts,
+        Expr::Tuple(tuple) => &tuple.elts,
+        _ => return None,
+    };
+    elements.iter().find_map(invalid_buck2_field_form)
+}
+
+fn buck2_field_diagnostic<'db>(
+    db: &'db Database,
+    call: &CheckedCall<'_, 'db>,
+    result: Type<'db>,
+) -> Option<Diagnostic> {
+    let environment = ProgramEnvironment::from_file(call.file());
+    let CheckedArgument::Value {
+        expression: Some(form),
+        ..
+    } = call.argument_at(0)
+    else {
+        return None;
+    };
+    let (expression, message) = if let Some((expr, reason)) = invalid_buck2_field_form(form) {
+        (expr, reason.to_owned())
+    } else {
+        let CheckedArgument::Value {
+            ty: default,
+            expression: Some(expr),
+        } = call.argument("default")
+        else {
+            return None;
+        };
+        let (_, specialization) = result.class_specialization(db, &environment)?;
+        let [expected, _] = specialization.types(db) else {
+            return None;
+        };
+        if default.is_assignable_to(db, &environment, *expected) {
+            return None;
+        }
+        (
+            expr,
+            format!(
+                "Field default has type `{}`, expected `{}`",
+                default.display(db, &environment),
+                expected.display(db, &environment)
+            ),
+        )
+    };
+    Some(buck2_field_error(db, call, expression, message))
+}
+
+fn buck2_field_error(
+    db: &Database,
+    call: &CheckedCall<'_, '_>,
+    expression: &Expr,
+    message: String,
+) -> Diagnostic {
+    let mut diagnostic = Diagnostic::new(
+        DiagnosticId::Lint(ruff_db::diagnostic::LintName::of("invalid-argument-type")),
+        Severity::Error,
+        message,
+    );
+    diagnostic.annotate(Annotation::primary(
+        Span::from(call.file().file(db)).with_range(expression.range()),
+    ));
+    diagnostic
+}
+
+fn buck2_record<'db>(
+    db: &'db Database,
+    call: &CheckedCall<'_, 'db>,
+    diagnostics: &mut Vec<Diagnostic>,
+) -> Option<Type<'db>> {
+    let environment = ProgramEnvironment::from_file(call.file());
+    let descriptor = ProvidedBindingValue::Export {
+        value: None,
+        file: call.declaration()?.program_file(db),
+        name: Name::new("_Buck2Field"),
+    }
+    .resolve_type(db)?;
+    let mut parameters = vec![Parameter::positional_only(Some(Name::new("self")))];
+    let mut fields = Vec::new();
+    for keyword in &call.call().arguments.keywords {
+        let name = keyword.arg.as_ref()?;
+        let value = call.expression_type(&keyword.value)?;
+        let (ty, has_default) = match value.class_specialization(db, &environment) {
+            Some((class, specialization)) if Type::from(class) == descriptor => {
+                let [ty, has_default] = specialization.types(db) else {
+                    return None;
+                };
+                (*ty, has_default.as_bool_literal()?)
+            }
+            _ => {
+                if let Some((expr, reason)) = invalid_buck2_field_form(&keyword.value) {
+                    diagnostics.push(buck2_field_error(db, call, expr, reason.to_owned()));
+                    return None;
+                }
+                (
+                    buck2_literal_type(db, call, &keyword.value, &environment)
+                        .unwrap_or_else(Type::unknown),
+                    matches!(value, Type::Dynamic(_)),
+                )
+            }
+        };
+        let source = FileRange::new(call.file().file(db), name.range());
+        let parameter = Parameter::keyword_only(name.id.clone())
+            .with_annotated_type(ty)
+            .with_source_range(source);
+        parameters.push(if has_default {
+            parameter.with_default_type(ty)
+        } else {
+            parameter
+        });
+        fields.push(ProvidedField {
+            name: name.id.clone(),
+            ty,
+            is_required: true,
+            source: Some(source),
+        });
+    }
+    let init = Signature::new(
+        Parameters::standard(parameters),
+        Type::none(db, &environment),
+    );
+    ProvidedClass {
+        name: provider_name(db, call, false).unwrap_or_else(|| Name::new("record")),
+        bases: Box::default(),
+        class_members: Box::from([(
+            Name::new("__init__"),
+            Type::function_like_callable(db, init),
+        )]),
+        instance_fields: ProvidedInstanceFields {
+            fields: fields.into(),
+            ..Default::default()
+        }
+        .into(),
+    }
+    .into_type_at_expression(db, call.file(), call.call().into())
 }
 
 fn keyword_record<'db>(

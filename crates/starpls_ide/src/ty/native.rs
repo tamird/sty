@@ -46,15 +46,7 @@ const IMMUTABLE_ATOMS: [&str; 4] = ["Label", "File", "DottedVersion", "depset"];
 
 const STANDARD_PATH: &str = "starpls-native:standard.pyi";
 const BAZEL_PATH: &str = "starpls-native:bazel.pyi";
-// Buck2 registers these in every Starlark environment. The evaluator checks
-// for a buildfile context when the function is called, including from macros.
-pub(super) const BUCK2_FUNCTIONS: &[(&str, &str)] = &[
-    (
-        "glob",
-        "(include: _Buck2Patterns, *, exclude: _Buck2Patterns = ...) -> _builtins.list[_builtins.str]",
-    ),
-    ("oncall", "(name: _builtins.str, /) -> None"),
-];
+pub(super) const BUCK2_FUNCTIONS: &[&str] = &["glob", "oncall", "record", "field"];
 const STORED_GLOB: &str = "_starpls_native_stored_glob";
 const GROUP_TARGET_PROVIDER_BOUND_NAME: &str = "_starpls_group_target_provider_bound";
 const GROUP_TARGET_PROVIDER_BOUND: &str = "_starpls_types.DefaultInfo[_starpls_types.depset[_starpls_types.File], None] | _starpls_types.PackageSpecificationInfo";
@@ -2425,13 +2417,28 @@ class _LegacyProviderInstance(_starpls_types.ProviderInstance):
     output.push('\n');
     output.push_str(include_str!("starlark.pyi"));
     if dialect == Dialect::Standard {
-        writeln!(
-            output,
-            "_Buck2Patterns = _builtins.list[_builtins.str] | _builtins.tuple[_builtins.str, ...]"
-        )?;
-        for (name, signature) in BUCK2_FUNCTIONS {
-            writeln!(output, "def {name}{signature}: ...")?;
-        }
+        output.push_str(
+            r#"
+import typing_extensions as _buck2_typing
+
+_Buck2Patterns = _builtins.list[_builtins.str] | _builtins.tuple[_builtins.str, ...]
+
+def glob(include: _Buck2Patterns, *, exclude: _Buck2Patterns = ...) -> _builtins.list[_builtins.str]: ...
+def oncall(name: _builtins.str, /) -> None: ...
+def record(**fields: _builtins.object) -> _starpls_unknown: ...
+
+class _Buck2Field[T, HasDefault]: ...
+_Buck2SequenceForm = _builtins.list[_typing.Any] | _builtins.tuple[_builtins.object, ...]
+@_typing.overload
+def field(typ: _Buck2SequenceForm, /) -> _Buck2Field[_starpls_unknown, _typing.Literal[False]]: ...
+@_typing.overload
+def field(typ: _Buck2SequenceForm, /, default: _builtins.object) -> _Buck2Field[_starpls_unknown, _typing.Literal[True]]: ...
+@_typing.overload
+def field[T](typ: _buck2_typing.TypeForm[T], /) -> _Buck2Field[T, _typing.Literal[False]]: ...
+@_typing.overload
+def field[T](typ: _buck2_typing.TypeForm[T], /, default: _builtins.object) -> _Buck2Field[T, _typing.Literal[True]]: ...
+"#,
+        );
     }
     let stack_trace = if dialect == Dialect::Bazel
         && builtins.global.iter().any(|value| {
