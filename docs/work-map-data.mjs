@@ -193,14 +193,14 @@ export const projects = [
  },
  {
    "name": "hermetic-llvm",
-   "nextAction": "Check the factory body against a signature that relates its callback to its attrs argument. Staged Sty already checks that relationship at the LLVM registration.",
+   "nextAction": "Relate the callback’s required fields to the caller’s attribute names inside Skylib’s factory. Sty already preserves a declared field’s generic type through the dictionary copy and writes.",
    "repo": "hermeticbuild/hermetic-llvm",
    "number": 835,
    "head": "a81a02d0b3dd5b1d7c28c1ba66cb6760104ece0a",
    "draft": true,
-   "summary": "Public draft a81a02d still fails its Sty check. Personal staging c543ced keeps rules_cc 0.2.28 and checks the four header_order calls against the cc_library rule selected by that release. Both native analysis tests pass.",
-   "checks": "Public a81a02d: 46 successful checks and one failing Sty job (3 released-root, 31 example, 58 proposed-root errors). These results belong to the PR’s original checker pin. At staged c543ced on its pinned Sty f0f50ef, seven of eight workflow selections pass. The released-root selection has one error at the Skylib callback registration. The rules_cc example passes with 762 warnings.",
-   "followup": "With rules_cc 0.2.29, LLVM and rules_cc both register coverage_enabled. Bazel rejects the toolchain before the coverage test runs. On 0.2.28, the compatibility proxy supplies the rule signature. The released example passes and changing srcs to an integer produces an error at the call. Staged LLVM d9af55a verifies Skylib’s list[Action] return; one released-root error remains at rule(impl, attrs=attrs). With the staged workflow pin, a string attribute supplied to a callback expecting a Boolean passes Sty on Skylib 1.9.0 and fails the native test. Sty 0104ae3 accepts the valid registration and diagnoses the wrong attribute at the callback on line 56. Sty 4df1e4f catches that mistake with Skylib #641’s single-return factory. The 1.9.0 implementation copies and edits attrs before registration. Sty 321c4b0 resolves sh_binary using the installed module and rejects an integer in srcs. Its audit changed the wording at 25 previously flagged call sites: 21 sh_test arguments to exec_test and four select() calls. The select experiments are held: the ty change rejected a valid Python write, the list overload still inferred Unknown, and consumer annotations rejected valid selector addition. Separately staged Sty 52f0274 checks the named attrs argument when the factory copies it on entry; the matched named-attrs control is recorded below. This is agent-owned checker work, not a public #835 amendment or a new approval.",
+   "summary": "Public draft a81a02d still fails its Sty check. Personal staging 1de3ace pins Sty adf46fe and keeps rules_cc 0.2.28. Both native analysis tests passed before this workflow-only pin update.",
+   "checks": "Public a81a02d: 46 successful checks and one failing Sty job (3 released-root, 31 example, 58 proposed-root errors). On staging 1de3ace, seven of eight selections pass. The rules_cc example passes with 762 warnings. The released root reports one error at Skylib’s rule(impl, attrs=attrs).",
+   "followup": "Pinned Sty rejects a string attribute supplied to the Boolean coverage callback, including through a local factory alias. Broadening the callback to bare ctx or restricting it to target_under_test clears the factory-body error but rejects three valid LLVM registrations. The cc_library calls use the rule selected by rules_cc 0.2.28; 0.2.29 conflicts with LLVM’s coverage_enabled feature. Sty 321c4b0 resolves sh_binary from the installed module. Its audit changed the wording at 25 previously flagged sites (21 sh_test arguments to exec_test and four select() calls). The select experiments remain held because the ty change rejected a valid Python write, the list overload still inferred Unknown, and consumer annotations rejected valid selector addition.",
    "dependencies": [
      [
        "Skylib #641",
@@ -212,6 +212,18 @@ export const projects = [
      ]
    ],
    "evidence": [
+     {
+       "label": "Eight selections at the staged LLVM pin",
+       "url": "https://app.buildbuddy.io/invocation/bc927743-6ebd-4f3c-a4b2-3606528f807f"
+     },
+     {
+       "label": "Three callback declarations against the factory and LLVM callers",
+       "url": "https://app.buildbuddy.io/invocation/518702da-9a82-4234-8daa-526e7be80002"
+     },
+     {
+       "label": "Generic attribute types through factory writes",
+       "url": "https://app.buildbuddy.io/invocation/ed052532-7275-43e8-bf8f-437da55d9130"
+     },
      {
        "label": "Released Skylib callback on Sty 0104ae3: valid and invalid registrations",
        "url": "https://app.buildbuddy.io/invocation/a611d661-79fd-4390-9bc4-fd39ad6e5059"
