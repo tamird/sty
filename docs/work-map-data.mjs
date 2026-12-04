@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-04T08:38:43.280105+00:00';
+export const reviewedAt = '2026-12-04T11:48:00.974035+00:00';
 
 export const projects = [
  {
@@ -192,124 +192,224 @@ export const projects = [
    }
  },
  {
-  "name": "hermetic-llvm",
-  "nextAction": "Determine how the rule declares its required CcInfo fields and discover repository-sensitive sh_binary availability; retain released and proposed dependency evidence separately.",
-  "repo": "hermeticbuild/hermetic-llvm",
-  "number": 835,
-  "head": "a81a02d0b3dd5b1d7c28c1ba66cb6760104ece0a",
-  "draft": true,
-  "summary": "Public #835 is mechanically rebased and mergeable. Its Sty job still fails; separately qualified source and dependency comparisons remain on the personal staging branch.",
-  "checks": "Public a81a02d: 46 successful checks and one failing Sty job (3 released-root, 31 example, 58 proposed-root errors). These results belong to the PR’s original checker pin. Separately, staged 1a621a7 on Sty 89a5b1f passes both root strict selections; its released example has 33 errors. All eight workflow selections ran, including five advisory-only example steps.",
-  "followup": "Personal pin-only staging commit 484ccfe is above 1a621a7, separate from public #835. On that staged source and Sty 89a5b1f, example strict errors are 33 with selected Skylib 1.9.0 / rules_cc 0.2.28, 29 with 0.2.29, and 8 / 4 respectively with Skylib #641 (72653c47). The override drops release-only stub registrations, so total checked files are 20 versus 15. Twenty-five coverage-test errors disappear with typed Skylib; four cc_library errors disappear with released rules_cc 0.2.29. The remaining pairs concern sh_binary and CcInfo.compilation_context.direct_headers. The actual transitioned glibc target returns 2,855 direct headers and its native test passes, but an explicitly supplied compilation context can lack that field; a universal required-field annotation would be unsound.",
-  "dependencies": [
-    [
-      "Skylib #641",
-      "https://github.com/bazelbuild/bazel-skylib/pull/641"
-    ],
-    [
-      "rules_cc #940",
-      "https://github.com/bazelbuild/rules_cc/pull/940"
-    ]
-  ],
-  "evidence": [
-    {
-      "label": "Current staged fork revision; not the public PR head",
-      "url": "https://github.com/tamird/hermetic-llvm/commit/1a621a753f0d9045e44d292a6eb2fc43e6fc0eca"
-    },
-    {
-      "label": "Qualified fork-only source",
-      "url": "https://github.com/tamird/hermetic-llvm/commit/04e6c993213d6fd945747b35d1348f1aafd93bab"
-    },
-    {
-      "label": "Released/proposed root checks and actual native directory caller",
-      "url": "https://app.buildbuddy.io/invocation/5ac67927-5065-4014-9249-3116778d175b"
-    },
-    {
-      "label": "Corrected example contexts: only six header_order errors remain",
-      "url": "https://app.buildbuddy.io/invocation/05bd990b-91cc-4603-b2d6-c0d30025793e"
-    },
-    {
-      "label": "Four real FDO and LLVM coverage tests",
-      "url": "https://app.buildbuddy.io/invocation/5f6957a5-15bf-4761-97f7-b5c8d985c169"
-    },
-    {
-      "label": "Released versus actual Skylib #641 example comparison",
-      "url": "https://app.buildbuddy.io/invocation/26960f0b-5455-492a-ba1c-c75d0a0e7dbf"
-    },
-    {
-      "label": "Historical public workflow qualification",
-      "url": "https://app.buildbuddy.io/invocation/dd978d27-6ff9-436d-8925-6e9e5afc8737"
-    },
-    {
-      "label": "Historical proposed-dependency example: six remaining header_order errors",
-      "url": "https://app.buildbuddy.io/invocation/cf2b9285-1a71-4b0d-9892-9597a057de73"
-    },
-    {
-      "label": "Repository-sensitive native sh_binary binding",
-      "url": "https://app.buildbuddy.io/invocation/41369a4a-802f-4ecc-8b63-62a6c5d21c6a"
-    },
-    {
-      "label": "Identical build-language metadata despite repository-specific autoload",
-      "url": "https://app.buildbuddy.io/invocation/1af6b439-fb84-4dba-8004-0c156d2dc59a"
-    },
-    {
-      "label": "Published attr.license semantics fix",
-      "url": "https://github.com/tamird/sty/commit/2a68ef824732311b8d58862939e8343a6b698034"
-    },
-    {
-      "label": "Published checker: all native tests",
-      "url": "https://app.buildbuddy.io/invocation/0d8b5663-12be-43c1-bca5-b6f2ec88e6ac"
-    },
-    {
-      "label": "Held fallback factory change: actual LLVM controls",
-      "url": "https://app.buildbuddy.io/invocation/230baf22-2e5a-47d8-a17f-68b994c10a9e"
-    },
-    {
-      "label": "Published 2a68ef8: saved LLVM diagnostics; outer assertion mismatch",
-      "url": "https://app.buildbuddy.io/invocation/7680d386-4173-4d2f-929f-74cea053b8c4"
-    },
-    {
-      "label": "Published mechanical rebase; public draft",
-      "url": "https://github.com/tamird/hermetic-llvm/commit/a81a02d0b3dd5b1d7c28c1ba66cb6760104ece0a"
-    },
-    {
-      "label": "Personal pin-only staging; not public PR head",
-      "url": "https://github.com/tamird/hermetic-llvm/commit/484ccfe296d2c763e414538aca866426bfe499b4"
-    },
-    {
-      "label": "All eight staged workflow selections; released/proposed root strict pass",
-      "url": "https://app.buildbuddy.io/invocation/801b06ab-30d8-4727-8aef-5c1b6ded9c3e"
-    },
-    {
-      "label": "Released/typed Skylib and rules_cc example matrix",
-      "url": "https://app.buildbuddy.io/invocation/83a15d21-bab8-4ca4-973f-7781761de866"
-    },
-    {
-      "label": "Only the released rules_cc 0.2.29 comparison is valid",
-      "url": "https://app.buildbuddy.io/invocation/3b538ebf-c40e-402a-ab72-99b75809a8a8"
-    },
-    {
-      "label": "Isolated initializer annotation leaves the same four errors",
-      "url": "https://app.buildbuddy.io/invocation/6b1d67c6-33a6-4dd2-8a04-17f2f8b6fd96"
-    },
-    {
-      "label": "Actual staged rules_cc dependency leaves the same four errors",
-      "url": "https://app.buildbuddy.io/invocation/7772a106-1e52-4b8b-adc5-c1a70dbc1abd"
-    },
-    {
-      "label": "Native default and explicitly supplied CcInfo contexts differ",
-      "url": "https://app.buildbuddy.io/invocation/49c0e9e3-e651-4ba9-b555-3a9184b5684b"
-    },
-    {
-      "label": "Configured glibc target: native test passes, 2,855 direct headers",
-      "url": "https://app.buildbuddy.io/invocation/a2d6df72-9d6c-4f9c-ae73-b4cf12702387"
-    },
-    {
-      "label": "Released cc_library rejects malformed srcs at the same caller",
-      "url": "https://app.buildbuddy.io/invocation/61a8167f-27b5-489a-bc30-5e834345b17e"
-    }
-  ]
-},
+   "name": "hermetic-llvm",
+   "nextAction": "Check the factory body against a signature that relates its callback to its attrs argument. Staged Sty already checks that relationship at the LLVM registration.",
+   "repo": "hermeticbuild/hermetic-llvm",
+   "number": 835,
+   "head": "a81a02d0b3dd5b1d7c28c1ba66cb6760104ece0a",
+   "draft": true,
+   "summary": "Public draft a81a02d still fails its Sty check. Personal staging c543ced keeps rules_cc 0.2.28 and checks the four header_order calls against the cc_library rule selected by that release. Both native analysis tests pass.",
+   "checks": "Public a81a02d: 46 successful checks and one failing Sty job (3 released-root, 31 example, 58 proposed-root errors). These results belong to the PR’s original checker pin. At staged c543ced on its pinned Sty f0f50ef, seven of eight workflow selections pass. The released-root selection has one error at the Skylib callback registration. The rules_cc example passes with 762 warnings.",
+   "followup": "With rules_cc 0.2.29, LLVM and rules_cc both register coverage_enabled. Bazel rejects the toolchain before the coverage test runs. On 0.2.28, the compatibility proxy supplies the rule signature. The released example passes and changing srcs to an integer produces an error at the call. Staged LLVM d9af55a verifies Skylib’s list[Action] return; one released-root error remains at rule(impl, attrs=attrs). With the staged workflow pin, a string attribute supplied to a callback expecting a Boolean passes Sty on Skylib 1.9.0 and fails the native test. Sty 0104ae3 accepts the valid registration and diagnoses the wrong attribute at the callback on line 56. Sty 4df1e4f catches that mistake with Skylib #641’s single-return factory. The 1.9.0 implementation copies and edits attrs before registration. Sty 321c4b0 resolves sh_binary using the installed module and rejects an integer in srcs. Its audit changed the wording at 25 previously flagged call sites: 21 sh_test arguments to exec_test and four select() calls. The select experiments are held: the ty change rejected a valid Python write, the list overload still inferred Unknown, and consumer annotations rejected valid selector addition. Separately staged Sty 52f0274 checks the named attrs argument when the factory copies it on entry; the matched named-attrs control is recorded below. This is agent-owned checker work, not a public #835 amendment or a new approval.",
+   "dependencies": [
+     [
+       "Skylib #641",
+       "https://github.com/bazelbuild/bazel-skylib/pull/641"
+     ],
+     [
+       "rules_cc #940",
+       "https://github.com/bazelbuild/rules_cc/pull/940"
+     ]
+   ],
+   "evidence": [
+     {
+       "label": "Released Skylib callback on Sty 0104ae3: valid and invalid registrations",
+       "url": "https://app.buildbuddy.io/invocation/a611d661-79fd-4390-9bc4-fd39ad6e5059"
+     },
+     {
+       "label": "All eight workflow selections on c543ced",
+       "url": "https://app.buildbuddy.io/invocation/a1b16c56-d5ac-401d-bd9b-dbbb330efbeb"
+     },
+     {
+       "label": "Native coverage and glibc header tests on c543ced",
+       "url": "https://app.buildbuddy.io/invocation/a2d27b99-97db-43bb-8a6c-0deb7cc246bc"
+     },
+     {
+       "label": "cc_library accepts the example and rejects integer srcs",
+       "url": "https://app.buildbuddy.io/invocation/ade0374c-d1db-4090-bd14-f5ba8b26cbc8"
+     },
+     {
+       "label": "Restore the original rules_cc version",
+       "url": "https://github.com/tamird/hermetic-llvm/commit/507f06efe0446ec2c8949c3f3f4ceab6bb396ec3"
+     },
+     {
+       "label": "Native coverage fails on rules_cc 0.2.29",
+       "url": "https://app.buildbuddy.io/invocation/a0cc4770-62db-4b7a-bcae-36fad305622e"
+     },
+     {
+       "label": "0.2.28 passes the native test and rejects the wrong attribute",
+       "url": "https://app.buildbuddy.io/invocation/54cae0a6-44c9-41eb-9908-2703b5556572"
+     },
+     {
+       "label": "Four cc_library call sites on 0.2.28",
+       "url": "https://app.buildbuddy.io/invocation/8c3bc032-ec66-454f-893e-26fc92eb054f"
+     },
+     {
+       "label": "Released-root selection after typing the private action provider",
+       "url": "https://app.buildbuddy.io/invocation/1d5b331b-41cb-4952-b552-3ee56fe39b77"
+     },
+     {
+       "label": "Nested callback on Skylib #641: matching and mismatching attributes",
+       "url": "https://app.buildbuddy.io/invocation/fb3a84d7-fba1-4f13-be56-e5f9987dca7d"
+     },
+     {
+       "label": "Held staging branch with the release companion and checker pin",
+       "url": "https://github.com/tamird/hermetic-llvm/compare/a81a02d0b3dd5b1d7c28c1ba66cb6760104ece0a...a464f1b95840a07c705f0fd9d2eacd7fa7e83cbd"
+     },
+     {
+       "label": "All eight workflow selections with the release companion",
+       "url": "https://app.buildbuddy.io/invocation/e33b1d38-00ad-4b69-9b36-ca79d6a50c8d"
+     },
+     {
+       "label": "Release companion catches the malformed analysis-test call",
+       "url": "https://app.buildbuddy.io/invocation/16b35af4-3261-46c9-85ab-c2310f6b9e09"
+     },
+     {
+       "label": "Staged glibc header check",
+       "url": "https://github.com/tamird/hermetic-llvm/commit/f1def9733632290b4f18cdf7d2e5bb30fc36ad03"
+     },
+     {
+       "label": "Released Skylib and the native glibc test",
+       "url": "https://app.buildbuddy.io/invocation/b433182c-85c5-4d40-9219-11f3bcbf7f59"
+     },
+     {
+       "label": "Staged LLVM example with proposed Skylib",
+       "url": "https://app.buildbuddy.io/invocation/01d16171-a646-42e9-a0ad-325658d1de59"
+     },
+     {
+       "label": "Checking header presence leaves the iterable type unknown",
+       "url": "https://app.buildbuddy.io/invocation/1ef1c1dd-7a4b-4dea-936a-12933c4dc181"
+     },
+     {
+       "label": "Staged sh_binary resolution and malformed srcs control",
+       "url": "https://github.com/tamird/sty/commit/321c4b0707b749e5dee94bee09b015cb996304af"
+     },
+     {
+       "label": "Parent comparison at all 25 previously diagnosed sites",
+       "url": "https://app.buildbuddy.io/invocation/58baff24-a19e-475f-9d2f-4cfaab03d7e7"
+     },
+     {
+       "label": "Python dictionary mutation regression",
+       "url": "https://app.buildbuddy.io/invocation/6be44014-f7f6-45fe-adf7-20c12f2b6e43"
+     },
+     {
+       "label": "List overload inference",
+       "url": "https://app.buildbuddy.io/invocation/54252933-7b1d-4076-82fe-a76801d7f119"
+     },
+     {
+       "label": "Selector annotations and invalid integer control",
+       "url": "https://app.buildbuddy.io/invocation/197f1796-e5a6-4378-9d0a-794bada7d23b"
+     },
+     {
+       "label": "Integrated checker with the example’s CI options",
+       "url": "https://app.buildbuddy.io/invocation/a6a9cd6e-499c-41fa-a936-03b55178bc7c"
+     },
+     {
+       "label": "Released Skylib and #641 with identical stub settings",
+       "url": "https://app.buildbuddy.io/invocation/5f0ba526-ea75-456c-8c96-5ecd64ac207b"
+     },
+     {
+       "label": "Current staged fork revision; not the public PR head",
+       "url": "https://github.com/tamird/hermetic-llvm/commit/1a621a753f0d9045e44d292a6eb2fc43e6fc0eca"
+     },
+     {
+       "label": "Qualified fork-only source",
+       "url": "https://github.com/tamird/hermetic-llvm/commit/04e6c993213d6fd945747b35d1348f1aafd93bab"
+     },
+     {
+       "label": "Released/proposed root checks and actual native directory caller",
+       "url": "https://app.buildbuddy.io/invocation/5ac67927-5065-4014-9249-3116778d175b"
+     },
+     {
+       "label": "Corrected example contexts: only six header_order errors remain",
+       "url": "https://app.buildbuddy.io/invocation/05bd990b-91cc-4603-b2d6-c0d30025793e"
+     },
+     {
+       "label": "Four real FDO and LLVM coverage tests",
+       "url": "https://app.buildbuddy.io/invocation/5f6957a5-15bf-4761-97f7-b5c8d985c169"
+     },
+     {
+       "label": "Released versus actual Skylib #641 example comparison",
+       "url": "https://app.buildbuddy.io/invocation/26960f0b-5455-492a-ba1c-c75d0a0e7dbf"
+     },
+     {
+       "label": "Historical public workflow qualification",
+       "url": "https://app.buildbuddy.io/invocation/dd978d27-6ff9-436d-8925-6e9e5afc8737"
+     },
+     {
+       "label": "Historical proposed-dependency example: six remaining header_order errors",
+       "url": "https://app.buildbuddy.io/invocation/cf2b9285-1a71-4b0d-9892-9597a057de73"
+     },
+     {
+       "label": "Repository-sensitive native sh_binary binding",
+       "url": "https://app.buildbuddy.io/invocation/41369a4a-802f-4ecc-8b63-62a6c5d21c6a"
+     },
+     {
+       "label": "Identical build-language metadata despite repository-specific autoload",
+       "url": "https://app.buildbuddy.io/invocation/1af6b439-fb84-4dba-8004-0c156d2dc59a"
+     },
+     {
+       "label": "Published attr.license semantics fix",
+       "url": "https://github.com/tamird/sty/commit/2a68ef824732311b8d58862939e8343a6b698034"
+     },
+     {
+       "label": "Published checker: all native tests",
+       "url": "https://app.buildbuddy.io/invocation/0d8b5663-12be-43c1-bca5-b6f2ec88e6ac"
+     },
+     {
+       "label": "Held fallback factory change: actual LLVM controls",
+       "url": "https://app.buildbuddy.io/invocation/230baf22-2e5a-47d8-a17f-68b994c10a9e"
+     },
+     {
+       "label": "Published 2a68ef8: saved LLVM diagnostics; outer assertion mismatch",
+       "url": "https://app.buildbuddy.io/invocation/7680d386-4173-4d2f-929f-74cea053b8c4"
+     },
+     {
+       "label": "Published mechanical rebase; public draft",
+       "url": "https://github.com/tamird/hermetic-llvm/commit/a81a02d0b3dd5b1d7c28c1ba66cb6760104ece0a"
+     },
+     {
+       "label": "Personal pin-only staging; not public PR head",
+       "url": "https://github.com/tamird/hermetic-llvm/commit/484ccfe296d2c763e414538aca866426bfe499b4"
+     },
+     {
+       "label": "All eight staged workflow selections; released/proposed root strict pass",
+       "url": "https://app.buildbuddy.io/invocation/801b06ab-30d8-4727-8aef-5c1b6ded9c3e"
+     },
+     {
+       "label": "Released/typed Skylib and rules_cc example matrix",
+       "url": "https://app.buildbuddy.io/invocation/83a15d21-bab8-4ca4-973f-7781761de866"
+     },
+     {
+       "label": "Only the released rules_cc 0.2.29 comparison is valid",
+       "url": "https://app.buildbuddy.io/invocation/3b538ebf-c40e-402a-ab72-99b75809a8a8"
+     },
+     {
+       "label": "Isolated initializer annotation leaves the same four errors",
+       "url": "https://app.buildbuddy.io/invocation/6b1d67c6-33a6-4dd2-8a04-17f2f8b6fd96"
+     },
+     {
+       "label": "Actual staged rules_cc dependency leaves the same four errors",
+       "url": "https://app.buildbuddy.io/invocation/7772a106-1e52-4b8b-adc5-c1a70dbc1abd"
+     },
+     {
+       "label": "Native default and explicitly supplied CcInfo contexts differ",
+       "url": "https://app.buildbuddy.io/invocation/49c0e9e3-e651-4ba9-b555-3a9184b5684b"
+     },
+     {
+       "label": "Configured glibc target: native test passes, 2,855 direct headers",
+       "url": "https://app.buildbuddy.io/invocation/a2d6df72-9d6c-4f9c-ae73-b4cf12702387"
+     },
+     {
+       "label": "Released cc_library rejects malformed srcs at the same caller",
+       "url": "https://app.buildbuddy.io/invocation/61a8167f-27b5-489a-bc30-5e834345b17e"
+     },
+     {
+       "label": "Staged Sty 52f0274: named attrs copied on factory entry",
+       "url": "https://app.buildbuddy.io/invocation/9f6b775c-afc3-4f3f-b292-f8e5be900dce"
+     }
+   ]
+ },
  {
   "name": "apple_support",
   "nextAction": "Check selected lipo producer source when consumer analysis fails; obtain the toolchain type-to-implementation mapping within each execution group.",
@@ -786,6 +886,45 @@ export const goals = [
 ];
 
 export const upstream = [
+{
+  "id": "shared-overload-argument-context",
+  "ref": "prep/shared-overload-argument-context",
+  "title": "[ty] Use the shared overload context when checking an argument",
+  "state": "Awaiting Tamir review",
+  "source": "aa59eb9cf6014801471555316f4d44fb40381428",
+  "summary": "Qualified Python fix restores the missing-attribute diagnostic for an int lambda parameter that every matching overload agrees on.",
+  "qualifiedBase": "e88203b8bd50cd90c9909fa1179a928bd56b8352",
+  "qualifiedHead": "aa59eb9cf6014801471555316f4d44fb40381428",
+  "qualifiedCommitCount": 1,
+  "qualifiedURL": "https://github.com/tamird/ruff/commit/aa59eb9cf6014801471555316f4d44fb40381428",
+  "qualification": {
+    "summary": "Exact final core, semantic and IDE units, full Markdown tests, strict Clippy and hooks pass. Separate controls cover distinct ParamSpec keys, both receiver orders, one missing-attribute diagnostic and differing callback contexts.",
+    "evidence": [
+      {
+        "label": "Focused and broad Markdown tests",
+        "url": "https://app.buildbuddy.io/invocation/df2f07d9-f081-4d38-8a77-63d58e47de89"
+      },
+      {
+        "label": "Exact final native targets, full mdtest, strict Clippy and hooks",
+        "url": "https://app.buildbuddy.io/invocation/8b938484-7d71-44d5-8000-cf18bbfb7177"
+      },
+      {
+        "label": "Distinct ParamSpec keys, receiver orders and contextual diagnostic controls",
+        "url": "https://app.buildbuddy.io/invocation/c7baf228-a4ed-4ecd-976f-e2a8bc4ba9bd"
+      }
+    ]
+  },
+  "contributorReview": {
+    "kind": "proposal",
+    "status": "pending",
+    "head": "aa59eb9cf6014801471555316f4d44fb40381428",
+    "baseHead": "e88203b8bd50cd90c9909fa1179a928bd56b8352",
+    "url": "https://github.com/tamird/ruff/commit/aa59eb9cf6014801471555316f4d44fb40381428",
+    "title": "Submit shared overload argument-context diagnostic fix",
+    "summary": "Approve submitting the exact native commit to astral-sh/ruff. Shared overload context restores the missed lambda attribute diagnostic once.",
+    "body": "Approve submitting [aa59eb9cf6](https://github.com/tamird/ruff/commit/aa59eb9cf6014801471555316f4d44fb40381428) to `astral-sh/ruff`? This first proposal is one commit on verified personal branch `prep/shared-overload-argument-context`, based on upstream `e88203b8b`.\n\nBoth matching overloads expect a `Callable[[int], int]`, but upstream misses `value.missing` in `apply(lambda value: value.missing, x)`. Its default inference pass checks the lambda without a parameter type; the speculative passes know the type but discard their diagnostics. The candidate reports the missing attribute once.\n\nWhen every matching overload supplies the same argument context, this change checks the argument once with that context and stores its type under each overload’s lookup key. Different contexts retain the existing speculative path.\n\n[Focused and broad Markdown tests pass](https://app.buildbuddy.io/invocation/df2f07d9-f081-4d38-8a77-63d58e47de89). [Exact final core, semantic and IDE units, full Markdown tests, strict Clippy and hooks pass](https://app.buildbuddy.io/invocation/8b938484-7d71-44d5-8000-cf18bbfb7177). [Separate focused controls](https://app.buildbuddy.io/invocation/c7baf228-a4ed-4ecd-976f-e2a8bc4ba9bd) cover two distinct ParamSpec keys, both receiver orders, exactly one missing-attribute diagnostic and differing callback contexts. The unmodified parent omits the diagnostic. No performance claim is made.\n\nThe reviewed #27665 and #29553 changes leave `infer_all_argument_types` unchanged relative to their respective bases. Existing ParamSpec-union Markdown cases cover both receiver orders. This proposal addresses the concrete shared-overload missed diagnostic; other contextual callback requirements remain separate.\n\nNo upstream submission has been made."
+  }
+},
 {
   "id": "file-local-semantic-references",
   "ref": "prep/file-local-semantic-references",
@@ -4469,8 +4608,8 @@ const reviewedTyWork = [
   {
     "id": "ty-contextual-callbacks",
     "title": "Contextual lambda and callback inference",
-    "state": "Requires current-upstream reconciliation",
-    "summary": "Reconcile expected-type inference for lambdas and callbacks with current upstream inference.",
+    "state": "Shared-overload diagnostic fix qualified",
+    "summary": "Upstream misses a lambda attribute error even when all matching overloads give the parameter int. Candidate aa59eb9 checks once with their shared context and reports the error once; distinct callback-inference requirements remain separate.",
     "sources": [
       {
         "commit": "8532eec7571c63559c6401858047cef4ffb808db",
@@ -4511,7 +4650,25 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Compare surviving source with current upstream, classify host-only policy separately, and reproduce each general improvement before preparing a qualified proposal."
+    "nextAction": "Review the exact shared-overload proposal; reconcile other contextual lambda requirements separately.",
+    "evidence": [
+      {
+        "label": "Native shared-overload diagnostic proposal",
+        "url": "https://github.com/tamird/ruff/commit/aa59eb9cf6014801471555316f4d44fb40381428"
+      },
+      {
+        "label": "Focused and broad shared-overload Markdown tests",
+        "url": "https://app.buildbuddy.io/invocation/df2f07d9-f081-4d38-8a77-63d58e47de89"
+      },
+      {
+        "label": "Exact final shared-overload qualification",
+        "url": "https://app.buildbuddy.io/invocation/8b938484-7d71-44d5-8000-cf18bbfb7177"
+      },
+      {
+        "label": "Focused shared/differing-context and ParamSpec controls",
+        "url": "https://app.buildbuddy.io/invocation/c7baf228-a4ed-4ecd-976f-e2a8bc4ba9bd"
+      }
+    ]
   },
   {
     "id": "ty-return-inference",
