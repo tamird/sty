@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-04T07:39:52.766224+00:00';
+export const reviewedAt = '2026-12-04T07:50:44.207865+00:00';
 
 export const projects = [
  {
@@ -3446,75 +3446,87 @@ const reviewedTyWork = [
   }
 },
   {
-    "id": "host-buck2-loads",
-    "title": "Buck2 cell and data-module loading",
-    "state": "CLI and editor loading qualified on review branches; not main",
-    "summary": "Review-only 35c44b0 extends 1e84/d398 with stdio editor loading. Both no_prelude load jumps resolve; an unsaved glob(42) is typed. The watcher tracks project .buckconfig above the opened folder: cell remapping retargets navigation, invalid config suppresses stale resolution, and repair restores it. A native configured TARGETS.fixture navigates when the client marks it Starlark. BXL, workspace references and rename remain outside this scope; VS Code custom names need files.associations.",
-    "sources": [],
-    "nextAction": "Finish review/integration of the qualified CLI and editor candidates; retain configured parent-relative and editor feature limits.",
-    "evidence": [
-      {
-        "label": "Existing module-loader interface",
-        "url": "https://github.com/tamird/sty/blob/0e6aed3cf87fe18936ee8c36762e8085eb668af3/crates/starpls_ide/src/lib.rs#L965"
-      },
-      {
-        "label": "Buck2 cells configuration",
-        "url": "https://buck2.build/docs/concepts/buckconfig/#cells"
-      },
-      {
-        "label": "Buck2 JSON and TOML module contracts",
-        "url": "https://buck2.build/docs/users/loading_data/"
-      },
-      {
-        "label": "Actual Buck2 input fails at Bazel initialization",
-        "url": "https://app.buildbuddy.io/invocation/c2babb51-15f1-47f1-92db-08e6d148678b"
-      },
-      {
-        "label": "Native cell and alias discovery on the pinned example",
-        "url": "https://app.buildbuddy.io/invocation/c5fed1ed-dad8-41b1-b7cf-532942a6e14b"
-      },
-      {
-        "label": "Native cell-local alias data loads and same-daemon edits",
-        "url": "https://app.buildbuddy.io/invocation/53ffdd96-d0bd-4ebb-b63c-68364e01673b"
-      },
-      {
-        "label": "Earlier initial Sty Buck2 CLI probe",
-        "url": "https://app.buildbuddy.io/invocation/07795528-8030-48ee-9388-46eb9c3c3021"
-      },
-      {
-        "label": "Exact qualified CLI review commit; not main",
-        "url": "https://github.com/tamird/sty/commit/1e84a80535a8869c04fdd1f6b71577bc84551148"
-      },
-      {
-        "label": "Ten repository test targets pass",
-        "url": "https://app.buildbuddy.io/invocation/b553208b-e09d-4160-8227-1b61455c54c3"
-      },
-      {
-        "label": "Native/CLI cell, data, edit and malformed-input controls",
-        "url": "https://app.buildbuddy.io/invocation/42a413bb-c49d-45d0-9877-d80c7b36835b"
-      },
-      {
-        "label": "Qualified package-builtin follow-up clears the three diagnostics",
-        "url": "https://app.buildbuddy.io/invocation/e6511973-a063-4b19-bb25-701183fcbebc"
-      },
-      {
-        "label": "Exact editor review commit; not main",
-        "url": "https://github.com/tamird/sty/commit/35c44b0b1c545b7b62cd6b2bfb1764b7f1c56759"
-      },
-      {
-        "label": "Native/stdio editor loads, unsaved text, configuration watcher and repair",
-        "url": "https://app.buildbuddy.io/invocation/2af6ec49-c169-4737-838c-e123e29066db"
-      },
-      {
-        "label": "Editor candidate:ten repository test targets pass",
-        "url": "https://app.buildbuddy.io/invocation/80c362a3-036e-4547-8213-2430b43bb392"
-      },
-      {
-        "label": "Parent editor baseline",
-        "url": "https://app.buildbuddy.io/invocation/d5eae7cd-6fc1-4390-8088-6235bd9b3bf1"
-      }
-    ]
-  },
+  "id": "host-buck2-loads",
+  "title": "Buck2 cell and data-module loading",
+  "state": "Configured parent-relative imports qualified on review branch; not main",
+  "summary": "Review-only bcbae42 extends the qualified editor loader at 35c44b0 with configured parent-relative imports. On Buck2 2026-12-01, native Buck2 and Sty CLI accept foo/bar loading ../defs.bzl and reject foo/baz loading ../../defs.bzl with paths.allow_relative_in=[//foo]. The live editor switches target→none→target in one session as the configuration changes. Existing cell/data loading, unsaved-text checking and watcher repair evidence remains below. BXL, workspace references and rename remain outside this scope; VS Code custom names need files.associations.",
+  "sources": [],
+  "nextAction": "Review and integrate the qualified loading branch separately from the held file-role slice.",
+  "evidence": [
+    {
+      "label": "Existing module-loader interface",
+      "url": "https://github.com/tamird/sty/blob/0e6aed3cf87fe18936ee8c36762e8085eb668af3/crates/starpls_ide/src/lib.rs#L965"
+    },
+    {
+      "label": "Buck2 cells configuration",
+      "url": "https://buck2.build/docs/concepts/buckconfig/#cells"
+    },
+    {
+      "label": "Buck2 JSON and TOML module contracts",
+      "url": "https://buck2.build/docs/users/loading_data/"
+    },
+    {
+      "label": "Actual Buck2 input fails at Bazel initialization",
+      "url": "https://app.buildbuddy.io/invocation/c2babb51-15f1-47f1-92db-08e6d148678b"
+    },
+    {
+      "label": "Native cell and alias discovery on the pinned example",
+      "url": "https://app.buildbuddy.io/invocation/c5fed1ed-dad8-41b1-b7cf-532942a6e14b"
+    },
+    {
+      "label": "Native cell-local alias data loads and same-daemon edits",
+      "url": "https://app.buildbuddy.io/invocation/53ffdd96-d0bd-4ebb-b63c-68364e01673b"
+    },
+    {
+      "label": "Earlier initial Sty Buck2 CLI probe",
+      "url": "https://app.buildbuddy.io/invocation/07795528-8030-48ee-9388-46eb9c3c3021"
+    },
+    {
+      "label": "Exact qualified CLI review commit; not main",
+      "url": "https://github.com/tamird/sty/commit/1e84a80535a8869c04fdd1f6b71577bc84551148"
+    },
+    {
+      "label": "Ten repository test targets pass",
+      "url": "https://app.buildbuddy.io/invocation/b553208b-e09d-4160-8227-1b61455c54c3"
+    },
+    {
+      "label": "Native/CLI cell, data, edit and malformed-input controls",
+      "url": "https://app.buildbuddy.io/invocation/42a413bb-c49d-45d0-9877-d80c7b36835b"
+    },
+    {
+      "label": "Qualified package-builtin follow-up clears the three diagnostics",
+      "url": "https://app.buildbuddy.io/invocation/e6511973-a063-4b19-bb25-701183fcbebc"
+    },
+    {
+      "label": "Exact editor review commit; not main",
+      "url": "https://github.com/tamird/sty/commit/35c44b0b1c545b7b62cd6b2bfb1764b7f1c56759"
+    },
+    {
+      "label": "Native/stdio editor loads, unsaved text, configuration watcher and repair",
+      "url": "https://app.buildbuddy.io/invocation/2af6ec49-c169-4737-838c-e123e29066db"
+    },
+    {
+      "label": "Editor candidate:ten repository test targets pass",
+      "url": "https://app.buildbuddy.io/invocation/80c362a3-036e-4547-8213-2430b43bb392"
+    },
+    {
+      "label": "Parent editor baseline",
+      "url": "https://app.buildbuddy.io/invocation/d5eae7cd-6fc1-4390-8088-6235bd9b3bf1"
+    },
+    {
+      "label": "Qualified parent-relative loading commit; not main",
+      "url": "https://github.com/tamird/sty/commit/bcbae42bcf0b87a387e91f2e6bc7d2bb5a0aa167"
+    },
+    {
+      "label": "Buck2 native, CLI and live editor relative-path controls",
+      "url": "https://app.buildbuddy.io/invocation/f9dd37bc-16e6-4dc9-8bf4-dbf89900e209"
+    },
+    {
+      "label": "Parent-relative loading candidate: repository suite passes",
+      "url": "https://app.buildbuddy.io/invocation/54199dc1-fe87-4a66-acdb-ee8fb527ca92"
+    }
+  ]
+},
   {
     "id": "host-buck2-type-constructors",
     "title": "Buck2 record and enum contracts",
