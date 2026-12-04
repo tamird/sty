@@ -193,14 +193,14 @@ export const projects = [
  },
  {
   "name": "hermetic-llvm",
-  "nextAction": "Qualify the staged checker and header check across the full LLVM workflow. The released Skylib analysis-test API still accounts for 25 errors in the rules_cc example.",
+  "nextAction": "Resolve two errors in the released Skylib implementation before updating #835: rule() cannot verify the callback context, and target_actions returns Any when its provider is untyped.",
   "repo": "hermeticbuild/hermetic-llvm",
   "number": 835,
   "head": "a81a02d0b3dd5b1d7c28c1ba66cb6760104ece0a",
   "draft": true,
   "summary": "Public draft a81a02d still fails its Sty check. On staged LLVM 484ccfe, Sty resolves sh_binary from the installed rules and rejects an integer in srcs.",
   "checks": "Public a81a02d: 46 successful checks and one failing Sty job (3 released-root, 31 example, 58 proposed-root errors). These results belong to the PR’s original checker pin. Separately, staged 1a621a7 on Sty 89a5b1f passes both root strict selections; its released example has 33 errors. All eight workflow selections ran, including five advisory-only example steps.",
-  "followup": "Sty 321c4b0 checks which rule Bazel actually exports when the installed module falls back from native.sh_binary. The example audit went from 56 errors and 870 warnings to 54 and 817. All 25 revised diagnostics were at previously flagged sites: 21 concern the sh_test rule passed to exec_test and four concern select() branches with empty and populated lists. The select experiments are held. Changing ty’s dictionary inference rejected a previously accepted Python write; a list overload still inferred Unknown; consumer annotations added an error when two valid selectors were added. On current Sty main plus both staged fixes (f0f50ef), the example’s CI options give 27 errors: 25 in the coverage test using released Skylib and two on the glibc header access. In the controlled Skylib comparison, #641 removed all 25 coverage errors. LLVM f1def97 checks the header sequence and each File before reading its owner. The native glibc test passes. The example has 25 errors and 795 warnings with released Skylib (20 files), or zero errors and 754 warnings with #641 and its release-only stubs removed (15 files).",
+  "followup": "Sty 321c4b0 checks which rule Bazel actually exports when the installed module falls back from native.sh_binary. The example audit went from 56 errors and 870 warnings to 54 and 817. All 25 revised diagnostics were at previously flagged sites: 21 concern the sh_test rule passed to exec_test and four concern select() branches with empty and populated lists. The select experiments are held. Changing ty’s dictionary inference rejected a previously accepted Python write; a list overload still inferred Unknown; consumer annotations added an error when two valid selectors were added. On current Sty main plus both staged fixes (f0f50ef), the example’s CI options give 27 errors: 25 in the coverage test using released Skylib and two on the glibc header access. In the controlled Skylib comparison, #641 removed all 25 coverage errors. LLVM f1def97 checks the header sequence and each File before reading its owner. The native glibc test passes. The example has 25 errors and 795 warnings with released Skylib (20 files), or zero errors and 754 warnings with #641 and its release-only stubs removed (15 files). Staged a464f1b supplies four signatures for Skylib 1.9.0. The example then passes on the release and rejects an integer passed to target_actions. Seven of eight workflow selections pass. The released-root check also checks unittest.bzl itself and reports two errors; the staged update is held.",
   "dependencies": [
     [
       "Skylib #641",
@@ -212,6 +212,18 @@ export const projects = [
     ]
   ],
   "evidence": [
+    {
+      "label": "Held staging branch with the release companion and checker pin",
+      "url": "https://github.com/tamird/hermetic-llvm/compare/a81a02d0b3dd5b1d7c28c1ba66cb6760104ece0a...a464f1b95840a07c705f0fd9d2eacd7fa7e83cbd"
+    },
+    {
+      "label": "All eight workflow selections with the release companion",
+      "url": "https://app.buildbuddy.io/invocation/e33b1d38-00ad-4b69-9b36-ca79d6a50c8d"
+    },
+    {
+      "label": "Release companion catches the malformed analysis-test call",
+      "url": "https://app.buildbuddy.io/invocation/16b35af4-3261-46c9-85ab-c2310f6b9e09"
+    },
     {
       "label": "Staged glibc header check",
       "url": "https://github.com/tamird/hermetic-llvm/commit/f1def9733632290b4f18cdf7d2e5bb30fc36ad03"
