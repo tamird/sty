@@ -144,7 +144,7 @@ impl BazelVersion {
 }
 
 /// Bazel prints only non-default semantics. Its documented +incompatible_no_attr_license
-/// key defaults to true. Only identify a stock release and a simple boolean inventory;
+/// key defaults to true. Only identify a stock release and known scalar options;
 /// Bazel renders other option values without escaping embedded separators.
 fn attr_license(release: &str, semantics: &str) -> Option<bool> {
     let version = BazelVersion::parse_release(release)?;
@@ -162,16 +162,21 @@ fn attr_license(release: &str, semantics: &str) -> Option<bool> {
     let fields = semantics
         .strip_prefix("StarlarkSemantics{")?
         .strip_suffix('}')?;
-    // Other option values may contain unescaped commas or equals signs. Only
-    // recognize an inventory made up entirely of these known boolean entries.
-    match fields {
-        "" | "internal_bazel_only_utf_8_byte_strings=true" => Some(false),
-        "incompatible_no_attr_license=false"
-        | "incompatible_no_attr_license=false, internal_bazel_only_utf_8_byte_strings=true" => {
-            Some(true)
-        }
-        _ => None,
+    if fields.is_empty() {
+        return Some(false);
     }
+    let mut present = false;
+    for field in fields.split(", ") {
+        match field {
+            "incompatible_no_attr_license=false" => present = true,
+            "internal_bazel_only_utf_8_byte_strings=true"
+            | "incompatible_enforce_starlark_utf8=ERROR"
+            | "incompatible_enforce_starlark_utf8=OFF" => {}
+            // Other options can contain unescaped separators in their values.
+            _ => return None,
+        }
+    }
+    Some(present)
 }
 
 /// A member whose presence is known for this invocation at the named host namespace.
@@ -1002,6 +1007,8 @@ mod tests {
         let known = "release 9.3.0";
         for (release, flags, expected) in [
             (known, "StarlarkSemantics{internal_bazel_only_utf_8_byte_strings=true}", Some(false)),
+            (known, "StarlarkSemantics{internal_bazel_only_utf_8_byte_strings=true, incompatible_enforce_starlark_utf8=ERROR}", Some(false)),
+            (known, "StarlarkSemantics{incompatible_no_attr_license=false, incompatible_enforce_starlark_utf8=OFF}", Some(true)),
             (known, "StarlarkSemantics{incompatible_no_attr_license=false, internal_bazel_only_utf_8_byte_strings=true}", Some(true)),
             ("release 9.3.0-fork", "StarlarkSemantics{}", None),
             ("development version", "StarlarkSemantics{}", None),
