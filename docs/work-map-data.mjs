@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-04T06:44:07.904718+00:00';
+export const reviewedAt = '2026-12-04T07:09:35.115046+00:00';
 
 export const projects = [
  {
@@ -193,14 +193,14 @@ export const projects = [
  },
  {
   "name": "hermetic-llvm",
-  "nextAction": "Resolve repository-sensitive native-rule selection after reviewing the separately qualified fallback factory change.",
+  "nextAction": "Determine how the rule declares its required CcInfo fields and discover repository-sensitive sh_binary availability; retain released and proposed dependency evidence separately.",
   "repo": "hermeticbuild/hermetic-llvm",
   "number": 835,
-  "head": "cfe15581d127f92e1bcd5582c6b62497217915cd",
+  "head": "a81a02d0b3dd5b1d7c28c1ba66cb6760104ece0a",
   "draft": true,
-  "summary": "LLVM helper, selector and callback contracts refreshed onto upstream acf7745. The qualified fork remains separate from the unchanged public draft.",
-  "checks": "Historical fork 04e6c993 on Sty bb64d86f: 71 released-root and 65 proposed-dependency files pass with zero errors; actual directory callers and formatter pass. Later example context fixes pass four native FDO/coverage tests. Published Sty 2a68ef8 clears all four cc_library errors and rejects srcs=17, leaving two sh_binary errors in the saved diagnostics. That probe’s outer assertion failed on output order/text, so it is evidence from saved diagnostics rather than a passing full workflow.",
-  "followup": "Published Sty 2a68ef8 clears the four cc_library errors by recognizing attr.license availability with known UTF-8 semantics options, and rejects malformed srcs=17. Qualified be2fb68 additionally checks the explicitly selected rules_shell fallback, but its promotion to main is held for Tamir. Native-rule availability differs by repository while build-language metadata remains identical; the separate Bazel discovery question is awaiting approval. The LLVM PR stays unchanged and proposed dependency results remain distinct from released ones.",
+  "summary": "Public #835 is mechanically rebased and mergeable. Its Sty job still fails; separately qualified source and dependency comparisons remain on the personal staging branch.",
+  "checks": "Public a81a02d: 46 successful checks and one failing Sty job (3 released-root, 31 example, 58 proposed-root errors). These results belong to the PR’s original checker pin. Separately, staged 1a621a7 on Sty 89a5b1f passes both root strict selections; its released example has 33 errors. All eight workflow selections ran, including five advisory-only example steps.",
+  "followup": "Personal pin-only staging commit 484ccfe is above 1a621a7, separate from public #835. On that staged source and Sty 89a5b1f, example strict errors are 33 with selected Skylib 1.9.0 / rules_cc 0.2.28, 29 with 0.2.29, and 8 / 4 respectively with Skylib #641 (72653c47). The override drops release-only stub registrations, so total checked files are 20 versus 15. Twenty-five coverage-test errors disappear with typed Skylib; four cc_library errors disappear with released rules_cc 0.2.29. The remaining pairs concern sh_binary and CcInfo.compilation_context.direct_headers. The actual transitioned glibc target returns 2,855 direct headers and its native test passes, but an explicitly supplied compilation context can lack that field; a universal required-field annotation would be unsound.",
   "dependencies": [
     [
       "Skylib #641",
@@ -267,6 +267,46 @@ export const projects = [
     {
       "label": "Published 2a68ef8: saved LLVM diagnostics; outer assertion mismatch",
       "url": "https://app.buildbuddy.io/invocation/7680d386-4173-4d2f-929f-74cea053b8c4"
+    },
+    {
+      "label": "Published mechanical rebase; public draft",
+      "url": "https://github.com/tamird/hermetic-llvm/commit/a81a02d0b3dd5b1d7c28c1ba66cb6760104ece0a"
+    },
+    {
+      "label": "Personal pin-only staging; not public PR head",
+      "url": "https://github.com/tamird/hermetic-llvm/commit/484ccfe296d2c763e414538aca866426bfe499b4"
+    },
+    {
+      "label": "All eight staged workflow selections; released/proposed root strict pass",
+      "url": "https://app.buildbuddy.io/invocation/801b06ab-30d8-4727-8aef-5c1b6ded9c3e"
+    },
+    {
+      "label": "Released/typed Skylib and rules_cc example matrix",
+      "url": "https://app.buildbuddy.io/invocation/83a15d21-bab8-4ca4-973f-7781761de866"
+    },
+    {
+      "label": "Only the released rules_cc 0.2.29 comparison is valid",
+      "url": "https://app.buildbuddy.io/invocation/3b538ebf-c40e-402a-ab72-99b75809a8a8"
+    },
+    {
+      "label": "Isolated initializer annotation leaves the same four errors",
+      "url": "https://app.buildbuddy.io/invocation/6b1d67c6-33a6-4dd2-8a04-17f2f8b6fd96"
+    },
+    {
+      "label": "Actual staged rules_cc dependency leaves the same four errors",
+      "url": "https://app.buildbuddy.io/invocation/7772a106-1e52-4b8b-adc5-c1a70dbc1abd"
+    },
+    {
+      "label": "Native default and explicitly supplied CcInfo contexts differ",
+      "url": "https://app.buildbuddy.io/invocation/49c0e9e3-e651-4ba9-b555-3a9184b5684b"
+    },
+    {
+      "label": "Configured glibc target: native test passes, 2,855 direct headers",
+      "url": "https://app.buildbuddy.io/invocation/a2d6df72-9d6c-4f9c-ae73-b4cf12702387"
+    },
+    {
+      "label": "Released cc_library rejects malformed srcs at the same caller",
+      "url": "https://app.buildbuddy.io/invocation/61a8167f-27b5-489a-bc30-5e834345b17e"
     }
   ]
 },
