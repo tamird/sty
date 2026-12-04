@@ -372,6 +372,13 @@ impl Database {
             .filter(|name| !matches!(**name, "True" | "False" | "None"))
             .map(|name| ((*name).to_owned(), true))
             .collect();
+        if file.dialect == Dialect::Buck2 {
+            names.extend(
+                native::BUCK2_FUNCTIONS
+                    .iter()
+                    .map(|(name, _)| ((*name).to_owned(), true)),
+            );
+        }
         if let Some(context) = file.api_context() {
             let definitions = self.get_builtin_defs(&file.dialect);
             names.extend(
@@ -506,6 +513,12 @@ impl Database {
         };
         let name = if matches!(usage, BuiltinUsage::Annotation) {
             Name::new(format!("_starpls_annotation_{name}"))
+        } else if source_file.dialect == Dialect::Buck2
+            && native::BUCK2_FUNCTIONS
+                .iter()
+                .any(|(builtin, _)| *builtin == name)
+        {
+            Name::new(name)
         } else {
             let original = Name::new(native::export_name(context, name));
             if name == "cc_common"

@@ -46,6 +46,15 @@ const IMMUTABLE_ATOMS: [&str; 4] = ["Label", "File", "DottedVersion", "depset"];
 
 const STANDARD_PATH: &str = "starpls-native:standard.pyi";
 const BAZEL_PATH: &str = "starpls-native:bazel.pyi";
+// Buck2 registers these in every Starlark environment. The evaluator checks
+// for a buildfile context when the function is called, including from macros.
+pub(super) const BUCK2_FUNCTIONS: &[(&str, &str)] = &[
+    (
+        "glob",
+        "(include: _Buck2Patterns, *, exclude: _Buck2Patterns = ...) -> _builtins.list[_builtins.str]",
+    ),
+    ("oncall", "(name: _builtins.str, /) -> None"),
+];
 const STORED_GLOB: &str = "_starpls_native_stored_glob";
 const GROUP_TARGET_PROVIDER_BOUND_NAME: &str = "_starpls_group_target_provider_bound";
 const GROUP_TARGET_PROVIDER_BOUND: &str = "_starpls_types.DefaultInfo[_starpls_types.depset[_starpls_types.File], None] | _starpls_types.PackageSpecificationInfo";
@@ -2415,6 +2424,15 @@ class _LegacyProviderInstance(_starpls_types.ProviderInstance):
     }
     output.push('\n');
     output.push_str(include_str!("starlark.pyi"));
+    if dialect == Dialect::Standard {
+        writeln!(
+            output,
+            "_Buck2Patterns = _builtins.list[_builtins.str] | _builtins.tuple[_builtins.str, ...]"
+        )?;
+        for (name, signature) in BUCK2_FUNCTIONS {
+            writeln!(output, "def {name}{signature}: ...")?;
+        }
+    }
     let stack_trace = if dialect == Dialect::Bazel
         && builtins.global.iter().any(|value| {
             value.name == "fail"
