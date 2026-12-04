@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-04T03:23:51.498657+00:00';
+export const reviewedAt = '2026-12-04T03:28:12.029667+00:00';
 
 export const projects = [
  {"name": "Bazel Skylib", "nextAction": "Prepare the qualified contribution for maintainer review.", "repo": "bazelbuild/bazel-skylib", "number": 641, "head": "72653c47516d08d74c05df23288b0d478b7e55d5", "draft": true, "summary": "Helper, collection, partial, provider and rule contracts.", "checks": "RBE bb64d86f: 88 root files pass with two warnings; five Gazelle files pass cleanly.", "followup": "The qualified bb64d86f workflow update is published. Public CI and review observations are recorded separately.", "dependencies": [["Skylib #643", "https://github.com/bazelbuild/bazel-skylib/pull/643"], ["Skylib #647", "https://github.com/bazelbuild/bazel-skylib/pull/647"], ["Skylib #644", "https://github.com/bazelbuild/bazel-skylib/pull/644"]], "evidence": [{"label": "bb64d86f workflow qualification", "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"}, {"label": "Published pin-only update", "url": "https://github.com/tamird/bazel-skylib/commit/72653c47516d08d74c05df23288b0d478b7e55d5"}, {"label": "Historical 14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Earlier published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -333,14 +333,14 @@ export const projects = [
 },
  {
   "name": "rules_rs",
-  "nextAction": "Follow current-head CI and maintainer feedback; keep inherited formatter warnings separate from typing qualification.",
+  "nextAction": "Review the qualified provisioning-helper amendment before updating #306.",
   "repo": "hermeticbuild/rules_rs",
   "number": 306,
   "head": "72266f6c6763c08ec4dca4be602f70e5141fe038",
   "draft": true,
   "summary": "Crate selection, generated Cargo workspaces, repository generation and Rust toolchain contracts.",
   "checks": "RBE bb64d86f: 36 root and four fixture files pass with zero errors (three root warnings). Advisory covers all 84 root requests across 92 files (8,608 errors) and all nine fixture requests across ten files (315 errors). All 21 affected native tests pass. Canonical buildifier reports 145 warnings on source lines already present upstream, with no formatting differences.",
-  "followup": "The mechanical refresh onto upstream 5f05a92 and qualified Sty pin is published at 72266f6. The PR remains a draft and GitHub reports it mergeable. Hosted CI finished with all 11 checks passing; RBE results are separate. The rebase keeps upstream’s TOML decoder and the existing typed Cargo helper.",
+  "followup": "The mechanical refresh onto upstream 5f05a92 and qualified Sty pin is published at 72266f6. The PR remains a draft and GitHub reports it mergeable. Hosted CI finished with all 11 checks passing; RBE results are separate. The rebase keeps upstream’s TOML decoder and the existing typed Cargo helper. A separate qualified fork amendment types the rules_rust provisioning callback and adds it to strict checking. Public #306 remains unchanged.",
   "dependencies": [],
   "evidence": [
     {
@@ -362,8 +362,40 @@ export const projects = [
     {
       "label": "Historical 14d05b98 workflow qualification",
       "url": "https://app.buildbuddy.io/invocation/e50f7cbe-1644-47a6-ab44-9586d1b518c7"
+    },
+    {
+      "label": "Qualified provisioning-helper amendment; not PR head",
+      "url": "https://github.com/tamird/rules_rs/commit/8ed03e974065eb25d1d912772f1c8e204cb7eac4"
+    },
+    {
+      "label": "Expanded strict check:37files clean; formatter separately nonzero",
+      "url": "https://app.buildbuddy.io/invocation/7bd474be-f739-4662-9bb4-a77f966dd69e"
+    },
+    {
+      "label": "Matched formatter:146 inherited lint lines, no format differences",
+      "url": "https://app.buildbuddy.io/invocation/ce43cb1c-2ffc-4c1f-97f7-8cd2a1fc9b18"
     }
-  ]
+  ],
+  "contributorReview": {
+    "kind": "amendment",
+    "status": "pending",
+    "head": "8ed03e974065eb25d1d912772f1c8e204cb7eac4",
+    "baseHead": "72266f6c6763c08ec4dca4be602f70e5141fe038",
+    "url": "https://github.com/tamird/rules_rs/commit/8ed03e974065eb25d1d912772f1c8e204cb7eac4",
+    "title": "Update #306 with the provisioning-helper contract",
+    "summary": "Approve one callback return annotation and its strict workflow enrollment. The 37-file strict check passes; 146 inherited formatter lint lines remain unchanged.",
+    "body": "Approve updating [rules_rs #306](https://github.com/hermeticbuild/rules_rs/pull/306) from `72266f6c6763c08ec4dca4be602f70e5141fe038` to [8ed03e9740](https://github.com/tamird/rules_rs/commit/8ed03e974065eb25d1d912772f1c8e204cb7eac4)? The verified personal branch is `prep/check-rules-rust-provisioning-20261204`. The PR remains a draft at the old head.\n\nThe added commit declares `_rules_rust_impl`’s existing `extension_metadata` return and includes `rs/rules_rust.bzl` in the strict workflow. These are two added lines across two files; runtime behavior is unchanged. The helper’s three errors become zero on both the pinned and current checker. [The real `@rules_rust//rust:defs.bzl` fetch passes](https://app.buildbuddy.io/invocation/c25ed256-a784-4b98-b659-c189383e59bc).\n\n[The expanded strict root selection passes](https://app.buildbuddy.io/invocation/7bd474be-f739-4662-9bb4-a77f966dd69e): 37 files, 118 dependencies, zero errors and three inherited warnings. The subsequent whole-repository formatter exits nonzero. [A matched formatter comparison](https://app.buildbuddy.io/invocation/ce43cb1c-2ffc-4c1f-97f7-8cd2a1fc9b18) confirms 146 identical inherited lint lines and no formatting differences; this is a caveat, not a formatter pass.\n\nThe cumulative native range-diff retains the published pin commit and adds the helper change:\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 9ca4f1ea8725c9b30cbe02d12a483bf45ea9d137..72266f6c6763c08ec4dca4be602f70e5141fe038 9ca4f1ea8725c9b30cbe02d12a483bf45ea9d137..8ed03e974065eb25d1d912772f1c8e204cb7eac4\n```\n\n```diff\n1:  72266f6 = 1:  72266f6 Update sty to bb64d86f\n-:  ------- > 2:  8ed03e9 test: type-check the rules_rust provisioning extension\n```\n\nThe added native commit:\n\n```diff\ncommit 8ed03e974065eb25d1d912772f1c8e204cb7eac4\nAuthor:     Tamir Duberstein <tamird@gmail.com>\nAuthorDate: Thu Dec 3 22:23:32 2026 -0500\nCommit:     Tamir Duberstein <tamird@gmail.com>\nCommitDate: Thu Dec 3 22:23:32 2026 -0500\n\n    test: type-check the rules_rust provisioning extension\n    \n    Declare the extension metadata returned by the callback and include the file in the strict check alongside the other rules_rust extensions.\n\ndiff --git a/.github/workflows/sty.yaml b/.github/workflows/sty.yaml\nindex a3f282f..58a14f0 100644\n--- a/.github/workflows/sty.yaml\n+++ b/.github/workflows/sty.yaml\n@@ -76,6 +76,7 @@ jobs:\n             rs/toolchains/declare_bindgen_toolchains.bzl\n             rs/toolchains/toolchain_config.bzl\n             rs/toolchains/toolchain_utils.bzl\n+            rs/rules_rust.bzl\n             rs/rules_rust_reexported_extensions.bzl\n             rs/rules_rust_prost.bzl\n             rs/rules_rust_pyo3.bzl\ndiff --git a/rs/rules_rust.bzl b/rs/rules_rust.bzl\nindex b77fac0..fbfb3fe 100644\n--- a/rs/rules_rust.bzl\n+++ b/rs/rules_rust.bzl\n@@ -16,6 +16,7 @@ _patch = tag_class(\n )\n \n def _rules_rust_impl(mctx):\n+    # type: (...) -> extension_metadata\n     patches = []\n     strip_values = set()\n \n```\n"
+  },
+  "refinement": {
+    "before": {
+      "base": "9ca4f1ea8725c9b30cbe02d12a483bf45ea9d137",
+      "head": "72266f6c6763c08ec4dca4be602f70e5141fe038"
+    },
+    "after": {
+      "base": "9ca4f1ea8725c9b30cbe02d12a483bf45ea9d137",
+      "head": "8ed03e974065eb25d1d912772f1c8e204cb7eac4"
+    }
+  }
 },
  {
   "name": "bazel_features",
