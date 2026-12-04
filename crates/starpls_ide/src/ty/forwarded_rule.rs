@@ -166,6 +166,7 @@ pub(super) struct ForwardedRule<'db> {
     supplied: Box<[Name]>,
     attrs: Name,
     empty_default: bool,
+    requires_fresh_attrs: bool,
     parameters: Box<[Name]>,
     extra: Option<ExtraAttributes<'db>>,
     fixed_options: Box<[(Name, Type<'db>)]>,
@@ -266,7 +267,8 @@ pub(super) fn definition<'db>(
             let [original] = copy.arguments.args.as_ref() else {
                 return None;
             };
-            if !copy.arguments.keywords.is_empty()
+            if !copy.func.is_name_expr()
+                || !copy.arguments.keywords.is_empty()
                 || copy.func.inferred_type(&model)?
                     != model.builtin_type("dict", BuiltinUsage::Runtime)?
                 || any_over_expr(returned, |expr| {
@@ -480,6 +482,7 @@ pub(super) fn definition<'db>(
         fragments,
         sequence_parameters: sequence_parameters.into_boxed_slice(),
         requires_load,
+        requires_fresh_attrs: copied && prefix.is_empty(),
         supplied: call
             .arguments
             .args
@@ -583,12 +586,9 @@ impl<'a, 'db> BoundRule<'a, 'db> {
         }
         let mut attrs = match call.argument(forwarder.attrs.as_str()) {
             CheckedArgument::Value { expression, ty: _ } => {
-                // A fresh dictionary has no aliases that wrapper code could mutate before the copy.
-                if matches!(
-                    forwarder.extra,
-                    Some(ExtraAttributes::Keywords(_) | ExtraAttributes::LiteralLeft(_))
-                ) && !expression.is_some_and(Expr::is_dict_expr)
-                {
+                // The call snapshot still describes a dictionary copied on entry. A later
+                // copy can run after other expressions have mutated a caller-owned alias.
+                if forwarder.requires_fresh_attrs && !expression.is_some_and(Expr::is_dict_expr) {
                     return None;
                 }
                 call.dictionary_argument(db, forwarder.attrs.as_str())?
