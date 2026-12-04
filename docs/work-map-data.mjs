@@ -1505,18 +1505,22 @@ export const upstream = [
   },
   {
     "id": "typeguard-expansion-targets",
-    "ref": "review/typeguard-expansion-targets-20261125",
+    "ref": "review/typeguard-expansion-targets-split",
     "title": "[ty] Keep TypeGuard targets stable on expansion",
-    "state": "Awaiting Tamir review",
-    "source": "f082af91c9131f48c1189ae2c6572b007cce11ae",
+    "state": "Approved",
+    "source": "4c5d13f9281547b1d41fc3acaff35a410f56e2b5",
     "summary": "Narrow an argument only when every successful expansion and matching overload identifies the same source expression.",
     "qualifiedBase": "aacccdff29525ed04398d400f4444a478f15d6aa",
-    "qualifiedHead": "f082af91c9131f48c1189ae2c6572b007cce11ae",
-    "qualifiedCommitCount": 1,
-    "qualifiedURL": "https://github.com/tamird/ruff/commit/f082af91c9131f48c1189ae2c6572b007cce11ae",
+    "qualifiedHead": "4c5d13f9281547b1d41fc3acaff35a410f56e2b5",
+    "qualifiedCommitCount": 2,
+    "qualifiedURL": "https://github.com/tamird/ruff/compare/aacccdff29525ed04398d400f4444a478f15d6aa...4c5d13f9281547b1d41fc3acaff35a410f56e2b5",
     "qualification": {
-      "summary": "Current upstream narrows an untested argument for one tuple-union order. The fix passes that case, the reversed and stable controls, all 532 mdtests, native suites, hooks, formatting and strict Clippy.",
+      "summary": "The test-only commit passes on the upstream parent and records the order-dependent narrowing. The split tip has the identical tree as the one-commit revision, which passed 532 mdtests, native suites, hooks, formatting, and strict Clippy.",
       "evidence": [
+        {
+          "label": "Test-only commit records the existing wrong result",
+          "url": "https://app.buildbuddy.io/invocation/f5f86f2b-a328-4132-a85b-9f65720a08b1"
+        },
         {
           "label": "Qualified three-file change",
           "url": "https://github.com/tamird/ruff/commit/f082af91c9131f48c1189ae2c6572b007cce11ae"
@@ -1530,7 +1534,28 @@ export const upstream = [
           "url": "https://app.buildbuddy.io/invocation/244f4e63-c790-4675-adb7-73170385ccf4"
         }
       ]
-    }
+    },
+    "refinement": {
+      "before": {
+        "head": "f082af91c9131f48c1189ae2c6572b007cce11ae"
+      },
+      "after": {
+        "head": "4c5d13f9281547b1d41fc3acaff35a410f56e2b5"
+      }
+    },
+    "settledReviews": [
+      {
+        "kind": "amendment",
+        "status": "approved",
+        "head": "4c5d13f9281547b1d41fc3acaff35a410f56e2b5",
+        "baseHead": "f082af91c9131f48c1189ae2c6572b007cce11ae",
+        "url": "https://github.com/tamird/ruff/compare/aacccdff29525ed04398d400f4444a478f15d6aa...4c5d13f9281547b1d41fc3acaff35a410f56e2b5",
+        "title": "Split the expansion-order test from the fix",
+        "summary": "Tamir approved the fix and requested the split. The two-commit series has the same final tree.",
+        "body": "The first commit records the current narrowing. The second changes the inferred result to `Any`. [RBE test-only result](https://app.buildbuddy.io/invocation/f5f86f2b-a328-4132-a85b-9f65720a08b1).\n\n`git range-diff --no-color --no-dual-color --creation-factor=999 aacccdff29525ed04398d400f4444a478f15d6aa..f082af91c9131f48c1189ae2c6572b007cce11ae aacccdff29525ed04398d400f4444a478f15d6aa..4c5d13f9281547b1d41fc3acaff35a410f56e2b5`\n\n```diff\n-:  ---------- > 1:  4340bef5d1 [ty] Document order-dependent narrowing after argument expansion\n1:  f082af91c9 ! 2:  4c5d13f928 [ty] Keep TypeGuard targets stable on expansion\n    @@ Commit message\n         Read the saved mappings for successful expansions and narrow only when\n         every matching overload selects the same source argument.\n     \n    +    Signed-off-by: Tamir Duberstein <tamird@gmail.com>\n    +\n      ## crates/ty_python_semantic/resources/mdtest/narrow/type_guards.md ##\n     @@ crates/ty_python_semantic/resources/mdtest/narrow/type_guards.md: def _(d: Any, guarded: object, narrowed: object, other: object, mode: bool):\n    -         reveal_type(narrowed)  # revealed: int\n    - ```\n    + ## Expanded predicate arguments\n      \n    -+## Expanded predicate arguments\n    -+\n    -+A starred argument can supply the predicate's first parameter in one expansion and leave it to the\n    + A starred argument can supply the predicate's first parameter in one expansion and leave it to the\n    +-next argument in another. Currently, one order of the tuple union narrows the next argument even\n    +-though the predicate may have tested a value from the starred argument.\n     +next argument in another. The predicate only narrows a source argument when every expansion tests\n     +that argument.\n    -+\n    -+```py\n    -+from typing import Any, Literal, overload\n    -+from typing_extensions import TypeIs\n    -+\n    -+@overload\n    -+def tagged(value: object, *rest: object, tag: Literal[0]) -> TypeIs[dict[Any, Any]]: ...\n    -+@overload\n    -+def tagged(value: object, *rest: object, tag: Literal[1]) -> TypeIs[dict[Any, Any]]: ...\n    -+def tagged(value: object, *rest: object, tag: int) -> bool:\n    -+    return isinstance(value, dict)\n    -+\n    -+def changing(prefix: tuple[dict[str, int]] | tuple[()], value: Any, tag: Literal[0, 1]):\n    -+    if tagged(*prefix, value, tag=tag):\n    -+        reveal_type(value)  # revealed: Any\n    -+\n    -+def reversed_prefix(prefix: tuple[()] | tuple[dict[str, int]], value: Any, tag: Literal[0, 1]):\n    -+    if tagged(*prefix, value, tag=tag):\n    + \n    + ```py\n    + from typing import Any, Literal, overload\n    +@@ crates/ty_python_semantic/resources/mdtest/narrow/type_guards.md: def tagged(value: object, *rest: object, tag: int) -> bool:\n    + \n    + def changing(prefix: tuple[dict[str, int]] | tuple[()], value: Any, tag: Literal[0, 1]):\n    +     if tagged(*prefix, value, tag=tag):\n    +-        reveal_type(value)  # revealed: Any & dict[Any, Any]\n     +        reveal_type(value)  # revealed: Any\n    -+\n    -+def stable(prefix: tuple[dict[str, int]] | tuple[()], value: Any, tag: Literal[0, 1]):\n    -+    if tagged(value, *prefix, tag=tag):\n    -+        reveal_type(value)  # revealed: Any & dict[Any, Any]\n    -+```\n    -+\n    - ## Intersections\n      \n    - Guards for overlapping types can share a common subtype. A function returning `TypeGuard[int]`\n    + def reversed_prefix(prefix: tuple[()] | tuple[dict[str, int]], value: Any, tag: Literal[0, 1]):\n    +     if tagged(*prefix, value, tag=tag):\n     \n      ## crates/ty_python_semantic/src/types/call/bind.rs ##\n     @@ crates/ty_python_semantic/src/types/call/bind.rs: impl<'db> From<Binding<'db>> for Bindings<'db> {\n```",
+        "outcome": "approved"
+      }
+    ]
   },
   {
     "id": "vendored-archive-root",
