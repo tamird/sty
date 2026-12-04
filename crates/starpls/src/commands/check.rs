@@ -5056,7 +5056,7 @@ impl CheckCommand {
                 );
                 let cells = crate::buck2::Cells::discover(&std::env::current_dir()?)?;
                 let workspace = cells.workspace.clone();
-                let mut loader = DefaultFileLoader::new(
+                let loader = DefaultFileLoader::new(
                     bazel_client,
                     workspace.clone(),
                     None,
@@ -5064,7 +5064,7 @@ impl CheckCommand {
                     fetch_repo_sender,
                     false,
                 );
-                loader.buck2 = Some(cells);
+                let loader = loader.with_buck2(Arc::new(cells));
                 (
                     BazelInfo {
                         workspace,

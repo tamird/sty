@@ -150,34 +150,49 @@ impl std::fmt::Debug for ConfigurationReady {
 }
 
 impl Server {
-    pub(crate) fn new(connection: Connection, config: ServerConfig) -> anyhow::Result<Self> {
+    pub(crate) fn new(
+        connection: Connection,
+        config: ServerConfig,
+        workspace: PathBuf,
+    ) -> anyhow::Result<Self> {
         let bazel_path = config.args.bazel_path.as_deref().unwrap_or("bazel");
-        let client = BazelCLI::new(bazel_path).with_working_directory(config.workspace.clone())?;
-        Self::with_client(connection, config, Arc::new(client))
+        let client = BazelCLI::new(bazel_path).with_working_directory(workspace.clone())?;
+        Self::with_client(connection, config, Arc::new(client), workspace)
     }
 
     pub(crate) fn with_client(
         connection: Connection,
         config: ServerConfig,
         bazel_client: Arc<dyn BazelClient>,
+        mut workspace: PathBuf,
     ) -> anyhow::Result<Self> {
         let (task_pool_sender, task_pool_receiver) = crossbeam_channel::unbounded();
         let task_pool = TaskPool::with_num_threads(task_pool_sender.clone(), 4)?;
         let task_pool_handle = TaskPoolHandle::new(task_pool_receiver, task_pool);
         // Bazel serializes commands; keep its waits away from editor workers.
         let bazel_task_pool = TaskPool::with_num_threads(task_pool_sender.clone(), 1)?;
-        let workspace = config.workspace.clone();
-        let loader = Arc::new(
-            DefaultFileLoader::new(
-                bazel_client.clone(),
-                workspace.clone(),
-                None,
-                None,
-                task_pool_sender.clone(),
-                false,
-            )
-            .for_editor(0),
+        let cells = if workspace.join(".buckroot").is_file()
+            && !crate::document::is_repository_root(&workspace)
+        {
+            let cells = crate::buck2::Cells::discover(&workspace)?;
+            workspace.clone_from(&cells.workspace);
+            Some(Arc::new(cells))
+        } else {
+            None
+        };
+        let loader = DefaultFileLoader::new(
+            bazel_client.clone(),
+            workspace.clone(),
+            None,
+            None,
+            task_pool_sender.clone(),
+            false,
         );
+        let loader = match cells {
+            Some(cells) => loader.with_buck2(cells),
+            None => loader,
+        };
+        let loader = Arc::new(loader.for_editor(0));
         let mut analysis = Analysis::new(
             loader.clone(),
             InferenceOptions {
@@ -186,19 +201,21 @@ impl Server {
                 ..Default::default()
             },
         )?;
-        analysis.set_builtin_defs(load_bazel_builtins(None), Default::default())?;
-        let prelude = workspace.join("tools/build_rules/prelude_bazel");
-        if let Ok(file) = analysis.file(
-            &prelude,
-            Dialect::Bazel,
-            Some(FileInfo::Bazel {
-                api_context: APIContext::Prelude,
-                is_external: false,
-                bundled_cc_common: false,
-            }),
-        ) {
-            info!("found prelude file at {:?}", prelude);
-            analysis.set_bazel_prelude_file(file);
+        if loader.buck2.is_none() {
+            analysis.set_builtin_defs(load_bazel_builtins(None), Default::default())?;
+            let prelude = workspace.join("tools/build_rules/prelude_bazel");
+            if let Ok(file) = analysis.file(
+                &prelude,
+                Dialect::Bazel,
+                Some(FileInfo::Bazel {
+                    api_context: APIContext::Prelude,
+                    is_external: false,
+                    bundled_cc_common: false,
+                }),
+            ) {
+                info!("found prelude file at {:?}", prelude);
+                analysis.set_bazel_prelude_file(file);
+            }
         }
         let analysis_debounce_interval = config.args.analysis_debounce_interval;
         let mut server = Server {
@@ -276,9 +293,7 @@ impl Server {
         contents: String,
         version: i32,
     ) -> anyhow::Result<()> {
-        let Some((dialect, api_context)) =
-            crate::document::dialect_and_api_context_for_workspace_path(&self.workspace, path)
-        else {
+        let Some((dialect, api_context)) = self.loader.editor_source_kind(path)? else {
             return Ok(());
         };
         let info = api_context.map(|api_context| FileInfo::Bazel {
@@ -461,18 +476,23 @@ impl Server {
             .and_then(|watching| watching.relative_pattern_support)
             .unwrap_or(false);
         let mut watchers = Vec::new();
+        let mut needs_relative_patterns = false;
         for (path, kind) in &paths {
             let (base, pattern) = match kind {
                 WatchKind::Directory => (
                     path.as_path(),
-                    "**/{*.bzl,*.bzli,BUILD,BUILD.bazel,MODULE.bazel,MODULE.bazel.lock,*.MODULE.bazel,WORKSPACE,WORKSPACE.bazel,WORKSPACE.bzlmod,sty.toml,.bazelrc,.bazelversion}".to_owned(),
+                    if self.loader.buck2.is_some() {
+                        "**/{*.bzl,*.json,*.toml,BUCK,BUCK.v2,.buckconfig,.buckconfig.local,.buckroot}"
+                    } else {
+                        "**/{*.bzl,*.bzli,BUILD,BUILD.bazel,MODULE.bazel,MODULE.bazel.lock,*.MODULE.bazel,WORKSPACE,WORKSPACE.bazel,WORKSPACE.bzlmod,sty.toml,.bazelrc,.bazelversion}"
+                    }.to_owned(),
                 ),
                 WatchKind::File => {
                     let name = path.file_name().expect("manifest filename").to_string_lossy();
                     (path.parent().expect("absolute manifest"), escape_glob(&name))
                 }
             };
-            let glob_pattern = if base == self.workspace {
+            let glob_pattern = if base == self.config.workspace {
                 lsp_types::GlobPattern::String(pattern)
             } else if relative_patterns {
                 lsp_types::GlobPattern::Relative(lsp_types::RelativePattern {
@@ -482,7 +502,7 @@ impl Server {
                     pattern,
                 })
             } else {
-                self.send_error_message("The client cannot watch external sty dependencies without relative-pattern support. Changes to closed files require restarting the server.");
+                needs_relative_patterns = true;
                 continue;
             };
             watchers.push(lsp_types::FileSystemWatcher {
@@ -501,6 +521,9 @@ impl Server {
             );
         }
         self.configuration.watcher_id += 1;
+        if needs_relative_patterns {
+            self.send_error_message("The client cannot watch sty dependencies outside its folder without relative-pattern support. Restart the server after those files change.");
+        }
         self.configuration.watched = paths;
         let params = lsp_types::RegistrationParams {
             registrations: vec![lsp_types::Registration {
@@ -542,7 +565,7 @@ impl Server {
     ) -> anyhow::Result<()> {
         for path in paths {
             if self.configuration.inputs.contains_key(&path)
-                || is_bazel_dependency(&path)
+                || self.loader.buck2.is_none() && is_bazel_dependency(&path)
                 || path == self.workspace.join("sty.toml")
             {
                 let contents = std::fs::read(&path).ok();
@@ -643,14 +666,29 @@ impl Server {
         self.configuration.refreshing = true;
         let revision = self.configuration.revision;
         let template = self.loader.clone();
-        template.pause(true);
+        if revision != 0 || template.buck2.is_none() {
+            template.pause(true);
+        }
         self.analysis.invalidate_loads();
         let workspace = self.workspace.clone();
         let options = self.config.args.type_interfaces.clone();
         let client = self.bazel_client.clone();
         self.bazel_task_pool.spawn(move || {
             let result = (|| {
-                let (loader, native) = if template.has_bazel_context() {
+                let (loader, native) = if let Some(cells) = &template.buck2 {
+                    let cells = if revision == 0 {
+                        cells.clone()
+                    } else {
+                        let cells = crate::buck2::Cells::discover(&workspace)?;
+                        anyhow::ensure!(
+                            cells.workspace == workspace,
+                            "Buck2 project root changed to {}; restart sty",
+                            cells.workspace.display()
+                        );
+                        Arc::new(cells)
+                    };
+                    (template.fresh().with_buck2(cells), None)
+                } else if template.has_bazel_context() {
                     (template.fresh(), None)
                 } else {
                     let context = BazelContext::new(&*client)?;
@@ -703,8 +741,12 @@ impl Server {
         } = match result {
             Ok(prepared) => prepared,
             Err(error) => {
-                self.loader.pause(false);
-                self.send_error_message(&format!("{BAZEL_INIT_ERR_MESSAGE} {error:#}"));
+                if self.loader.buck2.is_some() {
+                    self.send_error_message(&format!("Cannot load Buck2 configuration: {error:#}"));
+                } else {
+                    self.loader.pause(false);
+                    self.send_error_message(&format!("{BAZEL_INIT_ERR_MESSAGE} {error:#}"));
+                }
                 self.invalidate_diagnostics();
                 return;
             }
@@ -852,7 +894,10 @@ impl Server {
     }
 
     pub(crate) fn refresh_all_workspace_targets(&mut self) {
-        if self.is_refreshing_all_workspace_targets || !self.config.args.enable_label_completions {
+        if self.loader.buck2.is_some()
+            || self.is_refreshing_all_workspace_targets
+            || !self.config.args.enable_label_completions
+        {
             return;
         }
 
@@ -887,6 +932,9 @@ impl Server {
 
 impl ServerSnapshot {
     pub(crate) fn ensure_workspace_ready(&self) -> anyhow::Result<()> {
+        if self.loader.buck2.is_some() {
+            anyhow::bail!("Workspace references and rename are unavailable for Buck2 projects");
+        }
         if !self.configuration_ready || !self.loader.mappings_ready() {
             anyhow::bail!("Bazel configuration or repository mappings are not ready for workspace references or rename");
         }

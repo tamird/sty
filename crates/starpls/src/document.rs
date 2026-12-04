@@ -339,7 +339,7 @@ struct InstalledTools {
 }
 
 pub(crate) struct DefaultFileLoader {
-    pub(crate) buck2: Option<crate::buck2::Cells>,
+    pub(crate) buck2: Option<Arc<crate::buck2::Cells>>,
     bazel_client: Arc<dyn BazelClient>,
     workspace: PathBuf,
     workspace_name: Option<String>,
@@ -490,6 +490,32 @@ impl DefaultFileLoader {
             .take()
             .expect("interface file tracking enabled")
             .into_inner()
+    }
+
+    pub(crate) fn with_buck2(mut self, cells: Arc<crate::buck2::Cells>) -> Self {
+        self.configuration_inputs.write().clear();
+        self.repository_roots.write().clear();
+        for root in cells.roots() {
+            self.repository_roots.write().insert(root.clone());
+            for name in [".buckconfig", ".buckconfig.local", ".buckroot"] {
+                self.watch_manifest(&root.join(name));
+            }
+        }
+        self.buck2 = Some(cells);
+        self
+    }
+
+    pub(crate) fn editor_source_kind(
+        &self,
+        path: &Path,
+    ) -> anyhow::Result<Option<(Dialect, Option<APIContext>)>> {
+        match &self.buck2 {
+            Some(cells) => Ok(cells.is_source(path)?.then_some((Dialect::Buck2, None))),
+            None => Ok(dialect_and_api_context_for_workspace_path(
+                &self.workspace,
+                path,
+            )),
+        }
     }
 
     pub(crate) fn for_editor(mut self, revision: u64) -> Self {
@@ -828,6 +854,15 @@ impl DefaultFileLoader {
         path: &Path,
         source_validation: anyhow::Result<()>,
     ) -> anyhow::Result<()> {
+        if let Some(cells) = &self.buck2 {
+            source_validation?;
+            anyhow::ensure!(
+                cells.is_source(path)?,
+                "Buck2 no longer selects {}; close and reopen it",
+                path.display()
+            );
+            return Ok(());
+        }
         let admission = source_validation
             .and_then(|()| self.document_context(previous, path))
             .and_then(|repository| self.record_repository(path, repository));
@@ -1350,6 +1385,9 @@ impl FileLoader for DefaultFileLoader {
         }
         let (path, info, repository) = match dialect {
             Dialect::Buck2 => {
+                if self.paused.load(Ordering::Relaxed) {
+                    return Ok(None);
+                }
                 let cells = self.buck2.as_ref().context("no Buck2 cell context")?;
                 (cells.resolve(from.path(db), path)?, None, None)
             }

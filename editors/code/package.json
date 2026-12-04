@@ -58,7 +58,12 @@
         "extensions": [
           ".sky",
           ".star",
-          ".bzli"
+          ".bzli",
+          ".bzl"
+        ],
+        "filenames": [
+          "BUCK",
+          "BUCK.v2"
         ],
         "configuration": "./syntaxes/starlark.configuration.json"
       }

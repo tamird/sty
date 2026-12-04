@@ -114,15 +114,15 @@ pub fn process_connection(
     let root = root.canonicalize()?;
     let workspace = root
         .ancestors()
-        .find(|path| crate::document::is_repository_root(path))
+        .find(|path| crate::document::is_repository_root(path) || path.join(".buckroot").is_file())
         .unwrap_or(&root)
         .to_path_buf();
     let config = ServerConfig {
         args,
         caps: initialize_params.capabilities,
-        workspace,
+        workspace: root,
     };
-    let server = Server::new(connection, config)?;
+    let server = Server::new(connection, config, workspace)?;
     server.run()
 }
 
@@ -930,6 +930,7 @@ mod tests {
                     workspace: root.clone(),
                 },
                 bazel,
+                root.clone(),
             )
             .unwrap();
             entering.recv_timeout(Duration::from_secs(10)).unwrap();
@@ -1076,6 +1077,7 @@ mod tests {
                     ..Default::default()
                 },
                 bazel,
+                root.clone(),
             )
             .unwrap();
             finish_reload(&mut server);
@@ -2959,6 +2961,7 @@ mod tests {
         let root = std::path::PathBuf::from(std::env::var_os("TEST_TMPDIR").unwrap())
             .join("closed-interface-diagnostics");
         let workspace = root.join("workspace");
+        Arc::get_mut(&mut server.config).unwrap().workspace = workspace.clone();
         let contracts = root.join("contracts");
         std::fs::create_dir_all(&workspace).unwrap();
         std::fs::create_dir_all(&contracts).unwrap();

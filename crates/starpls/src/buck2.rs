@@ -36,6 +36,10 @@ impl Cells {
         })
     }
 
+    pub(crate) fn roots(&self) -> &[PathBuf] {
+        &self.roots
+    }
+
     fn cell(&self, path: &Path) -> anyhow::Result<&Path> {
         self.roots
             .iter()

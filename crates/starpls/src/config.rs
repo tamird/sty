@@ -6,6 +6,7 @@ use crate::commands::server::ServerCommand;
 pub(crate) struct ServerConfig {
     pub(crate) args: ServerCommand,
     pub(crate) caps: ClientCapabilities,
+    /// Folder opened by the client, which can be below the build system's project root.
     pub(crate) workspace: std::path::PathBuf,
 }
 
