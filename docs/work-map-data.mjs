@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-04T07:50:44.207865+00:00';
+export const reviewedAt = '2026-12-04T08:13:42.896226+00:00';
 
 export const projects = [
  {
@@ -762,6 +762,41 @@ export const goals = [
 ];
 
 export const upstream = [
+{
+  "id": "file-local-semantic-references",
+  "ref": "prep/file-local-semantic-references",
+  "title": "[ty] Search a file for references to selected definitions",
+  "state": "Awaiting Tamir review",
+  "source": "4081a777677354dc930e851c72f09212aba2f3f8",
+  "summary": "Qualified semantic file-local reference search takes the caller’s spelling and resolved definitions, including local aliases. Document highlights use it without cross-file visibility checks; performance is unmeasured.",
+  "qualifiedBase": "dc095a5ad962995b607be3c9629e21756ea183c8",
+  "qualifiedHead": "4081a777677354dc930e851c72f09212aba2f3f8",
+  "qualifiedCommitCount": 1,
+  "qualifiedURL": "https://github.com/tamird/ruff/commit/4081a777677354dc930e851c72f09212aba2f3f8",
+  "qualification": {
+    "summary": "Full upstream IDE suite plus retained fork shadowing/declaration-filtering fixture pass. Strict Clippy and rustfmt pass. CLI/UI performance is unmeasured.",
+    "evidence": [
+      {
+        "label": "Upstream IDE suite and retained fork semantic-search fixture",
+        "url": "https://app.buildbuddy.io/invocation/8b491491-563b-4da9-a8fd-8137b12045c4"
+      },
+      {
+        "label": "Strict Clippy and rustfmt",
+        "url": "https://app.buildbuddy.io/invocation/0d7d812a-7738-40e0-a8ed-439db318d218"
+      }
+    ]
+  },
+  "contributorReview": {
+    "kind": "proposal",
+    "status": "pending",
+    "head": "4081a777677354dc930e851c72f09212aba2f3f8",
+    "baseHead": "dc095a5ad962995b607be3c9629e21756ea183c8",
+    "url": "https://github.com/tamird/ruff/commit/4081a777677354dc930e851c72f09212aba2f3f8",
+    "title": "Submit file-local semantic reference search",
+    "summary": "Approve submitting the exact native commit to astral-sh/ruff. Document highlights use the semantic file-local query; editors supply names and resolved definitions. Performance is unmeasured.",
+    "body": "Approve submitting [4081a77767](https://github.com/tamird/ruff/commit/4081a777677354dc930e851c72f09212aba2f3f8) to `astral-sh/ruff`? This first proposal is one commit on verified personal branch `prep/file-local-semantic-references`, based on upstream `dc095a5ad`.\n\nDocument highlights already know which definitions the cursor denotes. Searching the current file for those definitions needs only the semantic database, so the proposal uses a file-local search rather than the visibility and parameter checks that decide whether to visit other files.\n\nThe public `references_in_file` query accepts a spelling, resolved definitions and whether declarations should be included. Import aliases match their local binding. An editor can therefore supply the appropriate name and definitions without requiring the query to own cross-file host resolution. [Sty](https://github.com/tamird/sty) is the intended external editor consumer; this proposal does not deliver workspace references or rename in Sty.\n\n[The full upstream IDE suite and a retained fork fixture pass](https://app.buildbuddy.io/invocation/8b491491-563b-4da9-a8fd-8137b12045c4), including shadowing and declaration filtering. [Strict Clippy and rustfmt pass](https://app.buildbuddy.io/invocation/0d7d812a-7738-40e0-a8ed-439db318d218).\n\nCLI and UI performance have not been measured. No upstream submission has been made."
+  }
+},
 {
   "id": "syntax-range-db",
   "ref": "prep/syntax-range-db",
@@ -4197,8 +4232,8 @@ const reviewedTyWork = [
   {
     "id": "ty-editor-api",
     "title": "Reusable editor queries",
-    "state": "Syntax-only query proposal qualified; active signature help delivered",
-    "summary": "4ad86596 qualifies the minimal database boundary for selection and folding ranges. Separately, published Sty 89a5b1f uses the selected active overload in signature help; reusable semantic tokens, references and other host policies remain separate. The parent returned two getattr signatures without activeSignature; the candidate selects index 1 and highlights the default at parameter index 2. Published Sty ab95699 selects declaration names in document symbols; 599654c navigates to the matching BUILD target name and respects the client’s per-method link capability.",
+    "state": "Syntax-range and file-local reference proposals qualified; Sty editor fixes delivered",
+    "summary": "4ad86596 qualifies the minimal database boundary for selection and folding ranges. Separately, published Sty 89a5b1f uses the selected active overload in signature help; reusable semantic tokens, references and other host policies remain separate. The parent returned two getattr signatures without activeSignature; the candidate selects index 1 and highlights the default at parameter index 2. Published Sty ab95699 selects declaration names in document symbols; 599654c navigates to the matching BUILD target name and respects the client’s per-method link capability. Separate 4081a777 qualifies semantic file-local reference search for caller-supplied names and definitions, including local aliases; document highlights now use that owner. CLI/UI performance is unmeasured.",
     "sources": [
       {
         "commit": "7ff920b199c5094e91de972c472abc8aee60f796",
@@ -4233,7 +4268,7 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Review the exact syntax-range database proposal. Reconcile the remaining editor-query units independently; do not treat them as qualified by this two-import change.",
+    "nextAction": "Review the two exact syntax-range and file-local reference proposals. Keep semantic tokens, host-wide references and rename requirements separate.",
     "evidence": [
       {
         "label": "Qualified syntax-range database proposal",
@@ -4262,6 +4297,18 @@ const reviewedTyWork = [
       {
         "label": "Ten Sty targets and mixed native LSP method-capability tests",
         "url": "https://app.buildbuddy.io/invocation/d77416dc-8404-4a19-ba0c-d3956d706448"
+      },
+      {
+        "label": "Qualified file-local semantic reference proposal",
+        "url": "https://github.com/tamird/ruff/commit/4081a777677354dc930e851c72f09212aba2f3f8"
+      },
+      {
+        "label": "IDE suite and retained shadowing/declaration fixture",
+        "url": "https://app.buildbuddy.io/invocation/8b491491-563b-4da9-a8fd-8137b12045c4"
+      },
+      {
+        "label": "Reference proposal: strict Clippy and rustfmt",
+        "url": "https://app.buildbuddy.io/invocation/0d7d812a-7738-40e0-a8ed-439db318d218"
       }
     ]
   },
