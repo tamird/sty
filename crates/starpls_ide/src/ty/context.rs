@@ -750,7 +750,7 @@ fn registration_parameter_type<'db>(
                 }
                 .resolve_type(db)
             };
-            let (descriptor, _) = export("_Buck2Attr")?
+            let (descriptor, _) = export("Attr")?
                 .to_instance_approximation(db, &environment)?
                 .class_specialization(db, &environment)?;
             let mut fields = Vec::new();
