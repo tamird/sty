@@ -3801,9 +3801,10 @@ api = struct(make=make, shell=shell, leaking=leaking, aliases=aliases)
 "#;
         let source = r#"load("factory.bzl", "api")
 def impl(ctx): return []
-binary = api.shell(executable=True)
-binary(name="valid", srcs=[":ok"])
-binary(name="bad_srcs", srcs=42)
+def declare_binaries():
+    binary = api.shell(executable=True)
+    binary(name="valid", srcs=[":ok"])
+    binary(name="bad_srcs", srcs=42)
 overridden = api.shell({"srcs": attr.int()})
 overridden(name="overridden", srcs=42)
 target = api.make(impl, {"subject": attr.int(), "text": attr.string(mandatory=True)})

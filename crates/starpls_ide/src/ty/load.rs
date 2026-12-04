@@ -320,6 +320,39 @@ fn binding_at_name<'db>(
     bindings.next().is_none().then_some(binding)
 }
 
+fn callee_binding<'db>(
+    db: &'db Database,
+    scope: ScopeId<'db>,
+    name: &ruff_python_ast::ExprName,
+) -> Option<Definition<'db>> {
+    let mut current = scope.file_scope_id(db);
+    if current.is_global() {
+        return binding_at_name(db, scope, name);
+    }
+
+    // The function can run before the module reaches its final assignment.
+    // A single load supplies the same value at every call, unless a local shadows it.
+    let file = scope.program_file(db);
+    let index = ty_python_core::semantic_index(db, file);
+    while !current.is_global() {
+        if place_table(db, index.scope_id(current))
+            .symbol_by_name(&name.id)
+            .is_some_and(|symbol| symbol.is_bound() || symbol.is_declared())
+        {
+            return None;
+        }
+        current = index.scope(current).parent()?;
+    }
+    let module = global_scope(db, file);
+    let symbol = place_table(db, module).symbol_id(&name.id)?;
+    let mut bindings = use_def_map(db, module)
+        .reachable_symbol_bindings(symbol)
+        .filter_map(|binding| binding.binding.definition());
+    let binding = bindings.next()?;
+    (bindings.next().is_none() && matches!(binding.kind(db), DefinitionKind::ProvidedBinding(_)))
+        .then_some(binding)
+}
+
 /// A source module has finished before an imported function is called. Follow only the
 /// assignments that re-exported that exact function, using the value at each assignment.
 /// Lookups use the installed source even when a companion supplies a different contract.
@@ -330,17 +363,14 @@ pub(super) fn loaded_function_at_call<'db>(
     target: Definition<'db>,
 ) -> Option<()> {
     let caller = scope.program_file(db);
-    if !scope.file_scope_id(db).is_global()
-        || caller == target.program_file(db)
-        || !db.provided_exports_are_frozen(caller)
-    {
+    if caller == target.program_file(db) || !db.provided_exports_are_frozen(caller) {
         return None;
     }
     let (callee, mut member) = match callee {
         Expr::Attribute(attr) => (attr.value.as_ref(), Some(&attr.attr.id)),
         other => (other, None),
     };
-    let mut binding = binding_at_name(db, scope, callee.as_name_expr()?)?;
+    let mut binding = callee_binding(db, scope, callee.as_name_expr()?)?;
     let mut seen = Vec::new();
     loop {
         if member.is_none() && binding == target {
