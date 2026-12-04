@@ -5,10 +5,80 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-04T04:49:17.557537+00:00';
+export const reviewedAt = '2026-12-04T05:31:08.435661+00:00';
 
 export const projects = [
- {"name": "Bazel Skylib", "nextAction": "Prepare the qualified contribution for maintainer review.", "repo": "bazelbuild/bazel-skylib", "number": 641, "head": "72653c47516d08d74c05df23288b0d478b7e55d5", "draft": true, "summary": "Helper, collection, partial, provider and rule contracts.", "checks": "RBE bb64d86f: 88 root files pass with two warnings; five Gazelle files pass cleanly.", "followup": "The qualified bb64d86f workflow update is published. Public CI and review observations are recorded separately.", "dependencies": [["Skylib #643", "https://github.com/bazelbuild/bazel-skylib/pull/643"], ["Skylib #647", "https://github.com/bazelbuild/bazel-skylib/pull/647"], ["Skylib #644", "https://github.com/bazelbuild/bazel-skylib/pull/644"]], "evidence": [{"label": "bb64d86f workflow qualification", "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"}, {"label": "Published pin-only update", "url": "https://github.com/tamird/bazel-skylib/commit/72653c47516d08d74c05df23288b0d478b7e55d5"}, {"label": "Historical 14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Earlier published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
+ {
+  "name": "Bazel Skylib",
+  "nextAction": "Review the qualified checker-pin amendment before updating #641.",
+  "repo": "bazelbuild/bazel-skylib",
+  "number": 641,
+  "head": "72653c47516d08d74c05df23288b0d478b7e55d5",
+  "draft": true,
+  "summary": "Helper, collection, partial, provider and rule contracts.",
+  "checks": "Paired official actions on bb64d86f and 680abd0 have identical diagnostics: 88 root files / 36 dependencies including docs/BUILD, with the same two warnings; five Gazelle files / 25 dependencies are clean. Both full automatic tracked-bzl inventories pass. No separate advisory selection was run.",
+  "followup": "The public draft stays at 72653c47. Qualified fork bb3f13e changes only the workflow Sty pin to published 680abd0; the matrix, inputs and source code are unchanged. Public CI and review observations remain separate.",
+  "dependencies": [
+    [
+      "Skylib #643",
+      "https://github.com/bazelbuild/bazel-skylib/pull/643"
+    ],
+    [
+      "Skylib #647",
+      "https://github.com/bazelbuild/bazel-skylib/pull/647"
+    ],
+    [
+      "Skylib #644",
+      "https://github.com/bazelbuild/bazel-skylib/pull/644"
+    ]
+  ],
+  "evidence": [
+    {
+      "label": "bb64d86f workflow qualification",
+      "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"
+    },
+    {
+      "label": "Published pin-only update",
+      "url": "https://github.com/tamird/bazel-skylib/commit/72653c47516d08d74c05df23288b0d478b7e55d5"
+    },
+    {
+      "label": "Historical 14d05b98 workflow qualification",
+      "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"
+    },
+    {
+      "label": "Earlier published workflow update",
+      "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"
+    },
+    {
+      "label": "Qualified checker-pin amendment; not PR head",
+      "url": "https://github.com/tamird/bazel-skylib/commit/bb3f13e477cec37feae2e2754c1f4eab8820146f"
+    },
+    {
+      "label": "Paired full automatic action inventories:identical findings",
+      "url": "https://app.buildbuddy.io/invocation/02d4e867-c7b6-4275-a558-97e7b4891093"
+    }
+  ],
+  "contributorReview": {
+    "kind": "amendment",
+    "status": "pending",
+    "head": "bb3f13e477cec37feae2e2754c1f4eab8820146f",
+    "baseHead": "72653c47516d08d74c05df23288b0d478b7e55d5",
+    "url": "https://github.com/tamird/bazel-skylib/commit/bb3f13e477cec37feae2e2754c1f4eab8820146f",
+    "title": "Update #641 to the current published checker",
+    "summary": "Approve the exact workflow-only pin update to Sty 680abd0. Both automatic root/Gazelle actions pass with identical findings on the old and new checker.",
+    "body": "Approve updating [Skylib #641](https://github.com/bazelbuild/bazel-skylib/pull/641) from `72653c47516d08d74c05df23288b0d478b7e55d5` to [bb3f13e477](https://github.com/tamird/bazel-skylib/commit/bb3f13e477cec37feae2e2754c1f4eab8820146f)? The verified personal branch is `prep/skylib-sty-680abd0`. The public PR remains a draft at the old head.\n\nOne commit changes only `.github/workflows/sty.yaml`: pin Sty from `bb64d86f` to published `680abd0`. The source, matrix and inputs are unchanged.\n\n[Paired official-action qualification](https://app.buildbuddy.io/invocation/02d4e867-c7b6-4275-a558-97e7b4891093) runs the complete automatic `--tracked-bzl` inventory on both pins. The root checks 88 files with 36 dependencies, including `docs/BUILD`, and retains the same two warnings. Gazelle checks five files with 25 dependencies cleanly. Both actions pass with zero changed findings; there is no separate advisory selection. This is checker-action evidence, not a new native project test or public CI result.\n\nComplete native range-diff and added commit:\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 0d67032913356f4e43f700a5e04b1efa20af96ae..72653c47516d08d74c05df23288b0d478b7e55d5 0d67032913356f4e43f700a5e04b1efa20af96ae..bb3f13e477cec37feae2e2754c1f4eab8820146f\n```\n\n```diff\n1:  72653c4 = 1:  72653c4 Update the Sty checker to bb64d86f\n-:  ------- > 2:  bb3f13e Update the Sty checker to 680abd0\n```\n\n```diff\ncommit bb3f13e477cec37feae2e2754c1f4eab8820146f\nAuthor:     Tamir Duberstein <tamird@gmail.com>\nAuthorDate: Thu Dec 3 23:59:04 2026 -0500\nCommit:     Tamir Duberstein <tamird@gmail.com>\nCommitDate: Thu Dec 3 23:59:04 2026 -0500\n\n    Update the Sty checker to 680abd0\n\ndiff --git a/.github/workflows/sty.yaml b/.github/workflows/sty.yaml\nindex 1bba80d..2d93f69 100644\n--- a/.github/workflows/sty.yaml\n+++ b/.github/workflows/sty.yaml\n@@ -28,7 +28,7 @@ jobs:\n         with:\n           persist-credentials: false\n       # https://github.com/tamird/sty/blob/ed623d51f9aa44b5f3c9d0b165aa3369e6037d56/docs/github-actions.md\n-      - uses: tamird/sty@bb64d86f857c970d18b73b8255a40106fbf813ce\n+      - uses: tamird/sty@680abd0c46a7a3352ba5b4da0acecb9ad03942b1\n         with:\n           working-directory: ${{ matrix.workspace }}\n           bazel-version: '8.8.1'\n```\n"
+  },
+  "refinement": {
+    "before": {
+      "base": "0d67032913356f4e43f700a5e04b1efa20af96ae",
+      "head": "72653c47516d08d74c05df23288b0d478b7e55d5"
+    },
+    "after": {
+      "base": "0d67032913356f4e43f700a5e04b1efa20af96ae",
+      "head": "bb3f13e477cec37feae2e2754c1f4eab8820146f"
+    }
+  }
+},
  {
   "name": "rules_cc",
   "nextAction": "Review the qualified cumulative amendment and decide whether to update the existing draft PR.",
