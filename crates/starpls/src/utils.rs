@@ -35,6 +35,7 @@ pub(crate) fn apply_document_content_changes(
 pub(crate) fn response_from_locations<T, U>(
     snapshot: &ServerSnapshot,
     source_file_id: File,
+    link_support: bool,
     locations: T,
 ) -> U
 where
@@ -49,12 +50,12 @@ where
     let to_lsp_location = |location: LocationLink| -> Option<lsp_types::Location> {
         let location = match location {
             LocationLink::Local {
-                target_range,
+                target_selection_range,
                 target_file_id,
                 ..
             } => {
                 let target = snapshot.analysis_snapshot.source(target_file_id).ok()?;
-                let range = convert::lsp_range_from_text_range(target_range, &target);
+                let range = convert::lsp_range_from_text_range(target_selection_range, &target);
                 lsp_types::Location {
                     uri: lsp_types::Url::from_file_path(
                         snapshot.analysis_snapshot.path(target_file_id),
@@ -77,16 +78,18 @@ where
             LocationLink::Local {
                 origin_selection_range,
                 target_range,
+                target_selection_range,
                 target_file_id,
-                ..
             } => {
                 let target = snapshot.analysis_snapshot.source(target_file_id).ok()?;
-                let range = convert::lsp_range_from_text_range(target_range, &target);
                 lsp_types::LocationLink {
                     origin_selection_range: origin_selection_range
                         .and_then(|range| convert::lsp_range_from_text_range(range, &source)),
-                    target_range: range?,
-                    target_selection_range: range?,
+                    target_range: convert::lsp_range_from_text_range(target_range, &target)?,
+                    target_selection_range: convert::lsp_range_from_text_range(
+                        target_selection_range,
+                        &target,
+                    )?,
                     target_uri: lsp_types::Url::from_file_path(
                         snapshot.analysis_snapshot.path(target_file_id),
                     )
@@ -108,7 +111,7 @@ where
         Some(location_link)
     };
 
-    if snapshot.config.has_text_document_definition_link_support() {
+    if link_support {
         locations
             .flat_map(to_lsp_location_link)
             .collect::<Vec<_>>()

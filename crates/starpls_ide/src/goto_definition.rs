@@ -241,22 +241,23 @@ impl<'db> GotoDefinitionHandler<'db> {
             ResolvedPath::BuildTarget { build_file, target } => {
                 let source = build_file.contents(sema.db);
                 let parsed = starpls_common::parsed_module(sema.db, build_file).load(sema.db);
-                let range = crate::build_targets::calls(parsed.syntax(), parsed.tokens())
-                    .find(|call| {
-                        crate::build_targets::names(
-                            call,
-                            &source,
-                            parsed.tokens(),
-                            build_file.source_mode(sema.db).string_mode(),
-                        )
-                        .any(|(name, _)| *name == target)
-                    })
-                    .map(|call| text_range(call.range()))
-                    .unwrap_or_default();
+                let (range, selection) =
+                    crate::build_targets::calls(parsed.syntax(), parsed.tokens())
+                        .find_map(|call| {
+                            crate::build_targets::names(
+                                call,
+                                &source,
+                                parsed.tokens(),
+                                build_file.source_mode(sema.db).string_mode(),
+                            )
+                            .find(|(name, _)| **name == target)
+                            .map(|(_, selection)| (text_range(call.range()), text_range(selection)))
+                        })
+                        .unwrap_or_default();
                 Some(vec![LocationLink::Local {
                     origin_selection_range: Some(*origin),
                     target_range: range,
-                    target_selection_range: range,
+                    target_selection_range: selection,
                     target_file_id: build_file.source,
                 }])
             }

@@ -54,6 +54,7 @@ pub(crate) fn goto_definition(
         snapshot,
         params,
         snapshot.config.args.goto_definition_skip_re_exports,
+        snapshot.config.has_text_document_definition_link_support(),
     )
 }
 
@@ -61,13 +62,19 @@ pub(crate) fn goto_declaration(
     snapshot: &ServerSnapshot,
     params: lsp_types::GotoDefinitionParams,
 ) -> anyhow::Result<Option<lsp_types::GotoDefinitionResponse>> {
-    goto_definition_impl(snapshot, params, true)
+    goto_definition_impl(
+        snapshot,
+        params,
+        true,
+        snapshot.config.has_text_document_declaration_link_support(),
+    )
 }
 
 fn goto_definition_impl(
     snapshot: &ServerSnapshot,
     params: lsp_types::GotoDefinitionParams,
     skip_re_exports: bool,
+    link_support: bool,
 ) -> anyhow::Result<Option<lsp_types::GotoDefinitionResponse>> {
     let path = path_buf_from_url(&params.text_document_position_params.text_document.uri)?;
     let file_id = try_opt!(snapshot.analysis_snapshot.open_file(&path)?);
@@ -79,6 +86,7 @@ fn goto_definition_impl(
     let resp = response_from_locations(
         snapshot,
         file_id,
+        link_support,
         snapshot
             .analysis_snapshot
             .goto_definition(FilePosition { file_id, pos }, skip_re_exports)?

@@ -20,6 +20,10 @@ impl ServerConfig {
         try_or_default!(self.caps.text_document.as_ref()?.definition?.link_support)
     }
 
+    pub(crate) fn has_text_document_declaration_link_support(&self) -> bool {
+        try_or_default!(self.caps.text_document.as_ref()?.declaration?.link_support)
+    }
+
     pub(crate) fn has_insert_replace_support(&self) -> bool {
         try_or_default!(
             self.caps

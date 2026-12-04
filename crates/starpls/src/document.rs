@@ -1790,8 +1790,8 @@ pub(crate) mod source_tests {
         let [starpls_ide::LocationLink::Local {
             target_file_id,
             origin_selection_range: _,
-            target_range: _,
-            target_selection_range: _,
+            target_range,
+            target_selection_range,
         }] = locations.as_slice()
         else {
             panic!("{locations:?}")
@@ -1800,6 +1800,9 @@ pub(crate) mod source_tests {
             snapshot.path(*target_file_id),
             Path::new("/workspace/BUILD.bazel")
         );
+        let source = snapshot.source(*target_file_id).unwrap();
+        assert_eq!(&source.text[*target_range], "filegroup(name = 'dep')");
+        assert_eq!(&source.text[*target_selection_range], "dep");
     }
 
     #[cfg(unix)]
