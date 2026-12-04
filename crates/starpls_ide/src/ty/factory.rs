@@ -54,7 +54,9 @@ use ty_python_semantic::types::TypedDictOpenness;
 use ty_python_semantic::types::TypedDictSchema;
 use ty_python_semantic::types::TypedDictType;
 use ty_python_semantic::types::UnionType;
+use ty_python_semantic::HasType;
 use ty_python_semantic::ProgramEnvironment;
+use ty_python_semantic::SemanticModel;
 
 use super::forwarded_rule::BoundRule;
 use crate::Database;
@@ -801,17 +803,16 @@ pub(crate) struct Documentation {
 pub(super) struct ProviderData {
     pub(super) name: Name,
     pub(super) documentation: Documentation,
-    /// None denotes an unrestricted field namespace.
-    pub(super) fields: Option<Box<[Name]>>,
-    pub(super) initializer: ProviderInitializer,
+    pub(super) untyped_fields: Box<[(Name, FileRange)]>,
+    /// A custom initializer may store a different set of fields from the keywords it accepts.
+    pub(super) initializer_fields: Option<Box<[InitializerField]>>,
     pub(super) origin: FileRange,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, get_size2::GetSize)]
-pub(super) enum ProviderInitializer {
-    None,
-    Expression(FileRange),
-    Unknown,
+pub(super) struct InitializerField {
+    pub(super) name: Name,
+    pub(super) parameter: Option<Name>,
 }
 
 impl Documentation {
@@ -3367,6 +3368,7 @@ fn provider<'db>(
         let raw = Type::single_callable(db, signature);
         return Some(Type::heterogeneous_tuple(db, &environment, [key, raw]));
     }
+    let value_type = KnownClass::Object.to_instance(db, &environment);
     let mut fields: Vec<ProvidedField<'_>> = Vec::new();
     let mut open = false;
     let mut documentation = Documentation {
@@ -3392,8 +3394,8 @@ fn provider<'db>(
                         if !fields.iter().any(|field| field.name == name) {
                             fields.push(ProvidedField {
                                 name,
-                                ty: Type::unknown(),
-                                is_required: true,
+                                ty: value_type,
+                                is_required: false,
                                 source: Some(FileRange::new(
                                     call.file().file(db),
                                     expression.range(),
@@ -3422,8 +3424,8 @@ fn provider<'db>(
                         }
                         fields.push(ProvidedField {
                             name,
-                            ty: Type::unknown(),
-                            is_required: true,
+                            ty: value_type,
+                            is_required: false,
                             source: Some(FileRange::new(call.file().file(db), source)),
                         });
                     }
@@ -3431,7 +3433,6 @@ fn provider<'db>(
             }
         }
     }
-    let value_type = KnownClass::Object.to_instance(db, &environment);
     let mut parameters = Vec::with_capacity(fields.len());
     for field in &mut fields {
         let parameter = Parameter::keyword_only(field.name.clone());
@@ -3441,6 +3442,7 @@ fn provider<'db>(
         {
             Some(&ty) => {
                 field.ty = ty;
+                field.is_required = true;
                 parameter.with_annotated_type(ty)
             }
             // Bazel permits omitting a field or supplying any value for it.
@@ -3485,23 +3487,13 @@ fn provider<'db>(
         name: name.unwrap_or_else(|| Name::new("provider")),
         origin: FileRange::new(call.file().file(db), call.call().range()),
         documentation: documentation.clone(),
-        fields: (!open).then(|| fields.iter().map(|field| field.name.clone()).collect()),
-        initializer: match call.argument("init") {
-            CheckedArgument::Value { ty, expression } => {
-                if ty.is_none(db) {
-                    ProviderInitializer::None
-                } else {
-                    expression.map_or(ProviderInitializer::Unknown, |expression| {
-                        ProviderInitializer::Expression(FileRange::new(
-                            call.file().file(db),
-                            expression.range(),
-                        ))
-                    })
-                }
-            }
-            CheckedArgument::Omitted => ProviderInitializer::None,
-            CheckedArgument::Indeterminate => return None,
-        },
+        untyped_fields: fields
+            .iter()
+            .filter(|field| !field.is_required)
+            .filter_map(|field| Some((field.name.clone(), field.source?)))
+            .collect(),
+        initializer_fields: initializer
+            .map(|init| initializer_fields(db, &environment, init).unwrap_or_default()),
     };
     let class = call.class_type(
         db,
@@ -3530,6 +3522,74 @@ fn provider<'db>(
         Some(Type::heterogeneous_tuple(db, &environment, [key, raw]))
     } else {
         Some(key)
+    }
+}
+
+/// A literal dictionary returned directly by the initializer guarantees its named fields.
+/// A field that forwards a parameter also preserves the type supplied by the caller.
+fn initializer_fields<'db>(
+    db: &'db Database,
+    environment: &ProgramEnvironment<'db>,
+    initializer: Type<'db>,
+) -> Option<Box<[InitializerField]>> {
+    let TypeDefinition::Function(definition) = initializer.definition(db, environment)? else {
+        return None;
+    };
+    let DefinitionKind::Function(function) = definition.kind(db) else {
+        return None;
+    };
+    let file = definition.program_file(db);
+    let parsed = ruff_db::parsed::parsed_module(db, file.python_file(db)).load(db);
+    let function = function.node(&parsed);
+    let (last, leading) = function.body.split_last()?;
+    if !leading.is_empty()
+        && !matches!(leading, [Stmt::Expr(doc)] if doc.value.is_string_literal_expr())
+    {
+        return None;
+    }
+    let Stmt::Return(returned) = last else {
+        return None;
+    };
+    let input = |value: &Expr| {
+        value.as_name_expr().and_then(|name| {
+            function
+                .parameters
+                .iter_non_variadic_params()
+                .any(|parameter| parameter.parameter.name.id == name.id)
+                .then(|| name.id.clone())
+        })
+    };
+    match returned.value.as_deref()? {
+        Expr::Dict(dictionary) => dictionary
+            .items
+            .iter()
+            .map(|item| {
+                let key = item.key.as_ref()?.as_string_literal_expr()?.value.to_str();
+                Some(InitializerField {
+                    name: Name::new(key),
+                    parameter: input(&item.value),
+                })
+            })
+            .collect(),
+        Expr::Call(call) if call.arguments.args.is_empty() => {
+            let model = SemanticModel::new(db, file);
+            if call.func.inferred_type(&model)?
+                != KnownClass::Dict.to_class_literal(db, environment)
+            {
+                return None;
+            }
+            call.arguments
+                .keywords
+                .iter()
+                .map(|keyword| {
+                    Some(InitializerField {
+                        name: keyword.arg.as_ref()?.id.clone(),
+                        parameter: input(&keyword.value),
+                    })
+                })
+                .collect()
+        }
+        _ => None,
     }
 }
 

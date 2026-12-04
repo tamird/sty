@@ -1264,7 +1264,7 @@ foo.b$0ar
 "#,
             expect![[r#"
                 ```python
-                (field) bar: Unknown
+                (field) bar: Literal["bar"]
                 ```
                 The bar field
             "#]],
