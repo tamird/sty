@@ -3790,6 +3790,10 @@ example_test(name="missing")
     fn rule_factory_merges_keyword_attributes_into_a_fresh_caller_mapping() {
         let factory = r#"def make(cb, attrs={}):
     return rule(implementation=cb, attrs=dict(attrs, subject=attr.label(mandatory=True)), test=True)
+def copying(cb, attrs={}):
+    attrs = dict(attrs)
+    attrs["subject"] = attr.label(mandatory=True)
+    return rule(cb, attrs=attrs, test=True)
 def fixed(ctx): return []
 def shell(extra_attrs={}, **kwargs):
     return rule(fixed, attrs={"srcs": attr.label_list()} | extra_attrs, toolchains=[config_common.toolchain_type("//:sh", mandatory=False)], **kwargs)
@@ -3797,7 +3801,7 @@ def leaking(cb, attrs, clear):
     return rule(implementation=cb, attrs=dict(attrs, fixed=clear(attrs)))
 def aliases(cb, attrs, clear):
     return rule(implementation=cb, attrs=dict(attrs, fixed=clear()))
-api = struct(make=make, shell=shell, leaking=leaking, aliases=aliases)
+api = struct(make=make, copying=copying, shell=shell, leaking=leaking, aliases=aliases)
 "#;
         let source = r#"load("factory.bzl", "api")
 def impl(ctx): return []
@@ -3809,7 +3813,8 @@ overridden = api.shell({"srcs": attr.int()})
 overridden(name="overridden", srcs=42)
 target = api.make(impl, {"subject": attr.int(), "text": attr.string(mandatory=True)})
 target(name="ok", subject=":src", text="hello", timeout="short")
-target(name="bad_subject", subject=42, text="hello")
+copied = api.copying(impl, {"subject": attr.int(), "text": attr.string(mandatory=True)})
+copied(name="bad_subject", subject=42, text="hello")
 target(name="bad_text", subject=":src", text=42)
 target(name="missing", subject=":src")
 target(name="extra", subject=":src", text="hello", typo="no")

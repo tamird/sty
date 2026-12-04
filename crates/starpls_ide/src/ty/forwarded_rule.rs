@@ -75,6 +75,82 @@ fn sequence_operands<'a>(
     Some(())
 }
 
+fn named(expr: &Expr, name: &Name) -> bool {
+    expr.as_name_expr().is_some_and(|node| node.id == *name)
+}
+
+/// Track writes to a fresh dictionary until it reaches `rule`. A read could
+/// pass the copy to code that changes its keys; a conditional write need not run.
+fn copied_attributes<'db>(
+    model: &SemanticModel<'db>,
+    statements: &[Stmt],
+    name: &Name,
+    parameters: &ruff_python_ast::Parameters,
+    reads_forwarded: &impl Fn(&Expr) -> bool,
+    writes: &mut Vec<DictionaryItem<'db>>,
+    conditional: bool,
+) -> Option<()> {
+    for stmt in statements {
+        match stmt {
+            Stmt::Assign(assign) if !reads_forwarded(&assign.value) => {
+                let [target] = assign.targets.as_slice() else {
+                    return None;
+                };
+                if let Some(subscript) = target.as_subscript_expr() {
+                    if named(&subscript.value, name) && !conditional {
+                        let key = subscript.slice.as_string_literal_expr()?.value.to_str();
+                        writes.retain(|item| item.name.as_str() != key);
+                        writes.push(DictionaryItem {
+                            name: Name::new(key),
+                            ty: assign.value.inferred_type(model)?,
+                            kind: DictionaryItemKind::Required,
+                            source: subscript.slice.range(),
+                        });
+                    } else if reads_forwarded(target) {
+                        return None;
+                    }
+                } else {
+                    let local = &target.as_name_expr()?.id;
+                    if reads_forwarded(target)
+                        || parameters
+                            .iter_non_variadic_params()
+                            .any(|p| p.parameter.name.id == *local)
+                    {
+                        return None;
+                    }
+                }
+            }
+            Stmt::If(branch) if !reads_forwarded(&branch.test) => {
+                copied_attributes(
+                    model,
+                    &branch.body,
+                    name,
+                    parameters,
+                    reads_forwarded,
+                    writes,
+                    true,
+                )?;
+                for clause in &branch.elif_else_clauses {
+                    if clause.test.as_ref().is_some_and(reads_forwarded) {
+                        return None;
+                    }
+                    copied_attributes(
+                        model,
+                        &clause.body,
+                        name,
+                        parameters,
+                        reads_forwarded,
+                        writes,
+                        true,
+                    )?;
+                }
+            }
+            _ => return None,
+        }
+    }
+    Some(())
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, salsa::SalsaValue)]
 enum ExtraAttributes<'db> {
     Frozen(Name),
@@ -122,15 +198,10 @@ pub(super) fn definition<'db>(
     let Stmt::Return(result) = last else {
         return None;
     };
-    match prefix {
-        [] => {}
-        [Stmt::Expr(doc)] => {
-            if !doc.value.is_string_literal_expr() {
-                return None;
-            }
-        }
-        _ => return None,
-    }
+    let prefix = match prefix {
+        [Stmt::Expr(doc), rest @ ..] if doc.value.is_string_literal_expr() => rest,
+        rest => rest,
+    };
     let returned = result.value.as_deref()?;
     let call = returned.as_call_expr()?;
     let parameter = |expr: &Expr| {
@@ -179,6 +250,62 @@ pub(super) fn definition<'db>(
     };
     let attrs = &call.arguments.find_keyword("attrs")?.value;
     let (operand, extra) = match attrs {
+        _ if !prefix.is_empty() => {
+            let name = &attrs.as_name_expr()?.id;
+            let (first, rest) = prefix.split_first()?;
+            let Stmt::Assign(copy) = first else {
+                return None;
+            };
+            let [target] = copy.targets.as_slice() else {
+                return None;
+            };
+            if target.as_name_expr()?.id != *name {
+                return None;
+            }
+            let copy = copy.value.as_call_expr()?;
+            let [original] = copy.arguments.args.as_ref() else {
+                return None;
+            };
+            if !copy.arguments.keywords.is_empty()
+                || copy.func.inferred_type(&model)?
+                    != model.builtin_type("dict", BuiltinUsage::Runtime)?
+                || any_over_expr(returned, |expr| {
+                    expr.range() != attrs.range() && named(expr, name)
+                })
+            {
+                return None;
+            }
+            if parameter(target).is_some() && !named(original, name) {
+                return None;
+            }
+            let mut writes = Vec::new();
+            // The fragment list and forwarded keyword mapping also reach rule()
+            // by reference. A mutation here could invalidate their call-site values.
+            let fragments = call
+                .arguments
+                .find_keyword("fragments")
+                .and_then(|keyword| keyword.value.as_name_expr());
+            let kwargs = function.parameters.kwarg.as_ref();
+            let reads_forwarded = |expr: &Expr| {
+                any_over_expr(expr, |expr| {
+                    named(expr, name)
+                        || fragments.is_some_and(|f| named(expr, &f.id))
+                        || kwargs.is_some_and(|p| named(expr, &p.name.id))
+                })
+            };
+            copied_attributes(
+                &model,
+                rest,
+                name,
+                &function.parameters,
+                &reads_forwarded,
+                &mut writes,
+                false,
+            )?;
+            let mut fixed = super::context::empty_mapping();
+            fixed.items = writes.into_boxed_slice();
+            (original, Some(ExtraAttributes::Keywords(fixed)))
+        }
         Expr::BinOp(union) => {
             if union.op != Operator::BitOr {
                 return None;
@@ -237,7 +364,8 @@ pub(super) fn definition<'db>(
     );
     // Calls in the wrapper may mutate the argument before its keys are copied. Only
     // use its shape when the copy is the wrapper's sole reference to the parameter.
-    if copied
+    if prefix.is_empty()
+        && copied
         && any_over_expr(returned, |expr| {
             expr.range() != operand.range()
                 && expr
