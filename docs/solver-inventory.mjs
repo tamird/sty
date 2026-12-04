@@ -415,8 +415,8 @@ export const solverInventory = {
     {
       "id": "ty-typevar-domain-identity",
       "title": "Keep specialized TypeVar domains distinct",
-      "state": "Python enhancement candidate",
-      "summary": "Track specialized bounds in TypeVar identity while preserving materialized views and exact ParamSpec components.",
+      "state": "Concluded: no standalone upstream proposal justified",
+      "summary": "The fork’s constructed generic TypeVar bounds/constraints are not valid Python. Real Self cases with specialized receivers, aliases, union ordering and bound methods already pass on upstream f4e9e347. Open #29555 is separate and does not block this conclusion; captured-binder and ParamSpec work remains distinct.",
       "sources": [
         {
           "commit": "dfe98a7daef8d3e8076f20e55ece2f4a98769331",
@@ -429,7 +429,7 @@ export const solverInventory = {
           ]
         }
       ],
-      "nextAction": "Reduce domain identity and substitution cases; qualify captured binders and compare upstream #29555.",
+      "nextAction": "",
       "evidence": [
         {
           "label": "types/typevar.rs",
@@ -442,13 +442,18 @@ export const solverInventory = {
         {
           "label": "types/typevar.rs",
           "url": "https://github.com/tamird/ruff/blob/dfe98a7daef8d3e8076f20e55ece2f4a98769331/crates/ty_python_semantic/src/types/typevar.rs#L1672"
+        },
+        {
+          "label": "Upstream real Self, aliases, union-order and bound-method controls",
+          "url": "https://app.buildbuddy.io/invocation/420aa881-fd11-409d-8b3c-8bc60fc22d9a"
         }
       ],
       "qualified": false,
       "isPullRequestCommitment": false,
       "overlapPullRequests": [
         29555
-      ]
+      ],
+      "status": "concluded"
     },
     {
       "id": "ty-scoped-witness-proofs",

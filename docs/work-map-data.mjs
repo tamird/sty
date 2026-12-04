@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-04T01:55:08.822086+00:00';
+export const reviewedAt = '2026-12-04T02:19:43.143070+00:00';
 
 export const projects = [
  {"name": "Bazel Skylib", "nextAction": "Prepare the qualified contribution for maintainer review.", "repo": "bazelbuild/bazel-skylib", "number": 641, "head": "72653c47516d08d74c05df23288b0d478b7e55d5", "draft": true, "summary": "Helper, collection, partial, provider and rule contracts.", "checks": "RBE bb64d86f: 88 root files pass with two warnings; five Gazelle files pass cleanly.", "followup": "The qualified bb64d86f workflow update is published. Public CI and review observations are recorded separately.", "dependencies": [["Skylib #643", "https://github.com/bazelbuild/bazel-skylib/pull/643"], ["Skylib #647", "https://github.com/bazelbuild/bazel-skylib/pull/647"], ["Skylib #644", "https://github.com/bazelbuild/bazel-skylib/pull/644"]], "evidence": [{"label": "bb64d86f workflow qualification", "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"}, {"label": "Published pin-only update", "url": "https://github.com/tamird/bazel-skylib/commit/72653c47516d08d74c05df23288b0d478b7e55d5"}, {"label": "Historical 14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Earlier published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -184,7 +184,57 @@ export const projects = [
     }
   ]
 },
- {name:"apple_support",nextAction:"Preserve LipoInfo through selected-toolchain lookup so strict checking accepts the lipo action.",repo:"bazelbuild/apple_support",number:668,head:"7173262d16db41fe32577f6add2d1826541e7768",draft:true,summary:"Xcode, lipo, Apple action, DMG and platform provider contracts.",checks:"Local fork candidate b6534181 on Sty bb64d86f: 46 strict files checked, with the same two existing Any-to-LipoInfo errors. Advisory covers 76 files with 5,994 errors. Public head 7173262 is unchanged.",followup:"The bb64d86f pin-only refresh remains unpublished because strict qualification still fails. Repair the lipo typing boundary before delivery.",dependencies:[['Skylib #641','https://github.com/bazelbuild/bazel-skylib/pull/641'],['rules_cc #940','https://github.com/bazelbuild/rules_cc/pull/940']],evidence:[{"label":"bb64d86f candidate: unchanged strict failures","url":"https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"},{"label": "Historical 14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/842ad4c8-9294-49cf-af5d-a2f94fc894b1"}, {"label": "Published workflow update", "url": "https://github.com/tamird/apple_support/commit/7173262d16db41fe32577f6add2d1826541e7768"}]},
+ {
+  "name": "apple_support",
+  "nextAction": "Connect the proven direct producer facts to the implementation selected for each lookup, retaining the optional guard.",
+  "repo": "bazelbuild/apple_support",
+  "number": 668,
+  "head": "7173262d16db41fe32577f6add2d1826541e7768",
+  "draft": true,
+  "summary": "Direct-registration producer proof is established; selected-implementation checking remains open. A label-keyed structural-protocol opt-in is a prototype, not a guarantee for arbitrary selected external producers.",
+  "checks": "Against upstream 62f706f with rules_cc 0.2.29, the latest probe has two non-static-type errors across 46 strict files; advisory covers 66/66 roots and 76 checked files. The published PR’s older checker has the same two strict errors.",
+  "followup": "The published checker accepts external registrations exposing LipoInfo or integer 42 at the same label; its companion rejects a wrong in-repo producer return. The investigation can now prove direct external producer results once the graph is prepared. Connecting that proof to the actually selected implementation remains unresolved; the toolchain type declares no provider-field schema and the label-keyed protocol prototype cannot establish arbitrary external selection.",
+  "dependencies": [
+    [
+      "Skylib #641",
+      "https://github.com/bazelbuild/bazel-skylib/pull/641"
+    ],
+    [
+      "rules_cc #940",
+      "https://github.com/bazelbuild/rules_cc/pull/940"
+    ]
+  ],
+  "evidence": [
+    {
+      "label": "Latest upstream/rules_cc 0.2.29 strict and advisory probe",
+      "url": "https://app.buildbuddy.io/invocation/dec13dd4-1f22-4704-932a-adf0063a3b91"
+    },
+    {
+      "label": "Same strict failures on the published PR/checker",
+      "url": "https://app.buildbuddy.io/invocation/89973035-2b94-4667-af79-81cb12470e46"
+    },
+    {
+      "label": "Registration negative control: LipoInfo versus integer42",
+      "url": "https://app.buildbuddy.io/invocation/92069c12-427e-4c79-a875-531b8e0ff9aa"
+    },
+    {
+      "label": "Prepared external producer graph exposes typed callback results",
+      "url": "https://app.buildbuddy.io/invocation/75ae0fe8-b451-472f-a5a0-c31d90389ebc"
+    },
+    {
+      "label": "Label-keyed structural opt-in: prototype only",
+      "url": "https://app.buildbuddy.io/invocation/d8fbe8b9-1ebe-4fc1-bbf9-5f47385fbaff"
+    },
+    {
+      "label": "Historical bb64d86f candidate: unchanged strict failures",
+      "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"
+    },
+    {
+      "label": "Published PR head",
+      "url": "https://github.com/tamird/apple_support/commit/7173262d16db41fe32577f6add2d1826541e7768"
+    }
+  ]
+},
  {"name": "with_cfg.bzl", "nextAction": "Reduce the remaining advisory diagnostics.", "repo": "fmeum/with_cfg.bzl", "number": 269, "head": "406c151afa58f0819383c5b71a8ffaf917794363", "draft": true, "summary": "Selector kind, callback composition, overload and configuration contracts.", "checks": "RBE bb64d86f: 20 root files and two example files pass cleanly. Root and example advisory checks retain 2,423 and 287 errors.", "followup": "The qualified bb64d86f workflow update is published. Public CI and review observations are recorded separately.", "dependencies": [], "evidence": [{"label": "bb64d86f workflow qualification", "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"}, {"label": "Published pin-only update", "url": "https://github.com/tamird/with_cfg.bzl/commit/406c151afa58f0819383c5b71a8ffaf917794363"}, {"label": "Historical 14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/e508d5a7-d78e-4f07-9226-106a535011a7"}, {"label": "Earlier published workflow update", "url": "https://github.com/tamird/with_cfg.bzl/commit/7628aba59fc362d69d1106ac13bcadd6f64b9b1e"}]},
  {
   "name": "rules_runfiles_group",
@@ -2038,18 +2088,38 @@ export const bazelFeedback = [
   {
     "number": 32311,
     "title": "Expose an annotation type for repository paths",
-    "summary": "repository_ctx.path() values cannot be named as path or Path in native annotations.",
+    "summary": "Both official versions leave repository path annotation names unavailable.",
     "state": "open",
     "updatedAt": "2026-10-31T11:32:36Z",
-    "nextAction": "Retest the published reproduction on current Bazel before proposing follow-up feedback."
+    "nextAction": "Track annotation identity for the value returned by repository_ctx.path().",
+    "retest": {
+      "label": "Official RC4 and 11 prerelease annotation controls",
+      "summary": "Bazel 10.0.0rc4 and 11.0.0-pre.20261117.1 both reject path and Path as undefined annotation names.",
+      "url": "https://app.buildbuddy.io/invocation/a65bd5b4-7f95-4c9f-836b-8bbba069f04b"
+    }
   },
   {
     "number": 32207,
     "title": "Allow Starlark provider declarations to specify field types",
-    "summary": "Native provider(fields=...) assigns Any to fields and misses wrong returns. sty accepts source field comments and companion provider contracts.",
+    "summary": "Both native versions load a function declared -> int that returns a string through a provider field. The literal str negative is rejected.",
     "state": "open",
     "updatedAt": "2026-10-28T18:14:45Z",
-    "nextAction": "Retest the published reproduction on current Bazel before proposing follow-up feedback."
+    "nextAction": "Check provider identity and field contracts across load boundaries, retaining the field-return and literal-return controls.",
+    "retest": {
+      "label": "Official RC4 and 11 prerelease annotation controls",
+      "summary": "The two-version run loads a function declared -> int whose provider field returns a string, while rejecting the literal str negative. Separate cross-module probes reject wrong-provider and wrong-value calls dynamically but accept both statically, including with typed exports.",
+      "url": "https://app.buildbuddy.io/invocation/a65bd5b4-7f95-4c9f-836b-8bbba069f04b"
+    },
+    "evidence": [
+      {
+        "label": "Cross-module wrong provider/value: dynamic versus static checks",
+        "url": "https://app.buildbuddy.io/invocation/dbd82413-6be0-4efe-893d-f86a67843036"
+      },
+      {
+        "label": "Typed exports retain the static-checking gap",
+        "url": "https://app.buildbuddy.io/invocation/18db202e-9d6e-4e58-8c04-9855b23785f7"
+      }
+    ]
   },
   {
     "number": 32104,
@@ -2126,38 +2196,70 @@ export const bazelFeedback = [
   {
     "number": 32024,
     "title": "Accept real Target values in dynamic type checking",
-    "summary": "Native dynamic annotation checking rejects dependency and source-file Targets. Disabling dynamic checking makes the reproduced analysis succeed; this is separate from static inference.",
+    "summary": "Dynamic Target checking rejects real configured-rule and source-file dependencies as structs; a bad string is correctly rejected.",
     "state": "open",
     "updatedAt": "2026-10-23T14:39:45Z",
-    "nextAction": "Retest the published reproduction on current Bazel before proposing follow-up feedback."
+    "nextAction": "Trace Target identity at ConfiguredTarget’s Structure/getStarlarkType boundary, keeping the real-dependency and bad-string controls distinct.",
+    "retest": {
+      "label": "Official 11 prerelease: real Target dependencies and bad-string control",
+      "summary": "Bazel 11.0.0-pre.20261117.1 rejects both configured-rule and source-file dependencies as structs for Target. Both real dependencies pass with dynamic checking disabled. RC4’s default transition has an unrelated error; an empty exec transition reproduces both real Target failures. Its static-only run crashes with exit 37 and is not a passing control.",
+      "url": "https://app.buildbuddy.io/invocation/fdd269f9-dad1-4f3c-b305-264227c06f44"
+    },
+    "evidence": [
+      {
+        "label": "Real dependencies pass with dynamic checking disabled",
+        "url": "https://app.buildbuddy.io/invocation/e24240a9-e3e5-48c2-ad29-e7f1414e7a10"
+      },
+      {
+        "label": "RC4 real-Target failures with an empty exec transition",
+        "url": "https://app.buildbuddy.io/invocation/ec6c035b-d4aa-446c-beac-fabfabdb84af"
+      }
+    ]
   },
   {
     "number": 32022,
     "title": "Narrow optional lists after a None guard",
-    "summary": "The native checker still treats a guarded list[str] as list[str] | None. This blocks using native annotations throughout the netrc parser, not its current type-comment fix.",
+    "summary": "The optional-list guard still fails to narrow the list for a guarded loop in both retested versions.",
     "state": "open",
     "updatedAt": "2026-10-23T14:00:20Z",
-    "nextAction": "The current prerelease still reproduces this report. Prepare a concise confirmation for Tamir review; nothing has been posted.",
+    "nextAction": "Retain the guarded-loop reproduction for native narrowing work.",
     "retest": {
-      "summary": "Retested 2026-11-20: official Bazel 10.0.0rc4 rejects the original guarded for-loop under --experimental_starlark_type_checking; the same module loads without that flag. Bazel 9.3.3 accepts both commands, which does not establish a fix in the newer checker.",
-      "url": "https://app.buildbuddy.io/invocation/4549ead0-7c3d-441e-98d9-2334aa8ba52a"
-    }
+      "label": "Official RC4 and 11 prerelease annotation controls",
+      "summary": "Official Bazel 10.0.0rc4 and 11.0.0-pre.20261117.1 still treat the guarded optional list as nullable in the loop.",
+      "url": "https://app.buildbuddy.io/invocation/a65bd5b4-7f95-4c9f-836b-8bbba069f04b"
+    },
+    "evidence": [
+      {
+        "label": "Earlier optional-list control",
+        "url": "https://app.buildbuddy.io/invocation/4549ead0-7c3d-441e-98d9-2334aa8ba52a"
+      }
+    ]
   },
   {
     "number": 32021,
     "title": "Support depset element types in annotations",
-    "summary": "Bare depset is accepted, but depset[str] is rejected as a nullary type constructor; collection payload contracts need parameterization.",
+    "summary": "Bare depset annotations work, but depset[str] remains rejected on both retested versions.",
     "state": "open",
     "updatedAt": "2026-10-23T14:00:13Z",
-    "nextAction": "Retest the published reproduction on current Bazel before proposing follow-up feedback."
+    "nextAction": "Track depset element parameterization separately from bare depset support.",
+    "retest": {
+      "label": "Official RC4 and 11 prerelease annotation controls",
+      "summary": "Official Bazel 10.0.0rc4 and 11.0.0-pre.20261117.1 both accept bare depset and reject depset[str].",
+      "url": "https://app.buildbuddy.io/invocation/a65bd5b4-7f95-4c9f-836b-8bbba069f04b"
+    }
   },
   {
     "number": 32020,
     "title": "Expose module and repository context annotation types",
-    "summary": "Ctx exists for rule callbacks, while module_ctx and repository_ctx are absent from the native annotation environment.",
+    "summary": "Ctx works, while module/repository contexts and metadata annotation names remain unavailable on both retested versions.",
     "state": "open",
     "updatedAt": "2026-11-04T21:26:56Z",
-    "nextAction": "Retest the published reproduction on current Bazel before proposing follow-up feedback."
+    "nextAction": "Track supported names for repository/module contexts and metadata annotations.",
+    "retest": {
+      "label": "Official RC4 and 11 prerelease annotation controls",
+      "summary": "Official Bazel 10.0.0rc4 and 11.0.0-pre.20261117.1 accept Ctx. Both lack module_ctx, repository_ctx, extension_metadata, repo_metadata and ModuleExtension.",
+      "url": "https://app.buildbuddy.io/invocation/a65bd5b4-7f95-4c9f-836b-8bbba069f04b"
+    }
   }
 ];
 
