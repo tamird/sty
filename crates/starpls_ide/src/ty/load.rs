@@ -193,7 +193,8 @@ pub(super) fn resolve<'db>(
             }
             ProvidedBindingValue::Export {
                 file: loaded_file,
-                value: super::providers::key_export(db, loaded_file, &name),
+                value: super::providers::key_export(db, loaded_file, &name)
+                    .or_else(|| selected_rule_export(db, loaded_file, &name)),
                 name: Name::new(name),
             }
             .into()
@@ -201,6 +202,58 @@ pub(super) fn resolve<'db>(
         // File diagnostics own module-resolution errors, including loads without bindings.
         Ok(None) => ProvidedBindingValue::Value(Type::unknown()).into(),
         Err(_) => ProvidedBindingValue::Value(Type::unknown()).into(),
+    }
+}
+
+/// A module can select a rule from the native table with a loaded rule as its
+/// fallback. The spelling identifies a candidate; Bazel decides which value the
+/// module actually exported in this workspace.
+fn selected_rule_export<'db>(
+    db: &'db Database,
+    file: ProgramFile<'db>,
+    name: &str,
+) -> Option<Type<'db>> {
+    let source = db.starlark_file(file)?;
+    if !matches!(
+        source.info,
+        Some(starpls_common::FileInfo::Bazel {
+            is_external: true,
+            api_context: starpls_bazel::APIContext::Bzl,
+            ..
+        })
+    ) {
+        return None;
+    }
+    let definitions = super::interface::export_definitions(db, file, name);
+    let [definition] = definitions.as_slice() else {
+        return None;
+    };
+    let DefinitionKind::Assignment(assignment) = definition.kind(db) else {
+        return None;
+    };
+    let parsed = ruff_db::parsed::parsed_module(db, file.python_file(db)).load(db);
+    let call = assignment.value(&parsed).as_call_expr()?;
+    let [receiver, Expr::StringLiteral(_), fallback] = call.arguments.args.as_slice() else {
+        return None;
+    };
+    if call.func.as_name_expr()?.id != "getattr" || receiver.as_name_expr()?.id != "native" {
+        return None;
+    }
+    let fallback = binding_at_name(db, definition.scope(db), fallback.as_name_expr()?)?;
+    let (caller, module, symbol) = binding_names(db, fallback)?;
+    let LoadResolution::Resolved(candidate) = resolve_dependency(db, caller, &module) else {
+        return None;
+    };
+    match db
+        .loader
+        .same_exported_rule(db, (source, name), (candidate, &symbol))
+    {
+        Ok(true) => Some(SemanticModel::new(db, file).definition_type(fallback)),
+        Ok(false) => None,
+        Err(error) => {
+            log::debug!("Cannot verify Bazel rule export {name}: {error:#}");
+            None
+        }
     }
 }
 
