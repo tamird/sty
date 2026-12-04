@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-04T01:23:48.130458+00:00';
+export const reviewedAt = '2026-12-04T01:32:48.926917+00:00';
 
 export const projects = [
  {"name": "Bazel Skylib", "nextAction": "Prepare the qualified contribution for maintainer review.", "repo": "bazelbuild/bazel-skylib", "number": 641, "head": "72653c47516d08d74c05df23288b0d478b7e55d5", "draft": true, "summary": "Helper, collection, partial, provider and rule contracts.", "checks": "RBE bb64d86f: 88 root files pass with two warnings; five Gazelle files pass cleanly.", "followup": "The qualified bb64d86f workflow update is published. Public CI and review observations are recorded separately.", "dependencies": [["Skylib #643", "https://github.com/bazelbuild/bazel-skylib/pull/643"], ["Skylib #647", "https://github.com/bazelbuild/bazel-skylib/pull/647"], ["Skylib #644", "https://github.com/bazelbuild/bazel-skylib/pull/644"]], "evidence": [{"label": "bb64d86f workflow qualification", "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"}, {"label": "Published pin-only update", "url": "https://github.com/tamird/bazel-skylib/commit/72653c47516d08d74c05df23288b0d478b7e55d5"}, {"label": "Historical 14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Earlier published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -262,7 +262,68 @@ export const projects = [
     }
   ]
 },
- {name:"bazel_features",nextAction:"Reduce the remaining root and BCR advisory diagnostics.",repo:"bazel-contrib/bazel_features",number:158,head:"3e73d9226aa2989eed66e54ab412b2a2a9991426",draft:false,summary:"Feature compatibility declarations checked against implementations.",checks:"RBE bb64d86f: ten strict inputs pass. All 11 root advisory requests complete across 12 checked files (64 errors, one warning); BCR advisory checks cover one request and two files (22 errors).",followup:"The pin-only update is published at 3e73d922. Current provider observations are recorded separately; older CI observations do not describe this head.",dependencies:[],evidence:[{"label": "bb64d86f workflow qualification", "url": "https://app.buildbuddy.io/invocation/8d72f3a0-1509-4d5d-bb90-c83a33ae12eb"}, {"label": "Published pin-only update", "url": "https://github.com/tamird/bazel_features/commit/3e73d9226aa2989eed66e54ab412b2a2a9991426"}, {"label": "Historical 14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/fd8a4ebc-dc39-486a-bd33-a252767c94eb"}]}
+ {
+  "name": "bazel_features",
+  "nextAction": "Review the qualified five-helper amendment before updating the existing PR.",
+  "repo": "bazel-contrib/bazel_features",
+  "number": 158,
+  "head": "3e73d9226aa2989eed66e54ab412b2a2a9991426",
+  "draft": false,
+  "summary": "Qualified fork amendment adds five loading-time helper signatures and pins published checker 2a68ef8. The sixth callback remains held on a released Skylib boundary.",
+  "checks": "Matched checker 2a68ef8: parent root/BCR advisory errors 64/22; proposed 00dabff root/BCR 1/17. The strict workflow succeeds in both; the existing root warning is unchanged. A bad integer version is rejected.",
+  "followup": "PR #158 is unchanged at 3e73d922 and remains ready for review. A separate typed-Skylib plus obsolete-suppression-removal scenario reaches zero root/BCR errors with all six helpers, but is outside the proposed five-helper amendment. No author action has been taken on the PR.",
+  "dependencies": [],
+  "evidence": [
+    {
+      "label": "Exact revised action on checker 2a68ef8",
+      "url": "https://app.buildbuddy.io/invocation/434da933-215a-46b6-95f6-3d72284b3546"
+    },
+    {
+      "label": "Same-checker parent control",
+      "url": "https://app.buildbuddy.io/invocation/8721fc94-be95-4381-bfc8-8025ee9f635d"
+    },
+    {
+      "label": "Bad integer version negative control",
+      "url": "https://app.buildbuddy.io/invocation/816ce9d9-7c30-4e73-91d6-ab4c9ca12b0b"
+    },
+    {
+      "label": "Conditional typed-Skylib six-helper scenario; outside candidate",
+      "url": "https://app.buildbuddy.io/invocation/56cd9216-0247-4918-8655-9097cd575a3a"
+    },
+    {
+      "label": "Historical bb64d86f workflow qualification",
+      "url": "https://app.buildbuddy.io/invocation/8d72f3a0-1509-4d5d-bb90-c83a33ae12eb"
+    },
+    {
+      "label": "Current published PR head",
+      "url": "https://github.com/tamird/bazel_features/commit/3e73d9226aa2989eed66e54ab412b2a2a9991426"
+    },
+    {
+      "label": "Historical 14d05b98 qualification",
+      "url": "https://app.buildbuddy.io/invocation/fd8a4ebc-dc39-486a-bd33-a252767c94eb"
+    }
+  ],
+  "contributorReview": {
+    "kind": "amendment",
+    "status": "pending",
+    "head": "00dabffda5afd281ce23c6baf62c454dc9d2409a",
+    "baseHead": "3e73d9226aa2989eed66e54ab412b2a2a9991426",
+    "url": "https://github.com/tamird/bazel_features/commit/00dabffda5afd281ce23c6baf62c454dc9d2409a",
+    "title": "Update #158 with five typed test helpers",
+    "summary": "Approve the substantive five-helper amendment and published checker pin. Matched root/BCR advisory errors drop 64/22→1/17; the conditional sixth-helper scenario is separate.",
+    "body": "Approve updating [bazel_features #158](https://github.com/bazel-contrib/bazel_features/pull/158) from `3e73d9226` to [00dabffda](https://github.com/tamird/bazel_features/commit/00dabffda5afd281ce23c6baf62c454dc9d2409a)? Keep its ready-for-review status. The original eleven commits are unchanged; one added commit types five loading-time helpers and pins published checker source `2a68ef8`.\n\nFour helpers in `test/test.bzl` and the BCR suite helper receive concrete parameter and return signature comments. Function bodies are unchanged.\n\nWith checker `2a68ef8` held constant, the [parent control](https://app.buildbuddy.io/invocation/8721fc94-be95-4381-bfc8-8025ee9f635d) has 64 root and 22 BCR advisory errors. The [exact revised action](https://app.buildbuddy.io/invocation/434da933-215a-46b6-95f6-3d72284b3546) has one root and 17 BCR errors. The strict workflow succeeds in both; the one pre-existing root warning is unchanged. [A bad integer version is rejected](https://app.buildbuddy.io/invocation/816ce9d9-7c30-4e73-91d6-ab4c9ca12b0b).\n\nThe sixth BCR callback, `_is_bzlmod_enabled_test`, stays unannotated because released Skylib leaves a partly unknown return. A [separate conditional scenario](https://app.buildbuddy.io/invocation/56cd9216-0247-4918-8655-9097cd575a3a) uses typed Skylib #641 and removes the project's documented obsolete `modules.as_extension` suppression: all six helpers can then be typed, with zero root/BCR advisory errors. That scenario is outside this five-helper review head.\n\n`git range-diff --no-color --no-dual-color --creation-factor=999 12a2661296e93b02dc25f105af7176845e82dafa..3e73d9226aa2989eed66e54ab412b2a2a9991426 12a2661296e93b02dc25f105af7176845e82dafa..00dabffda5afd281ce23c6baf62c454dc9d2409a`\n\n```diff\n 1:  b4a1d99 =  1:  b4a1d99 Describe version and repository helpers with type comments\n 2:  3d594ab =  2:  3d594ab Check the helpers and their BCR consumer with sty\n 3:  08a8efd =  3:  08a8efd Use release tags for the sty workflow\n 4:  60eab03 =  4:  60eab03 Use the strict rule group for sty\n 5:  f125dda =  5:  f125dda Complete the Sty workflow refresh\n 6:  c4a2668 =  6:  c4a2668 Refresh sty\n 7:  657a891 =  7:  657a891 Update the Sty checker\n 8:  411e75c =  8:  411e75c Update sty to c1f42d68\n 9:  3ebd06b =  9:  3ebd06b Update sty to 43d26607\n10:  bd893b7 = 10:  bd893b7 Update sty to 14d05b98\n11:  3e73d92 = 11:  3e73d92 Update Sty to bb64d86f\n -:  ------- > 12:  00dabff Type the loading-time test helpers\n```\n\n`git show --format= 00dabffda5afd281ce23c6baf62c454dc9d2409a`\n\n```diff\ndiff --git a/.github/workflows/sty.yaml b/.github/workflows/sty.yaml\nindex 9a70885..4d065fc 100644\n--- a/.github/workflows/sty.yaml\n+++ b/.github/workflows/sty.yaml\n@@ -21,7 +21,7 @@ jobs:\n         id: checkout\n         with:\n           persist-credentials: false\n-      - uses: &sty tamird/sty@bb64d86f857c970d18b73b8255a40106fbf813ce\n+      - uses: &sty tamird/sty@2a68ef824732311b8d58862939e8343a6b698034\n         with:\n           advisory-pathspecs: |\n             *.bzl\ndiff --git a/test/bcr_test/test.bzl b/test/bcr_test/test.bzl\nindex 2a47df1..d8ac13a 100644\n--- a/test/bcr_test/test.bzl\n+++ b/test/bcr_test/test.bzl\n@@ -13,6 +13,7 @@ def _is_bzlmod_enabled_test(ctx):\n is_bzlmod_enabled_test = unittest.make(_is_bzlmod_enabled_test)\n \n def bazel_features_test_suite(name):\n+    # type: (str) -> None\n     return unittest.suite(\n         name,\n         is_bzlmod_enabled_test,\ndiff --git a/test/test.bzl b/test/test.bzl\nindex 49f3a24..9979fdf 100644\n--- a/test/test.bzl\n+++ b/test/test.bzl\n@@ -6,19 +6,23 @@ load(\"//private:parse.bzl\", \"parse_version\")\n load(\"//private:util.bzl\", \"BAZEL_VERSION\", \"ge\", \"lt\", \"parse_incompatible_env\")\n \n def _assert_lt(a, b):\n+    # type: (str, str) -> None\n     if parse_version(a) >= parse_version(b):\n         fail(\"expected '{}' to be less than '{}', but was not the case\".format(a, b))\n \n def _assert_eq(a, b):\n+    # type: (str, str) -> None\n     if parse_version(a) != parse_version(b):\n         fail(\"expected '{}' to be equal to '{}', but was not the case\".format(a, b))\n \n def _assert_incompatible_env(value, default, expected):\n+    # type: (str | None, bool, bool) -> None\n     actual = parse_incompatible_env(\"TEST_VAR\", value, default)\n     if actual != expected:\n         fail(\"expected parse_incompatible_env('TEST_VAR', {}, {}) to be {}, got {}\".format(repr(value), default, expected, actual))\n \n def run_test(name):\n+    # type: (str) -> None\n     \"\"\"Performs some loading-time assertions about bazel_features' APIs, and creates a fake test target.\n \n     Args:\n```\n"
+  },
+  "refinement": {
+    "before": {
+      "base": "12a2661296e93b02dc25f105af7176845e82dafa",
+      "head": "3e73d9226aa2989eed66e54ab412b2a2a9991426"
+    },
+    "after": {
+      "base": "12a2661296e93b02dc25f105af7176845e82dafa",
+      "head": "00dabffda5afd281ce23c6baf62c454dc9d2409a"
+    }
+  }
+}
 ];
 
 export const goals = [
