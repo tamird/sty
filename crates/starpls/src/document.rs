@@ -1243,6 +1243,44 @@ impl DefaultFileLoader {
 }
 
 impl FileLoader for DefaultFileLoader {
+    fn same_exported_rule(
+        &self,
+        db: &dyn Db,
+        exported: (File, &str),
+        candidate: (File, &str),
+    ) -> anyhow::Result<bool> {
+        // Bazel evaluates the installed sources. Editor buffers and CLI overlays
+        // can change a transitive load without changing either export's spelling.
+        if !self.validate_repositories || !self.bzlmod_enabled || !self.source_overlays.is_empty() {
+            return Ok(false);
+        }
+        let label = |file: File| -> anyhow::Result<String> {
+            let path = file.path(db);
+            let repo = self
+                .repository_for_path(path)?
+                .context("unknown source repository")?;
+            let package = self.package_for_path(db, path, &repo)?;
+            let directory = package
+                .strip_prefix(&repo.root)?
+                .to_str()
+                .context("non-UTF-8 Bazel package")?;
+            let target = path
+                .strip_prefix(&package)?
+                .to_str()
+                .context("non-UTF-8 Bazel target")?;
+            Ok(format!(
+                "@@{}//{}:{}",
+                repo.name,
+                directory.replace(MAIN_SEPARATOR, "/"),
+                target.replace(MAIN_SEPARATOR, "/")
+            ))
+        };
+        self.bazel_client.same_exported_rule(
+            (&label(exported.0)?, exported.1),
+            (&label(candidate.0)?, candidate.1),
+        )
+    }
+
     fn prepare_adjacent_file(&self, path: &Path) -> anyhow::Result<()> {
         self.ensure_repository_for_path(path)
     }

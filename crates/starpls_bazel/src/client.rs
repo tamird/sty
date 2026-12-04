@@ -258,6 +258,14 @@ impl SelectedModules {
 }
 
 pub trait BazelClient: Send + Sync + 'static {
+    fn same_exported_rule(
+        &self,
+        _exported: (&str, &str),
+        _candidate: (&str, &str),
+    ) -> anyhow::Result<bool> {
+        Ok(false)
+    }
+
     fn build_language(&self) -> anyhow::Result<Vec<u8>>;
     fn info(&self) -> anyhow::Result<BazelInfo>;
     fn null_query_external_repo_targets(&self, repo: &str) -> anyhow::Result<()>;
@@ -556,6 +564,53 @@ fn quote_query_target(target: &str) -> anyhow::Result<String> {
 }
 
 impl BazelClient for BazelCLI {
+    /// Ask Bazel whether two canonical module exports are the same rule. Query a
+    /// separate package so errors in the BUILD file being checked do not affect
+    /// the comparison. Both modules must permit loads from the probe.
+    fn same_exported_rule(
+        &self,
+        exported: (&str, &str),
+        candidate: (&str, &str),
+    ) -> anyhow::Result<bool> {
+        let probe = tempfile::Builder::new().prefix("sty_rule_").tempdir()?;
+        let mut build = String::new();
+        for (alias, (module, name)) in [("exported", exported), ("candidate", candidate)] {
+            anyhow::ensure!(
+                matches!(crate::Label::parse(module), Ok(label) if label.kind() == crate::label::RepoKind::Canonical && label.target().ends_with(".bzl")),
+                "expected a canonical Starlark file label, got {module:?}"
+            );
+            build.push_str(&format!(
+                "load({}, {alias} = {})\n",
+                serde_json::to_string(module)?,
+                serde_json::to_string(name)?,
+            ));
+        }
+        build.push_str(
+            "filegroup(name = \"same\" if type(exported) == \"rule\" and exported == candidate else \"different\")\n",
+        );
+        std::fs::write(probe.path().join("REPO.bazel"), "")?;
+        std::fs::write(probe.path().join("BUILD.bazel"), build)?;
+        let repository = probe
+            .path()
+            .file_name()
+            .and_then(|name| name.to_str())
+            .context("temporary repository needs a UTF-8 name")?;
+        let mut inject = OsString::from(format!("--inject_repository={repository}="));
+        inject.push(probe.path());
+        let output = self.run_command([
+            OsString::from("query"),
+            inject,
+            "--output=label".into(),
+            format!("@{repository}//:all").into(),
+        ])?;
+        let label = str::from_utf8(&output)?.trim_end();
+        match label.rsplit_once(':') {
+            Some((_, "same")) => Ok(true),
+            Some((_, "different")) => Ok(false),
+            _ => bail!("unexpected Bazel rule identity result: {label:?}"),
+        }
+    }
+
     fn build_language(&self) -> anyhow::Result<Vec<u8>> {
         self.run_command(["info", "build-language"])
     }
