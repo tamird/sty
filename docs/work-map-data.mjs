@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-04T02:19:43.143070+00:00';
+export const reviewedAt = '2026-12-04T02:50:13.889088+00:00';
 
 export const projects = [
  {"name": "Bazel Skylib", "nextAction": "Prepare the qualified contribution for maintainer review.", "repo": "bazelbuild/bazel-skylib", "number": 641, "head": "72653c47516d08d74c05df23288b0d478b7e55d5", "draft": true, "summary": "Helper, collection, partial, provider and rule contracts.", "checks": "RBE bb64d86f: 88 root files pass with two warnings; five Gazelle files pass cleanly.", "followup": "The qualified bb64d86f workflow update is published. Public CI and review observations are recorded separately.", "dependencies": [["Skylib #643", "https://github.com/bazelbuild/bazel-skylib/pull/643"], ["Skylib #647", "https://github.com/bazelbuild/bazel-skylib/pull/647"], ["Skylib #644", "https://github.com/bazelbuild/bazel-skylib/pull/644"]], "evidence": [{"label": "bb64d86f workflow qualification", "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"}, {"label": "Published pin-only update", "url": "https://github.com/tamird/bazel-skylib/commit/72653c47516d08d74c05df23288b0d478b7e55d5"}, {"label": "Historical 14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Earlier published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -193,7 +193,7 @@ export const projects = [
   "draft": true,
   "summary": "Direct-registration producer proof is established; selected-implementation checking remains open. A label-keyed structural-protocol opt-in is a prototype, not a guarantee for arbitrary selected external producers.",
   "checks": "Against upstream 62f706f with rules_cc 0.2.29, the latest probe has two non-static-type errors across 46 strict files; advisory covers 66/66 roots and 76 checked files. The published PR’s older checker has the same two strict errors.",
-  "followup": "The published checker accepts external registrations exposing LipoInfo or integer 42 at the same label; its companion rejects a wrong in-repo producer return. The investigation can now prove direct external producer results once the graph is prepared. Connecting that proof to the actually selected implementation remains unresolved; the toolchain type declares no provider-field schema and the label-keyed protocol prototype cannot establish arbitrary external selection.",
+  "followup": "The published checker accepts external registrations exposing LipoInfo or integer 42 at the same label; its companion rejects a wrong in-repo producer return. The investigation can now prove direct external producer results once the graph is prepared. Connecting that proof to the actually selected implementation remains unresolved; the toolchain type declares no provider-field schema and the label-keyed protocol prototype cannot establish arbitrary external selection. Native Bazel probes establish configured selection and distinguish the same exec-group case; connecting those facts to Sty’s lookup remains separate work.",
   "dependencies": [
     [
       "Skylib #641",
@@ -232,10 +232,63 @@ export const projects = [
     {
       "label": "Published PR head",
       "url": "https://github.com/tamird/apple_support/commit/7173262d16db41fe32577f6add2d1826541e7768"
+    },
+    {
+      "label": "Native configured toolchain selection",
+      "url": "https://app.buildbuddy.io/invocation/6587a04d-03a8-4203-9fec-42196fc26952"
+    },
+    {
+      "label": "Native selection with same exec-group disambiguation",
+      "url": "https://app.buildbuddy.io/invocation/46caa74d-27c7-4490-9087-6f21d63e987c"
     }
   ]
 },
- {"name": "with_cfg.bzl", "nextAction": "Reduce the remaining advisory diagnostics.", "repo": "fmeum/with_cfg.bzl", "number": 269, "head": "406c151afa58f0819383c5b71a8ffaf917794363", "draft": true, "summary": "Selector kind, callback composition, overload and configuration contracts.", "checks": "RBE bb64d86f: 20 root files and two example files pass cleanly. Root and example advisory checks retain 2,423 and 287 errors.", "followup": "The qualified bb64d86f workflow update is published. Public CI and review observations are recorded separately.", "dependencies": [], "evidence": [{"label": "bb64d86f workflow qualification", "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"}, {"label": "Published pin-only update", "url": "https://github.com/tamird/with_cfg.bzl/commit/406c151afa58f0819383c5b71a8ffaf917794363"}, {"label": "Historical 14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/e508d5a7-d78e-4f07-9226-106a535011a7"}, {"label": "Earlier published workflow update", "url": "https://github.com/tamird/with_cfg.bzl/commit/7628aba59fc362d69d1106ac13bcadd6f64b9b1e"}]},
+ {
+  "name": "with_cfg.bzl",
+  "nextAction": "Resolve the released-Skylib provider-field binding, then qualify the consumer fix before proposing a published amendment.",
+  "repo": "fmeum/with_cfg.bzl",
+  "number": 269,
+  "head": "406c151afa58f0819383c5b71a8ffaf917794363",
+  "draft": true,
+  "summary": "Selector kind, callback composition, overload and configuration contracts.",
+  "checks": "The consumer fix on the review branch passes runtime guard controls, native doubly_transitioned_test and buildifier. Strict checking passes with typed Skylib #641; released Skylib retains one Unknown provider-field binding.",
+  "followup": "A legal private-default override crashes the old consumer, precluding global private-default refinement. The two-commit consumer fix is published on a personal review branch, accepting nonempty defaults/string overrides and rejecting integer, empty and unset values before indexing. Public #269 stays at 406c151a; the remaining released-Skylib binding keeps it outside the amendment decision queue.",
+  "dependencies": [],
+  "evidence": [
+    {
+      "label": "Published two-commit consumer fix; released dependency still unqualified",
+      "url": "https://github.com/tamird/with_cfg.bzl/compare/406c151afa58f0819383c5b71a8ffaf917794363...48fc488eb267b3fb9a2f64de945dd140ed1cf0f4"
+    },
+    {
+      "label": "bb64d86f workflow qualification",
+      "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"
+    },
+    {
+      "label": "Published pin-only update",
+      "url": "https://github.com/tamird/with_cfg.bzl/commit/406c151afa58f0819383c5b71a8ffaf917794363"
+    },
+    {
+      "label": "Historical 14d05b98 workflow qualification",
+      "url": "https://app.buildbuddy.io/invocation/e508d5a7-d78e-4f07-9226-106a535011a7"
+    },
+    {
+      "label": "Earlier published workflow update",
+      "url": "https://github.com/tamird/with_cfg.bzl/commit/7628aba59fc362d69d1106ac13bcadd6f64b9b1e"
+    },
+    {
+      "label": "Legal private-default override crashes the old consumer",
+      "url": "https://app.buildbuddy.io/invocation/de57a653-1f2f-419b-b906-77c088b5d991"
+    },
+    {
+      "label": "Guard/native controls and typed/released Skylib comparison",
+      "url": "https://app.buildbuddy.io/invocation/46130612-94eb-4a88-a1f6-54193c9beb8e"
+    },
+    {
+      "label": "Buildifier on the review consumer fix",
+      "url": "https://app.buildbuddy.io/invocation/184961b4-7242-402e-a8db-0086365a6d91"
+    }
+  ]
+},
  {
   "name": "rules_runfiles_group",
   "nextAction": "Follow the hosted download failures after the separate repair proposal is reviewed and delivered.",
@@ -2722,87 +2775,131 @@ const reviewedTyWork = [
     ]
   },
   {
-  "id": "host-buck2-source-modes",
-  "title": "Buck2 file modes and builtin scopes",
-  "state": "Host adaptation not implemented",
-  "summary": "Sty currently selects Standard or Bazel dialects; native annotations and builtin extensions are tied to Bazel. Buck2 needs distinct BUCK, rule-definition and BXL environments. Existing ty parser and supplied-binding hooks are reusable boundaries, not established Buck2 support. A native builtins probe preserves rule implementation/attribute signatures in JSON, but renders AnalysisContext and cmd_args as memberless properties; separate Markdown contains their members and constructor. Buck2 holds structured DocModule data before rendering. No export change or upstream request has been made.",
-  "sources": [],
-  "nextAction": "Separate host file modes and builtin catalog selection from Bazel metadata; qualify native annotations and isolation between Buck2 environments.",
-  "evidence": [
-    {
-      "label": "Current dialect and annotation-mode owner",
-      "url": "https://github.com/tamird/sty/blob/0e6aed3cf87fe18936ee8c36762e8085eb668af3/crates/starpls_common/src/lib.rs#L21"
-    },
-    {
-      "label": "Current Bazel builtin-extension owner",
-      "url": "https://github.com/tamird/sty/blob/0e6aed3cf87fe18936ee8c36762e8085eb668af3/crates/starpls_ide/src/ty/host.rs#L28"
-    },
-    {
-      "label": "Buck2 documents three Starlark environments",
-      "url": "https://buck2.build/docs/api/"
-    },
-    {
-      "label": "Native builtin JSON and Markdown boundary probe",
-      "url": "https://app.buildbuddy.io/invocation/f342ec8a-af7b-4fc5-9cd6-23bc9a3d4a25"
-    }
-  ]
-},
+    "id": "host-buck2-source-modes",
+    "title": "Buck2 file modes and builtin scopes",
+    "state": "CLI source/data modes qualified; builtin scopes remain separate",
+    "summary": "The qualified CLI review candidate selects Buck2 loading separately from Bazel initialization. Editor integration is outside this candidate. Builtin contracts remain a distinct boundary: native JSON exports preserve rule/attribute signatures but omit AnalysisContext and cmd_args members that appear in Markdown; structured DocModule data exists before rendering.",
+    "sources": [],
+    "nextAction": "Keep builtin catalog/member contracts separate from the qualified CLI loader and its unsupported editor/configured-parent-relative cases.",
+    "evidence": [
+      {
+        "label": "Current dialect and annotation-mode owner",
+        "url": "https://github.com/tamird/sty/blob/0e6aed3cf87fe18936ee8c36762e8085eb668af3/crates/starpls_common/src/lib.rs#L21"
+      },
+      {
+        "label": "Current Bazel builtin-extension owner",
+        "url": "https://github.com/tamird/sty/blob/0e6aed3cf87fe18936ee8c36762e8085eb668af3/crates/starpls_ide/src/ty/host.rs#L28"
+      },
+      {
+        "label": "Buck2 documents three Starlark environments",
+        "url": "https://buck2.build/docs/api/"
+      },
+      {
+        "label": "Native builtin JSON and Markdown boundary probe",
+        "url": "https://app.buildbuddy.io/invocation/f342ec8a-af7b-4fc5-9cd6-23bc9a3d4a25"
+      },
+      {
+        "label": "Qualified CLI source/data controls; editor support not claimed",
+        "url": "https://app.buildbuddy.io/invocation/42a413bb-c49d-45d0-9877-d80c7b36835b"
+      }
+    ]
+  },
   {
-  "id": "host-buck2-loads",
-  "title": "Buck2 cell and data-module loading",
-  "state": "Native cell discovery verified; loader not implemented",
-  "summary": "Sty bb64 exits before classifying the pinned Buck2 no_prelude example because the CLI always initializes Bazel. Native buck2 audit cell --json --aliases resolves root/toolchains from both example cells; aliases are relative to the current cell. The IDE already accepts a FileLoader, while the CLI constructs a concrete Bazel context and loader.",
-  "sources": [],
-  "nextAction": "Implement scoped cell-based loading and host-specific file selection; then qualify //cpp:rules.bzl → @toolchains//:cpp_toolchain.bzl and edit invalidation. Builtin contracts remain a separate boundary.",
-  "evidence": [
-    {
-      "label": "Existing module-loader interface",
-      "url": "https://github.com/tamird/sty/blob/0e6aed3cf87fe18936ee8c36762e8085eb668af3/crates/starpls_ide/src/lib.rs#L965"
-    },
-    {
-      "label": "Buck2 cells configuration",
-      "url": "https://buck2.build/docs/concepts/buckconfig/#cells"
-    },
-    {
-      "label": "Buck2 JSON and TOML module contracts",
-      "url": "https://buck2.build/docs/users/loading_data/"
-    },
-    {
-      "label": "Actual Buck2 input fails at Bazel initialization",
-      "url": "https://app.buildbuddy.io/invocation/c2babb51-15f1-47f1-92db-08e6d148678b"
-    },
-    {
-      "label": "Native cell and alias discovery on the pinned example",
-      "url": "https://app.buildbuddy.io/invocation/c5fed1ed-dad8-41b1-b7cf-532942a6e14b"
-    }
-  ]
-},
+    "id": "host-buck2-loads",
+    "title": "Buck2 cell and data-module loading",
+    "state": "Qualified CLI review candidate; not on main",
+    "summary": "Review-only Sty 1e84a805 passes ten repository test targets plus native/CLI controls for active packages, cell aliases, canonical cross-cell rejection, JSON edits/retargeting, typed TOML and one diagnostic per error. Both no-prelude imports are verified. Three BUCK diagnostics remain: oncall and two glob calls. The candidate is CLI-only and does not support configured parent-relative imports.",
+    "sources": [],
+    "nextAction": "Finish source review/integration of the qualified CLI candidate, then address remaining builtin diagnostics.",
+    "evidence": [
+      {
+        "label": "Existing module-loader interface",
+        "url": "https://github.com/tamird/sty/blob/0e6aed3cf87fe18936ee8c36762e8085eb668af3/crates/starpls_ide/src/lib.rs#L965"
+      },
+      {
+        "label": "Buck2 cells configuration",
+        "url": "https://buck2.build/docs/concepts/buckconfig/#cells"
+      },
+      {
+        "label": "Buck2 JSON and TOML module contracts",
+        "url": "https://buck2.build/docs/users/loading_data/"
+      },
+      {
+        "label": "Actual Buck2 input fails at Bazel initialization",
+        "url": "https://app.buildbuddy.io/invocation/c2babb51-15f1-47f1-92db-08e6d148678b"
+      },
+      {
+        "label": "Native cell and alias discovery on the pinned example",
+        "url": "https://app.buildbuddy.io/invocation/c5fed1ed-dad8-41b1-b7cf-532942a6e14b"
+      },
+      {
+        "label": "Native cell-local alias data loads and same-daemon edits",
+        "url": "https://app.buildbuddy.io/invocation/53ffdd96-d0bd-4ebb-b63c-68364e01673b"
+      },
+      {
+        "label": "Earlier initial Sty Buck2 CLI probe",
+        "url": "https://app.buildbuddy.io/invocation/07795528-8030-48ee-9388-46eb9c3c3021"
+      },
+      {
+        "label": "Exact qualified CLI review commit; not main",
+        "url": "https://github.com/tamird/sty/commit/1e84a80535a8869c04fdd1f6b71577bc84551148"
+      },
+      {
+        "label": "Ten repository test targets pass",
+        "url": "https://app.buildbuddy.io/invocation/b553208b-e09d-4160-8227-1b61455c54c3"
+      },
+      {
+        "label": "Native/CLI cell, data, edit and malformed-input controls",
+        "url": "https://app.buildbuddy.io/invocation/42a413bb-c49d-45d0-9877-d80c7b36835b"
+      }
+    ]
+  },
   {
-  "id": "host-buck2-type-constructors",
-  "title": "Buck2 record and enum contracts",
-  "state": "Native constructors verified; Sty bindings not implemented",
-  "summary": "A SHA-checked Buck2 2026-12-01 binary on the no_prelude example accepts direct Port record and Mode enum annotations, and rejects Port.type and Mode.type in type expressions. The default port is 80 and enum full.index is 1. Distinct same-shape constructors reject each other’s values; missing/wrong record fields and unknown enum members are rejected. Published record documentation currently advises MyRecord.type; no correction has been posted.",
-  "sources": [],
-  "nextAction": "Implement host-specific nominal constructor bindings once cell loading and builtin-scope prerequisites are in place. Preserve defaults, field validation and distinct record/enum identities.",
-  "evidence": [
-    {
-      "label": "Buck2 record and field API",
-      "url": "https://buck2.build/docs/api/starlark/#record"
-    },
-    {
-      "label": "Starlark Rust annotation and constructor semantics",
-      "url": "https://github.com/meta/starlark-rust/blob/main/docs/types.md"
-    },
-    {
-      "label": "Current Bazel-specific declaration generation",
-      "url": "https://github.com/tamird/sty/blob/0e6aed3cf87fe18936ee8c36762e8085eb668af3/crates/starpls_ide/src/ty/native.rs#L1"
-    },
-    {
-      "label": "Pinned native Buck2 constructor/default/nominality controls",
-      "url": "https://app.buildbuddy.io/invocation/14e327d5-d9fe-484a-828e-076a5699506d"
+    "id": "host-buck2-type-constructors",
+    "title": "Buck2 record and enum contracts",
+    "state": "Native constructors verified; documentation fix awaiting review",
+    "summary": "Buck2’s pinned native probe accepts direct record/enum annotations and rejects their .type spellings, with defaults and nominal identity checked. A separate one-line Starlark library documentation fix is published on the personal review fork; Sty host constructor bindings remain separate work.",
+    "sources": [],
+    "nextAction": "Review the exact record-documentation submission. Preserve nominal constructor/default/field behavior in the separate Sty host work.",
+    "evidence": [
+      {
+        "label": "Buck2 record and field API",
+        "url": "https://buck2.build/docs/api/starlark/#record"
+      },
+      {
+        "label": "Starlark Rust annotation and constructor semantics",
+        "url": "https://github.com/meta/starlark-rust/blob/main/docs/types.md"
+      },
+      {
+        "label": "Current Bazel-specific declaration generation",
+        "url": "https://github.com/tamird/sty/blob/0e6aed3cf87fe18936ee8c36762e8085eb668af3/crates/starpls_ide/src/ty/native.rs#L1"
+      },
+      {
+        "label": "Pinned native Buck2 constructor/default/nominality controls",
+        "url": "https://app.buildbuddy.io/invocation/14e327d5-d9fe-484a-828e-076a5699506d"
+      },
+      {
+        "label": "Exact one-line native documentation commit",
+        "url": "https://github.com/tamird/starlark-rust/commit/54243faff9eb43faa248f0f840a950a43f8e04c4"
+      },
+      {
+        "label": "Replacement returns 80; old annotation spelling rejected",
+        "url": "https://app.buildbuddy.io/invocation/96ef02f5-289d-4dd1-bc4a-2cc962744039"
+      }
+    ],
+    "repo": "meta/starlark-rust",
+    "group": "language",
+    "contributorReview": {
+      "kind": "proposal",
+      "status": "pending",
+      "head": "54243faff9eb43faa248f0f840a950a43f8e04c4",
+      "baseHead": "6481e0342a74c795f49886ccec4b5852f9d103f9",
+      "url": "https://github.com/tamird/starlark-rust/commit/54243faff9eb43faa248f0f840a950a43f8e04c4",
+      "title": "Submit the record annotation documentation fix",
+      "summary": "Approve submitting the exact one-line documentation correction to meta/starlark-rust. The replacement example returns 80 and the old spelling is rejected by the native parser.",
+      "body": "Approve submitting [54243faff](https://github.com/tamird/starlark-rust/commit/54243faff9eb43faa248f0f840a950a43f8e04c4) to [meta/starlark-rust](https://github.com/meta/starlark-rust)? Its parent is `6481e0342`. The commit is on the personal review fork; no upstream PR has been opened.\n\nThe one-line Rust documentation change uses `MyRecord` directly as an annotation, replacing `MyRecord.type`: `def get_port(server: MyRecord) -> int:`. [The native probe](https://app.buildbuddy.io/invocation/96ef02f5-289d-4dd1-bc4a-2cc962744039) returns 80 with the replacement and records the parser diagnostic for the old spelling.\n\nThis is a documentation correction. The broader Sty record/enum constructor bindings remain separate from this submission.\n"
     }
-  ]
-},
+  },
   {
     "id": "ty-host-parser",
     "title": "Honor host-reported source types",
