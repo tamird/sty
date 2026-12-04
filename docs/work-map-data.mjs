@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-04T04:06:04.644275+00:00';
+export const reviewedAt = '2026-12-04T04:11:59.938379+00:00';
 
 export const projects = [
  {"name": "Bazel Skylib", "nextAction": "Prepare the qualified contribution for maintainer review.", "repo": "bazelbuild/bazel-skylib", "number": 641, "head": "72653c47516d08d74c05df23288b0d478b7e55d5", "draft": true, "summary": "Helper, collection, partial, provider and rule contracts.", "checks": "RBE bb64d86f: 88 root files pass with two warnings; five Gazelle files pass cleanly.", "followup": "The qualified bb64d86f workflow update is published. Public CI and review observations are recorded separately.", "dependencies": [["Skylib #643", "https://github.com/bazelbuild/bazel-skylib/pull/643"], ["Skylib #647", "https://github.com/bazelbuild/bazel-skylib/pull/647"], ["Skylib #644", "https://github.com/bazelbuild/bazel-skylib/pull/644"]], "evidence": [{"label": "bb64d86f workflow qualification", "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"}, {"label": "Published pin-only update", "url": "https://github.com/tamird/bazel-skylib/commit/72653c47516d08d74c05df23288b0d478b7e55d5"}, {"label": "Historical 14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Earlier published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -245,14 +245,14 @@ export const projects = [
 },
  {
   "name": "with_cfg.bzl",
-  "nextAction": "Review the qualified three-commit settings-example amendment before updating #269.",
+  "nextAction": "Qualify a corrected checker and replacement workflow pin before requesting review of this amendment.",
   "repo": "fmeum/with_cfg.bzl",
   "number": 269,
   "head": "406c151afa58f0819383c5b71a8ffaf917794363",
   "draft": true,
   "summary": "Selector kind, callback composition, overload and configuration contracts.",
   "checks": "On released Skylib 1.8.2 with review checker 1b5525e, strict selections pass: 20 root files and three examples. Root advisory remains 2,423 errors and five warnings; example errors fall from 287 to 270, with zero example warnings. Canonical formatter and native doubly_transitioned_test pass.",
-  "followup": "The three-commit fork candidate replaces the earlier held 48fc488 consumer fix. It validates absent/non-string/empty/unset provider values before indexing, requires the executable consumed by transitioned_test, and enrolls the settings example in strict checking. Public #269 remains a draft at 406c151a. Its workflow pins qualified Sty review source 1b5525e; promoting that checker to main remains held for broader adopter checks.",
+  "followup": "The with_cfg source and runtime evidence remain valid, but b64d536 is held because its workflow pins Sty 1b5525e. Matched adopters show 378 additional rules_cc advisory errors and 12 in rules_rs root while strict roots still pass. Concrete false positives include ac.name although _artifact_category_info_init unconditionally stores name, and non-static-type errors from gradual provider constructor arguments. The checker owner is correcting the provider-field boundary; no replacement is qualified. Public #269 remains unchanged at 406c151a. The native comparison and former proposal are retained as held history.",
   "dependencies": [],
   "evidence": [
     {
@@ -306,28 +306,29 @@ export const projects = [
     {
       "label": "Exact Sty review revision; not promoted to main",
       "url": "https://github.com/tamird/sty/commit/1b5525e17c9da26d83e6928490d9c9e30af6c4f9"
+    },
+    {
+      "label": "Held checker:matched adopter increases; strict roots still pass",
+      "url": "https://app.buildbuddy.io/invocation/b82d9116-5922-4b58-9a8d-7d7212bcf737"
+    },
+    {
+      "label": "Held prior amendment range-diff",
+      "url": "https://tamird.github.io/sty/draft.html?view=table&draft=amendment-ffb02461ad09445dcb0a#pr%3Afmeum%2Fwith_cfg.bzl%3A269"
     }
   ],
-  "contributorReview": {
-    "kind": "amendment",
-    "status": "pending",
-    "head": "b64d53691e67bcf39aed7367d49628ebf7f1599b",
-    "baseHead": "406c151afa58f0819383c5b71a8ffaf917794363",
-    "url": "https://github.com/tamird/with_cfg.bzl/commit/b64d53691e67bcf39aed7367d49628ebf7f1599b",
-    "title": "Update #269 with the validated settings example",
-    "summary": "Approve the exact three-commit amendment: validate setting values, require the consumed executable, and add the example to strict checking. Both strict selections pass on released Skylib.",
-    "body": "Approve updating [with_cfg #269](https://github.com/fmeum/with_cfg.bzl/pull/269) from `406c151afa58f0819383c5b71a8ffaf917794363` to [b64d53691e](https://github.com/tamird/with_cfg.bzl/commit/b64d53691e67bcf39aed7367d49628ebf7f1599b)? The verified personal branch is `prep/strict-settings-example-20261204`. The public PR remains a draft at the old head.\n\nThis three-commit amendment replaces the held `48fc488` version. A legal override of the private setting default can supply an integer; the previous consumer indexes it as a string and crashes. The shared helper now accepts nonempty string values and rejects absent fields, integers, empty strings and `unset` before indexing. It uses `getattr(..., \"value\", None)` because released Skylib permits constructing BuildSettingInfo without that field. The amendment also requires the executable actually consumed by `transitioned_test`, declares the transition result and adds this settings example to strict checking. The two-file delta is +15/−7.\n\n[Both strict selections pass with released Skylib 1.8.2](https://app.buildbuddy.io/invocation/a3056a9e-5ed2-44d9-bfdd-2251bbb5b044): 20 root files and three examples. Root advisory is unchanged at 2,423 errors and five warnings; example errors decrease from 287 to 270, with zero example warnings. Canonical formatter passes. [Runtime controls and `doubly_transitioned_test` pass](https://app.buildbuddy.io/invocation/3a1e1156-8c50-4342-945d-33d2efd0dfd3), accepting valid defaults/string overrides and rejecting the four invalid cases.\n\nThe workflow pins [Sty review revision 1b5525e17](https://github.com/tamird/sty/commit/1b5525e17c9da26d83e6928490d9c9e30af6c4f9), whose [ten canonical targets pass](https://app.buildbuddy.io/invocation/07c0fe7a-5839-4116-92bd-8926d9e8cf0f). That checker is reachable on its review branch; promotion to Sty main remains held for broader adopter checks. This decision concerns only the exact with_cfg PR amendment, not checker promotion.\n\nThe complete native range-diff retains the published pin commit and adds all three proposed commits:\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 7628aba59fc362d69d1106ac13bcadd6f64b9b1e..406c151afa58f0819383c5b71a8ffaf917794363 7628aba59fc362d69d1106ac13bcadd6f64b9b1e..b64d53691e67bcf39aed7367d49628ebf7f1599b\n```\n\n```diff\n1:  406c151 = 1:  406c151 Update the Sty checker to bb64d86f\n-:  ------- > 2:  9f4c03d Require the executable used by transitioned_test\n-:  ------- > 3:  48fc488 Validate setting values before deriving output names\n-:  ------- > 4:  b64d536 Check setting values from released Skylib\n```\n"
-  },
-  "refinement": {
-    "before": {
-      "base": "7628aba59fc362d69d1106ac13bcadd6f64b9b1e",
-      "head": "406c151afa58f0819383c5b71a8ffaf917794363"
-    },
-    "after": {
-      "base": "7628aba59fc362d69d1106ac13bcadd6f64b9b1e",
-      "head": "b64d53691e67bcf39aed7367d49628ebf7f1599b"
+  "settledReviews": [
+    {
+      "kind": "amendment",
+      "status": "settled",
+      "head": "b64d53691e67bcf39aed7367d49628ebf7f1599b",
+      "baseHead": "406c151afa58f0819383c5b71a8ffaf917794363",
+      "url": "https://github.com/tamird/with_cfg.bzl/commit/b64d53691e67bcf39aed7367d49628ebf7f1599b",
+      "title": "Update #269 with the validated settings example",
+      "summary": "Held: the workflow pins Sty 1b5525e, which produces verified rules_cc provider false positives. No approval requested until a replacement checker qualifies.",
+      "body": "Approve updating [with_cfg #269](https://github.com/fmeum/with_cfg.bzl/pull/269) from `406c151afa58f0819383c5b71a8ffaf917794363` to [b64d53691e](https://github.com/tamird/with_cfg.bzl/commit/b64d53691e67bcf39aed7367d49628ebf7f1599b)? The verified personal branch is `prep/strict-settings-example-20261204`. The public PR remains a draft at the old head.\n\nThis three-commit amendment replaces the held `48fc488` version. A legal override of the private setting default can supply an integer; the previous consumer indexes it as a string and crashes. The shared helper now accepts nonempty string values and rejects absent fields, integers, empty strings and `unset` before indexing. It uses `getattr(..., \"value\", None)` because released Skylib permits constructing BuildSettingInfo without that field. The amendment also requires the executable actually consumed by `transitioned_test`, declares the transition result and adds this settings example to strict checking. The two-file delta is +15/−7.\n\n[Both strict selections pass with released Skylib 1.8.2](https://app.buildbuddy.io/invocation/a3056a9e-5ed2-44d9-bfdd-2251bbb5b044): 20 root files and three examples. Root advisory is unchanged at 2,423 errors and five warnings; example errors decrease from 287 to 270, with zero example warnings. Canonical formatter passes. [Runtime controls and `doubly_transitioned_test` pass](https://app.buildbuddy.io/invocation/3a1e1156-8c50-4342-945d-33d2efd0dfd3), accepting valid defaults/string overrides and rejecting the four invalid cases.\n\nThe workflow pins [Sty review revision 1b5525e17](https://github.com/tamird/sty/commit/1b5525e17c9da26d83e6928490d9c9e30af6c4f9), whose [ten canonical targets pass](https://app.buildbuddy.io/invocation/07c0fe7a-5839-4116-92bd-8926d9e8cf0f). That checker is reachable on its review branch; promotion to Sty main remains held for broader adopter checks. This decision concerns only the exact with_cfg PR amendment, not checker promotion.\n\nThe complete native range-diff retains the published pin commit and adds all three proposed commits:\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 7628aba59fc362d69d1106ac13bcadd6f64b9b1e..406c151afa58f0819383c5b71a8ffaf917794363 7628aba59fc362d69d1106ac13bcadd6f64b9b1e..b64d53691e67bcf39aed7367d49628ebf7f1599b\n```\n\n```diff\n1:  406c151 = 1:  406c151 Update the Sty checker to bb64d86f\n-:  ------- > 2:  9f4c03d Require the executable used by transitioned_test\n-:  ------- > 3:  48fc488 Validate setting values before deriving output names\n-:  ------- > 4:  b64d536 Check setting values from released Skylib\n```\n",
+      "outcome": "held"
     }
-  }
+  ]
 },
  {
   "name": "rules_runfiles_group",
