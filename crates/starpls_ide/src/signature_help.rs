@@ -4,6 +4,7 @@ use ty_ide::Docstring;
 use ty_ide::DocstringFragment;
 use ty_ide::MarkupKind;
 use ty_python_semantic::types::ide_support::call_signature_details;
+use ty_python_semantic::types::ide_support::find_active_signature_from_details;
 use ty_python_semantic::types::ide_support::CallSignatureDetails;
 use ty_python_semantic::types::ide_support::CallSignatureParameter;
 use ty_python_semantic::types::Type;
@@ -18,6 +19,7 @@ const DEFAULT_ACTIVE_PARAMETER_INDEX: usize = 100;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SignatureHelp {
     pub signatures: Vec<SignatureInfo>,
+    pub active_signature: usize,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -50,7 +52,9 @@ pub(crate) fn signature_help(
     let provided_documentation = callee_type
         .and_then(|ty| ty.provided_data(db, &model.program_environment()))
         .and_then(crate::ty::Documentation::from_data);
-    let signatures = call_signature_details(&model, expr)
+    let details = call_signature_details(&model, expr);
+    let active_signature = find_active_signature_from_details(&details)?;
+    let signatures = details
         .into_iter()
         .map(|details| {
             let active_parameter = details.active_parameter(active_arg);
@@ -117,11 +121,11 @@ pub(crate) fn signature_help(
                 active_parameter: Some(active_parameter.unwrap_or(DEFAULT_ACTIVE_PARAMETER_INDEX)),
             }
         })
-        .collect::<Vec<_>>();
-    if signatures.is_empty() {
-        return None;
-    }
-    Some(SignatureHelp { signatures })
+        .collect();
+    Some(SignatureHelp {
+        signatures,
+        active_signature,
+    })
 }
 
 #[cfg(test)]
@@ -135,6 +139,7 @@ mod tests {
             ("f($0)", Some(("f", 0))),
             ("f(0$0)", Some(("f", 0))),
             ("f(0,$0)", Some(("f", 1))),
+            ("getattr(0, 'field', $0None)", Some(("getattr[_T]", 2))),
             ("f(0,$0 )", Some(("f", 1))),
             ("f(0,,$0)", Some(("f", 100))),
             ("f(lambda x,$0 y: x, 0)", Some(("f", 0))),
@@ -162,9 +167,7 @@ mod tests {
                 .signature_help(FilePosition { file_id, pos })
                 .unwrap();
             let actual = help.as_ref().map(|help| {
-                let [signature] = help.signatures.as_slice() else {
-                    panic!("{call}: {help:?}");
-                };
+                let signature = &help.signatures[help.active_signature];
                 let (name, _) = signature.label.split_once('(').unwrap();
                 (
                     name.strip_prefix("def ").unwrap(),

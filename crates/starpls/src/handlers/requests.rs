@@ -620,7 +620,7 @@ pub(crate) fn signature_help(
                     active_parameter: sig.active_parameter.map(|i| i as u32),
                 })
                 .collect(),
-            active_signature: None,
+            active_signature: Some(help.active_signature as u32),
             active_parameter: None,
         }))
 }
