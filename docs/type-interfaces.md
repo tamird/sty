@@ -579,7 +579,12 @@ SdkInfo = provider(fields={
 Each annotated field becomes a required keyword argument. For example,
 `SdkInfo(version=42, compiler=tool)` fails at construction, and
 `target[SdkInfo].version` has type `str`. Fields without annotations remain
-optional and accept any value. For providers with initializers, declare the
+optional and accept any value. A raw constructor preserves the type of a
+supplied field. If an initializer directly returns a dictionary, its literal
+keys are present on instances constructed through that initializer. When
+reading an unannotated field from a target, use
+`getattr(instance, "field", None)` to handle its absence and check its
+runtime type before using it. For providers with initializers, declare the
 constructor and its stored fields in a companion file instead.
 [Bazel #32207](https://github.com/bazelbuild/bazel/issues/32207) tracks native
 field types.

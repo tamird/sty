@@ -1119,8 +1119,7 @@ pub(super) fn raw_extra_parameters<'db>(
     }
 }
 
-/// Raw constructors make definitely supplied fields present without changing
-/// their declared value types or the provider's nominal identity.
+/// Refine fields supplied to a raw provider constructor.
 pub(super) fn call_result<'db>(
     db: &'db Database,
     call: &CheckedCall<'_, 'db>,
@@ -1131,6 +1130,59 @@ pub(super) fn call_result<'db>(
     let environment = ProgramEnvironment::from_file(call.file());
     let result = call.return_type();
     let data = result.provided_data(db, &environment)?;
+    if let Some(provider) = data.downcast_ref::<super::factory::ProviderData>() {
+        if provider.untyped_fields.is_empty() {
+            return None;
+        }
+        let callee = call
+            .expression_type(&call.call().func)?
+            .provided_data(db, &environment)?;
+        let initializer = if callee == data {
+            None
+        } else {
+            let key = callee.downcast_ref::<ProviderKeyData>()?;
+            if key.constructor_data.as_ref() != Some(data) {
+                return None;
+            }
+            provider.initializer_fields.as_deref()
+        };
+        let object = KnownClass::Object.to_instance(db, &environment);
+        let supplied_type = |name: &Name| match call.argument(name) {
+            CheckedArgument::Value { ty, .. } => Some(ty),
+            _ => None,
+        };
+        let fields: Box<[_]> = provider
+            .untyped_fields
+            .iter()
+            .filter_map(|(name, source)| {
+                let value = match initializer {
+                    None => supplied_type(name)?,
+                    Some(fields) => {
+                        let field = fields.iter().rev().find(|field| field.name == *name)?;
+                        field
+                            .parameter
+                            .as_ref()
+                            .and_then(supplied_type)
+                            .unwrap_or(object)
+                    }
+                };
+                Some(ProvidedField {
+                    name: name.clone(),
+                    ty: value.top_materialization(db, &environment),
+                    is_required: true,
+                    source: Some(*source),
+                })
+            })
+            .collect();
+        if fields.is_empty() {
+            return None;
+        }
+        return result.with_provided_instance_fields(
+            db,
+            fields,
+            ProvidedInstanceDisplay::ClassName,
+        );
+    }
     data.downcast_ref::<RecordDeclaration>()?;
     let Expr::Name(callee) = call.call().func.as_ref() else {
         return None;
@@ -1407,6 +1459,12 @@ mod tests {
     #[test]
     fn source_field_comments_type_provider_construction_and_target_lookup() {
         let (mut analysis, loader) = Analysis::new_for_test();
+        analysis.set_rules(
+            crate::DiagnosticRules::from_settings(
+                &[("possibly-missing-attribute".into(), "error".into())].into(),
+            )
+            .unwrap(),
+        );
         let mut fixture = Fixture::new(&mut analysis.db);
         analysis
             .set_builtin_defs(
@@ -1425,10 +1483,17 @@ Info = provider(fields={
     # type: Unresolved
 })
 Other = provider(fields={"version": "SDK version."})
+def _init(name):
+    return {"version": name}
+Initialized, Raw = provider(fields=["version"], init=_init)
 "#;
         let source = fixture.add_file(&mut analysis.db, "info.bzl", declaration);
-        let valid = r#"load("info.bzl", SDK="Info", Another="Other")
+        let valid = r#"load("info.bzl", "Initialized", "Raw", SDK="Info", Another="Other")
 sdk = SDK(version="7", names=[])
+def supplied() -> None:
+    return Another(version=None).version
+def stored() -> str:
+    return Initialized("7").version
 def version(target: Target) -> str:
     return target[SDK].version
 def names(target: Target) -> list[str]:
@@ -1448,6 +1513,14 @@ user = provider(fields={
         for (bad, expected) in [
             ("SDK(version=42, names=[])", "invalid-argument-type"),
             ("SDK(names=[])", "missing-argument"),
+            (
+                "def bad() -> object: return Raw().version",
+                "possibly-missing-attribute",
+            ),
+            (
+                "def bad(t: Target) -> object: return t[Another].version",
+                "possibly-missing-attribute",
+            ),
             ("SDK(version='7', names=[1])", "invalid-argument-type"),
             ("SDK(version='7', names=[], typo=0)", "unknown-argument"),
             (
