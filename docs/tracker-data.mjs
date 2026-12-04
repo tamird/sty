@@ -10,7 +10,8 @@ export function buildRegistry({ projects, additionalProjects, upstream, goals, b
   const repo = 'astral-sh/ruff';
   const community = [...projects, ...additionalProjects];
   const repositories = Object.fromEntries([repo, 'tamird/ruff', 'bazelbuild/bazel',
-    ...community.map(item => item.repo), ...languageWork.map(item => item.repo)].map(name => [name, 'none']));
+    ...community.map(item => item.repo), ...languageWork.map(item => item.repo),
+    ...tyWork.map(item => item.repo).filter(Boolean)].map(name => [name, 'none']));
   const identity = (repository, number) => repository === repo ? `pr:${number}` : `pr:${repository}:${number}`;
   const nodes = community.map(item => ({
     id: identity(item.repo, item.number), type: 'pr', repo: item.repo, number: item.number,
@@ -113,7 +114,9 @@ export function buildRegistry({ projects, additionalProjects, upstream, goals, b
       owner: 'Tamir / Agent', summary: goal.detail, status: 'active', updatedAt,
       evidence: [{ label: 'sty source', url: 'https://github.com/tamird/sty' }], findings: [],
     })).concat(tyWork.map(item => ({ id: `investigation:${item.id}`, title: item.title,
-      group: 'ty', owner: 'Agent', task: true, status: 'active', updatedAt,
+      group: item.group || 'ty', ...(item.repo ? { repo: item.repo } : {}),
+      ...(item.contributorReview ? { contributorReview: item.contributorReview } : {}),
+      owner: 'Agent', task: true, status: 'active', updatedAt,
       summary: `${item.state}. ${item.summary}`, nextStep: item.nextAction,
       findings: item.sources.map(source => ({ text: source.detail + (source.paths?.length ? ` — ${source.paths.join(', ')}` : ''),
         evidence: [{ label: source.commit, url: `https://github.com/tamird/ruff/commit/${source.commit}` }] }))

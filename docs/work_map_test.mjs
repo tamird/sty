@@ -207,7 +207,7 @@ const tracker = runInNewContext(readFileSync(new URL('./draft.js', import.meta.u
 tracker.validateRegistry(generated.registry);
 tracker.validateSnapshot(generated.snapshot, generated.registry);
 const nodes = tracker.load(generated.registry, generated.snapshot);
-assert.equal(nodes.filter(node => node.group === 'community').length, projects.length + additionalProjects.length + relatedChanges.length);
+assert.equal(nodes.filter(node => node.group === 'community' && node.type === 'pr').length, projects.length + additionalProjects.length + relatedChanges.length);
 assert.equal(generated.registry.investigations.length, goals.length + tyWork.length);
 assert.deepEqual(generated.snapshot.prs, observations.prs, 'Provider records must come from saved observations');
 await checkProviderIntegration(tracker, generated.registry, generated.snapshot);
@@ -483,10 +483,32 @@ invalidIssue.issues[`issue:bazelbuild/bazel:${bazelFeedback[0].number}`].updated
 assert.throws(() => tracker.validateSnapshot(invalidIssue, generated.registry), /Invalid issue provider/);
 for (const item of tyWork) {
   const node = nodes.find(node => node.id === `investigation:${item.id}`);
-  assert.ok(tracker.attentionReasons(node, 'tamird').some(reason => reason.id === 'agent-recorded-followup'));
-  assert.equal(tracker.attentionReasons({ ...node, owner: 'Maintainer' }, 'tamird').length, 0);
-  assert.equal(tracker.attentionReasons({ ...node, task: false }, 'tamird').length, 0);
-  assert.equal(node.contributorReview, undefined, 'Inventory candidates are not qualified review proposals');
+  if (item.contributorReview?.status === 'pending') {
+    assert.deepEqual(node.contributorReview, item.contributorReview);
+    assert.equal(node.repo, item.repo);
+    assert.equal(node.group, item.group || 'ty');
+    const reason = item.contributorReview.kind === 'issue' ? 'post-reply' : 'review-changes';
+    assert.ok(tracker.attentionReasons(node, 'tamird').some(item => item.id === reason));
+    const links = await tracker.renderDecisionLinks(node);
+    const reader = new URL(links.find(link => link.label === 'Read draft').url);
+    assert.deepEqual(await tracker.findDraft(node, reader.searchParams.get('draft')), item.contributorReview);
+    if (item.contributorReview.kind === 'issue') {
+      const destination = new URL(links.find(link => link.label === 'Open prefilled issue ↗').url);
+      assert.equal(destination.origin + destination.pathname, `https://github.com/${item.repo}/issues/new`);
+      assert.equal(destination.searchParams.get('title'), item.contributorReview.title);
+      assert.equal(destination.searchParams.get('body'), item.contributorReview.body);
+      const wrongDestination = structuredClone(generated.registry);
+      wrongDestination.investigations.find(other => other.id === node.id).contributorReview.url =
+        item.repo === 'astral-sh/ruff' ? 'https://github.com/bazelbuild/bazel/issues/new'
+          : 'https://github.com/astral-sh/ruff/issues/new';
+      assert.throws(() => tracker.validateRegistry(wrongDestination), /Invalid contributor decision/);
+    }
+  } else {
+    assert.ok(tracker.attentionReasons(node, 'tamird').some(reason => reason.id === 'agent-recorded-followup'));
+    assert.equal(tracker.attentionReasons({ ...node, owner: 'Maintainer' }, 'tamird').length, 0);
+    assert.equal(tracker.attentionReasons({ ...node, task: false }, 'tamird').length, 0);
+    assert.equal(node.contributorReview, undefined, 'Inventory candidates are not qualified review proposals');
+  }
 }
 const invalidGroup = structuredClone(generated.registry);
 invalidGroup.investigations.find(item => item.task).group = 'unknown';

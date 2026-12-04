@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-04T00:14:56.956874+00:00';
+export const reviewedAt = '2026-12-04T00:33:28.841873+00:00';
 
 export const projects = [
  {"name": "Bazel Skylib", "nextAction": "Prepare the qualified contribution for maintainer review.", "repo": "bazelbuild/bazel-skylib", "number": 641, "head": "72653c47516d08d74c05df23288b0d478b7e55d5", "draft": true, "summary": "Helper, collection, partial, provider and rule contracts.", "checks": "RBE bb64d86f: 88 root files pass with two warnings; five Gazelle files pass cleanly.", "followup": "The qualified bb64d86f workflow update is published. Public CI and review observations are recorded separately.", "dependencies": [["Skylib #643", "https://github.com/bazelbuild/bazel-skylib/pull/643"], ["Skylib #647", "https://github.com/bazelbuild/bazel-skylib/pull/647"], ["Skylib #644", "https://github.com/bazelbuild/bazel-skylib/pull/644"]], "evidence": [{"label": "bb64d86f workflow qualification", "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"}, {"label": "Published pin-only update", "url": "https://github.com/tamird/bazel-skylib/commit/72653c47516d08d74c05df23288b0d478b7e55d5"}, {"label": "Historical 14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Earlier published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -107,14 +107,14 @@ export const projects = [
 },
  {
   "name": "hermetic-llvm",
-  "nextAction": "Finish the six remaining header_order BUILD diagnostics and qualify the staged example fixes before updating the public PR.",
+  "nextAction": "Resolve repository-sensitive native-rule selection after reviewing the separately qualified fallback factory change.",
   "repo": "hermeticbuild/hermetic-llvm",
   "number": 835,
   "head": "cfe15581d127f92e1bcd5582c6b62497217915cd",
   "draft": true,
   "summary": "LLVM helper, selector and callback contracts refreshed onto upstream acf7745. The qualified fork remains separate from the unchanged public draft.",
-  "checks": "Fork 04e6c993 on Sty bb64d86f: released-root 71 files pass with zero errors and 46 warnings; proposed-dependency 65 files pass with zero errors and one warning. Released advisory covers 130 files with 3,091 errors. Actual component-directory callers and formatting pass. Subsequent example probes remove the 25 coverage errors using Skylib #641 plus corrected LLVM contexts; four real FDO/coverage tests pass. Six header_order errors remain.",
-  "followup": "Agent work: fork-only 1a621a75 adds the qualified example context and optional argv fixes atop 04e6. With proposed rules_cc and Skylib, six header_order errors remain: four generic rule callees and two Any | rule sh_binary calls. PR #835 is unchanged. The typed empty selector fallback remains a downstream Sty workaround; released and proposed dependency results are separate. A native probe shows repository-sensitive sh_binary autoloading; directly selecting the rules_shell fallback still produces a bare rule, and current Sty misses an argument-type error for malformed srcs. This remains checker work, not a global hard-coded builtin shortcut. Bazel build-language metadata is byte-identical with no sh_binary entry before and after explicit autoloading, although native.sh_binary appears only in the root repository; the existing prelude issue #16150 is distinct. No public issue has been submitted.",
+  "checks": "Historical fork 04e6c993 on Sty bb64d86f: 71 released-root and 65 proposed-dependency files pass with zero errors; actual directory callers and formatter pass. Later example context fixes pass four native FDO/coverage tests. Published Sty 2a68ef8 clears all four cc_library errors and rejects srcs=17, leaving two sh_binary errors in the saved diagnostics. That probe’s outer assertion failed on output order/text, so it is evidence from saved diagnostics rather than a passing full workflow.",
+  "followup": "Published Sty 2a68ef8 clears the four cc_library errors by recognizing attr.license availability with known UTF-8 semantics options, and rejects malformed srcs=17. Qualified be2fb68 additionally checks the explicitly selected rules_shell fallback, but its promotion to main is held for Tamir. Native-rule availability differs by repository while build-language metadata remains identical; the separate Bazel discovery question is awaiting approval. The LLVM PR stays unchanged and proposed dependency results remain distinct from released ones.",
   "dependencies": [
     [
       "Skylib #641",
@@ -165,6 +165,22 @@ export const projects = [
     {
       "label": "Identical build-language metadata despite repository-specific autoload",
       "url": "https://app.buildbuddy.io/invocation/1af6b439-fb84-4dba-8004-0c156d2dc59a"
+    },
+    {
+      "label": "Published attr.license semantics fix",
+      "url": "https://github.com/tamird/sty/commit/2a68ef824732311b8d58862939e8343a6b698034"
+    },
+    {
+      "label": "Published checker: all native tests",
+      "url": "https://app.buildbuddy.io/invocation/0d8b5663-12be-43c1-bca5-b6f2ec88e6ac"
+    },
+    {
+      "label": "Held fallback factory change: actual LLVM controls",
+      "url": "https://app.buildbuddy.io/invocation/230baf22-2e5a-47d8-a17f-68b994c10a9e"
+    },
+    {
+      "label": "Published 2a68ef8: saved LLVM diagnostics; outer assertion mismatch",
+      "url": "https://app.buildbuddy.io/invocation/7680d386-4173-4d2f-929f-74cea053b8c4"
     }
   ]
 },
@@ -3565,7 +3581,72 @@ const reviewedTyWork = [
 }
 ];
 
-export const tyWork = [...reviewedTyWork, ...solverInventory.tasks];
+const hostProposals = [
+  {
+    "id": "host-native-rule-availability",
+    "title": "Discover native rule availability per repository",
+    "group": "bazel",
+    "repo": "bazelbuild/bazel",
+    "state": "Qualified issue draft awaiting approval",
+    "summary": "Bazel 9.3.3 resolves native.sh_binary differently with explicit autoloading and between repositories, while build-language metadata remains byte-identical. Sty must keep conservative host behavior until the repository-sensitive answer can be discovered. The existing prelude issue #16150 is distinct; no issue has been filed for this question.",
+    "sources": [],
+    "nextAction": "Review the exact supported-discovery question and decide whether to file it on Bazel.",
+    "evidence": [
+      {
+        "label": "Minimal Bazel 9.3.3 reproduction",
+        "url": "https://app.buildbuddy.io/invocation/2abf67cd-6163-42a7-8b30-920fcdfee9e8"
+      },
+      {
+        "label": "LLVM and rules_shell see different native bindings",
+        "url": "https://app.buildbuddy.io/invocation/1af6b439-fb84-4dba-8004-0c156d2dc59a"
+      }
+    ],
+    "contributorReview": {
+      "kind": "issue",
+      "status": "pending",
+      "url": "https://github.com/bazelbuild/bazel/issues/new",
+      "title": "How can tools discover which native rules are available in a .bzl file?",
+      "summary": "Approve filing this supported-discovery question with the verified minimal reproduction. No upstream issue has been submitted.",
+      "body": "Sty (https://github.com/tamird/sty) needs to check `getattr(native, \"sh_binary\", _sh_binary)` in rules_shell. Is there a supported way to ask Bazel whether that name is available in the repository containing the expression?\n\nOn Bazel 9.3.3, a module depending on rules_shell 0.6.1 defines `probe = hasattr(native, \"sh_binary\")` in probe.bzl. Its BUILD file loads `probe` and declares `filegroup(name = \"visible\" if probe else \"absent\")`. `bazel query //:all` reports `//:absent`. Adding `--incompatible_autoload_externally=+sh_binary --noincompatible_disable_autoloads_in_main_repo` gives `//:visible`. The `bazel info build-language` outputs with those same flags are byte-for-byte identical.\n\nIn LLVM with autoloads enabled for the main repository, its .bzl file sees the rule while rules_shell’s .bzl file still selects the fallback. How should a checker get that distinction from Bazel?\n\n[Minimal reproduction](https://app.buildbuddy.io/invocation/2abf67cd-6163-42a7-8b30-920fcdfee9e8) · [Two-repository example](https://app.buildbuddy.io/invocation/1af6b439-fb84-4dba-8004-0c156d2dc59a)\n\nPrepared with Codex."
+    }
+  },
+  {
+    "id": "host-rule-factory-attribute-overlay",
+    "group": "community",
+    "repo": "tamird/sty",
+    "title": "Preserve rule inputs through attribute-overlay factories",
+    "state": "Qualified source promotion awaiting approval",
+    "summary": "A reachable, qualified Sty revision recognizes rules_shell’s literal attribute overlay and fixed positional callback. The latest published checker source is 2a68ef8; automatic approval review held source publication. Repository-sensitive native-rule selection remains distinct.",
+    "sources": [],
+    "nextAction": "Review the exact qualified source and decide whether to promote it to Sty main.",
+    "evidence": [
+      {
+        "label": "Qualified source; not canonical main",
+        "url": "https://github.com/tamird/sty/commit/be2fb680853ff5367c99f660b6d06caa6dece109"
+      },
+      {
+        "label": "Ten native Sty test targets",
+        "url": "https://app.buildbuddy.io/invocation/7489a846-bc6e-471d-a65b-ea252d7263bc"
+      },
+      {
+        "label": "Real LLVM fallback positive and negative caller controls",
+        "url": "https://app.buildbuddy.io/invocation/230baf22-2e5a-47d8-a17f-68b994c10a9e"
+      }
+    ],
+    "contributorReview": {
+      "kind": "proposal",
+      "status": "pending",
+      "head": "be2fb680853ff5367c99f660b6d06caa6dece109",
+      "baseHead": "2a68ef824732311b8d58862939e8343a6b698034",
+      "url": "https://github.com/tamird/sty/commit/be2fb680853ff5367c99f660b6d06caa6dece109",
+      "title": "Promote qualified rule-factory inference to Sty",
+      "summary": "Approve promoting the qualified attribute-overlay factory change to Sty main. Native-rule selection remains a separate host question.",
+      "body": "Approve promoting [be2fb6808](https://github.com/tamird/sty/commit/be2fb680853ff5367c99f660b6d06caa6dece109) onto Sty main? The latest published checker source is [2a68ef824](https://github.com/tamird/sty/commit/2a68ef824732311b8d58862939e8343a6b698034); this source change is qualified on a separate review ref and has not been promoted.\n\nThe change recognizes a rule factory whose attribute dictionary is a literal overlaid with caller attributes, as in rules_shell. It preserves right-hand overrides and accepts the fixed implementation callback passed positionally. Fresh-dictionary and alias checks keep this inference bounded when wrapper code could mutate an input. This lets Sty reject an integer `srcs` value through the explicitly selected rules_shell fallback, including a wrapper with toolchains supplied by a parameter.\n\n[All ten native Sty test targets pass](https://app.buildbuddy.io/invocation/7489a846-bc6e-471d-a65b-ea252d7263bc). [The real LLVM caller probe](https://app.buildbuddy.io/invocation/230baf22-2e5a-47d8-a17f-68b994c10a9e) accepts the explicit fallback's valid call and rejects integer `srcs`. Choosing between that fallback and `native.sh_binary` is a separate repository-sensitive host question; this change does not hard-code that choice.\n\nAutomatic approval review rejected the main push and requested exact user authorization. This decision requests Tamir's approval for this exact qualified source; the tracker publication does not include it.\n\n`git diff 2a68ef824732311b8d58862939e8343a6b698034..be2fb680853ff5367c99f660b6d06caa6dece109`\n\n```diff\ndiff --git a/crates/starpls_ide/src/ty/context.rs b/crates/starpls_ide/src/ty/context.rs\nindex 20cb5fc..3dc5a15 100644\n--- a/crates/starpls_ide/src/ty/context.rs\n+++ b/crates/starpls_ide/src/ty/context.rs\n@@ -150,7 +150,7 @@ fn constructor<'db>(\n     Some((\n         summary.native,\n         BuiltinFunction::Rule { repository: false },\n-        summary.implementation.clone(),\n+        summary.implementation.clone()?,\n     ))\n }\n \n@@ -3771,14 +3771,22 @@ example_test(name=\"missing\")\n     fn rule_factory_merges_keyword_attributes_into_a_fresh_caller_mapping() {\n         let factory = r#\"def make(cb, attrs={}):\n     return rule(implementation=cb, attrs=dict(attrs, subject=attr.label(mandatory=True)), test=True)\n+def fixed(ctx): return []\n+def shell(extra_attrs={}, **kwargs):\n+    return rule(fixed, attrs={\"srcs\": attr.label_list()} | extra_attrs, toolchains=[config_common.toolchain_type(\"//:sh\", mandatory=False)], **kwargs)\n def leaking(cb, attrs, clear):\n     return rule(implementation=cb, attrs=dict(attrs, fixed=clear(attrs)))\n def aliases(cb, attrs, clear):\n     return rule(implementation=cb, attrs=dict(attrs, fixed=clear()))\n-api = struct(make=make, leaking=leaking, aliases=aliases)\n+api = struct(make=make, shell=shell, leaking=leaking, aliases=aliases)\n \"#;\n         let source = r#\"load(\"factory.bzl\", \"api\")\n def impl(ctx): return []\n+binary = api.shell(executable=True)\n+binary(name=\"valid\", srcs=[\":ok\"])\n+binary(name=\"bad_srcs\", srcs=42)\n+overridden = api.shell({\"srcs\": attr.int()})\n+overridden(name=\"overridden\", srcs=42)\n target = api.make(impl, {\"subject\": attr.int(), \"text\": attr.string(mandatory=True)})\n target(name=\"ok\", subject=\":src\", text=\"hello\", timeout=\"short\")\n target(name=\"bad_subject\", subject=42, text=\"hello\")\n@@ -3816,6 +3824,7 @@ aliased(name=\"ok\", fixed=\"yes\")\n                 .map(|(_, id, text)| (id, text))\n                 .collect::<Vec<_>>(),\n             [\n+                (\"invalid-argument-type\", \"srcs=42\"),\n                 (\"invalid-argument-type\", \"subject=42\"),\n                 (\"invalid-argument-type\", \"text=42\"),\n                 (\ndiff --git a/crates/starpls_ide/src/ty/forwarded_rule.rs b/crates/starpls_ide/src/ty/forwarded_rule.rs\nindex 67bbc58..eefecb2 100644\n--- a/crates/starpls_ide/src/ty/forwarded_rule.rs\n+++ b/crates/starpls_ide/src/ty/forwarded_rule.rs\n@@ -78,13 +78,14 @@ fn sequence_operands<'a>(\n #[derive(Clone, Debug, PartialEq, Eq, salsa::SalsaValue)]\n enum ExtraAttributes<'db> {\n     Frozen(Name),\n+    LiteralLeft(DictionaryItems<'db>),\n     Keywords(DictionaryItems<'db>),\n }\n \n #[derive(Clone, Debug, PartialEq, Eq, salsa::SalsaValue)]\n pub(super) struct ForwardedRule<'db> {\n     pub(super) native: Definition<'db>,\n-    pub(super) implementation: Name,\n+    pub(super) implementation: Option<Name>,\n     native_type: Type<'db>,\n     supplied: Box<[Name]>,\n     attrs: Name,\n@@ -132,9 +133,6 @@ pub(super) fn definition<'db>(\n     }\n     let returned = result.value.as_deref()?;\n     let call = returned.as_call_expr()?;\n-    if !call.arguments.args.is_empty() {\n-        return None;\n-    }\n     let parameter = |expr: &Expr| {\n         let name = &expr.as_name_expr()?.id;\n         function\n@@ -142,7 +140,6 @@ pub(super) fn definition<'db>(\n             .iter_non_variadic_params()\n             .find(|p| p.parameter.name.id == *name)\n     };\n-    let implementation = parameter(&call.arguments.find_keyword(\"implementation\")?.value)?;\n     let model = SemanticModel::new(db, file);\n     let scope = model.scope(call.into())?.to_scope_id(db, file);\n     let name = &call.func.as_name_expr()?.id;\n@@ -163,36 +160,55 @@ pub(super) fn definition<'db>(\n     ) {\n         return None;\n     }\n+    let implementation = match (\n+        call.arguments.args.as_ref(),\n+        call.arguments.find_keyword(\"implementation\"),\n+    ) {\n+        ([], Some(keyword)) => &keyword.value,\n+        ([positional], None) => positional,\n+        _ => return None,\n+    };\n+    let implementation = if let Some(param) = parameter(implementation) {\n+        Some(param.parameter.name.id.clone())\n+    } else {\n+        implementation.as_name_expr()?;\n+        let Type::FunctionLiteral(_) = implementation.inferred_type(&model)? else {\n+            return None;\n+        };\n+        None\n+    };\n     let attrs = &call.arguments.find_keyword(\"attrs\")?.value;\n-    let (attrs, extra) = match attrs {\n+    let (operand, extra) = match attrs {\n         Expr::BinOp(union) => {\n             if union.op != Operator::BitOr {\n                 return None;\n             }\n-            let left = parameter(&union.left)?;\n-            let name = &union.right.as_name_expr()?.id;\n-            if place_table(db, scope)\n-                .symbol_by_name(name)\n-                .is_some_and(|s| s.is_bound() || s.is_declared())\n-            {\n-                return None;\n+            if union.left.is_dict_expr() {\n+                let entries = model.dictionary_items(&union.left)?;\n+                (\n+                    union.right.as_ref(),\n+                    Some(ExtraAttributes::LiteralLeft(entries)),\n+                )\n+            } else {\n+                let name = &union.right.as_name_expr()?.id;\n+                if place_table(db, scope)\n+                    .symbol_by_name(name)\n+                    .is_some_and(|s| s.is_bound() || s.is_declared())\n+                {\n+                    return None;\n+                }\n+                (\n+                    union.left.as_ref(),\n+                    Some(ExtraAttributes::Frozen(name.clone())),\n+                )\n             }\n-            (left, Some(ExtraAttributes::Frozen(name.clone())))\n         }\n         Expr::Call(copy) => {\n             let [original] = copy.arguments.args.as_ref() else {\n                 return None;\n             };\n-            let attrs = parameter(original)?;\n             let builtin = model.builtin_type(\"dict\", BuiltinUsage::Runtime)?;\n-            if copy.func.inferred_type(&model)? != builtin\n-                || any_over_expr(returned, |expr| {\n-                    expr.range() != original.range()\n-                        && expr\n-                            .as_name_expr()\n-                            .is_some_and(|n| n.id == attrs.parameter.name.id)\n-                })\n-            {\n+            if copy.func.inferred_type(&model)? != builtin {\n                 return None;\n             }\n             let mut fixed = super::context::empty_mapping();\n@@ -210,11 +226,28 @@ pub(super) fn definition<'db>(\n                     })\n                 })\n                 .collect::<Option<_>>()?;\n-            (attrs, Some(ExtraAttributes::Keywords(fixed)))\n+            (original, Some(ExtraAttributes::Keywords(fixed)))\n         }\n-        expr => (parameter(expr)?, None),\n+        expr => (expr, None),\n     };\n-    if attrs.parameter.name == implementation.parameter.name {\n+    let attrs = parameter(operand)?;\n+    let copied = matches!(\n+        extra,\n+        Some(ExtraAttributes::Keywords(_) | ExtraAttributes::LiteralLeft(_))\n+    );\n+    // Calls in the wrapper may mutate the argument before its keys are copied. Only\n+    // use its shape when the copy is the wrapper's sole reference to the parameter.\n+    if copied\n+        && any_over_expr(returned, |expr| {\n+            expr.range() != operand.range()\n+                && expr\n+                    .as_name_expr()\n+                    .is_some_and(|n| n.id == attrs.parameter.name.id)\n+        })\n+    {\n+        return None;\n+    }\n+    if implementation.as_ref() == Some(&attrs.parameter.name.id) {\n         return None;\n     }\n     let mut variadic = None;\n@@ -223,11 +256,13 @@ pub(super) fn definition<'db>(\n     for keyword in &call.arguments.keywords {\n         match keyword.arg.as_ref().map(|arg| arg.as_str()) {\n             Some(\"implementation\" | \"attrs\") => {}\n-            Some(\"fragments\" | \"toolchains\") => {\n+            // Options may run code before rule() receives the attributes. Require\n+            // inert evaluation when the caller could have an alias to its mapping.\n+            Some(\"fragments\" | \"toolchains\") if !copied => {\n                 sequence_operands(&keyword.value, false, &mut operand_names)?\n             }\n             Some(_) => {\n-                if !matches!(extra, Some(ExtraAttributes::Keywords(_))) {\n+                if !copied {\n                     return None;\n                 }\n                 let name = keyword.arg.as_ref()?;\n@@ -253,7 +288,8 @@ pub(super) fn definition<'db>(\n         return None;\n     }\n     let mut sequence_parameters = Vec::new();\n-    let mut requires_load = extra.is_some();\n+    // A fixed callback refers to the wrapper module's global at invocation time.\n+    let mut requires_load = extra.is_some() || implementation.is_none();\n     for name in operand_names {\n         if let Some(param) = function\n             .parameters\n@@ -318,11 +354,17 @@ pub(super) fn definition<'db>(\n         requires_load,\n         supplied: call\n             .arguments\n-            .keywords\n+            .args\n             .iter()\n-            .filter_map(|keyword| keyword.arg.as_ref().map(|name| name.id.clone()))\n+            .map(|_| Name::new(\"implementation\"))\n+            .chain(\n+                call.arguments\n+                    .keywords\n+                    .iter()\n+                    .filter_map(|keyword| keyword.arg.as_ref().map(|name| name.id.clone())),\n+            )\n             .collect(),\n-        implementation: implementation.parameter.name.id.clone(),\n+        implementation,\n         attrs: attrs.parameter.name.id.clone(),\n         empty_default: attrs\n             .default\n@@ -413,11 +455,11 @@ impl<'a, 'db> BoundRule<'a, 'db> {\n         }\n         let mut attrs = match call.argument(forwarder.attrs.as_str()) {\n             CheckedArgument::Value { expression, ty: _ } => {\n-                // Fixed keyword expressions may call arbitrary code. A new dictionary\n-                // literal has no earlier aliases, and the wrapper reads it only as\n-                // the first input to dict(). Its keys survive until that copy.\n-                if matches!(forwarder.extra, Some(ExtraAttributes::Keywords(_)))\n-                    && !expression.is_some_and(Expr::is_dict_expr)\n+                // A fresh dictionary has no aliases that wrapper code could mutate before the copy.\n+                if matches!(\n+                    forwarder.extra,\n+                    Some(ExtraAttributes::Keywords(_) | ExtraAttributes::LiteralLeft(_))\n+                ) && !expression.is_some_and(Expr::is_dict_expr)\n                 {\n                     return None;\n                 }\n@@ -463,21 +505,31 @@ impl<'a, 'db> BoundRule<'a, 'db> {\n         }\n         let extra = match &forwarder.extra {\n             Some(spec) => {\n-                let extra = match spec {\n+                let mut extra = match spec {\n                     ExtraAttributes::Frozen(name) => {\n                         SemanticModel::new(db, owner).frozen_export_dictionary_items(name)?\n                     }\n-                    ExtraAttributes::Keywords(items) => (owner, items.clone()),\n+                    ExtraAttributes::LiteralLeft(items) | ExtraAttributes::Keywords(items) => {\n+                        (owner, items.clone())\n+                    }\n                 };\n                 if ![&attrs, &extra.1].into_iter().all(|mapping| {\n                     mapping.is_complete() && mapping.items.iter().all(|item| item.is_required())\n                 }) {\n                     return None;\n                 }\n-                let mut items = attrs.items.into_vec();\n-                items.retain(|item| !extra.1.items.iter().any(|other| other.name == item.name));\n-                items.extend(extra.1.items.iter().cloned());\n-                attrs.items = items.into_boxed_slice();\n+                if matches!(spec, ExtraAttributes::LiteralLeft(_)) {\n+                    // Keep definition locations only for fields the caller didn't replace.\n+                    extra.1.items = IntoIterator::into_iter(extra.1.items)\n+                        .filter(|item| !attrs.items.iter().any(|other| other.name == item.name))\n+                        .collect();\n+                    attrs.items = extra.1.items.iter().cloned().chain(attrs.items).collect();\n+                } else {\n+                    attrs.items = IntoIterator::into_iter(attrs.items)\n+                        .filter(|item| !extra.1.items.iter().any(|other| other.name == item.name))\n+                        .chain(extra.1.items.iter().cloned())\n+                        .collect();\n+                }\n                 attrs.first_entry = DictionaryFirstEntry::Unknown;\n                 Some(extra)\n             }\n```\n"
+    }
+  }
+];
+
+export const tyWork = [...reviewedTyWork, ...solverInventory.tasks, ...hostProposals];
 
 export const inventory = {
   "pinnedFork": "0f49c308066462ef8d97c0f6d9146b8b5a4c4ec9",
@@ -3574,7 +3655,7 @@ export const inventory = {
   "divergentCommits": 63,
   "userAuthoredCommits": 63,
   "upstreamAuthoredPicks": 0,
-  "status": "Sty 68fff58 pins Ruff 0f49c308, preserving generic constructor and callback output bounds. All 37 Sty build targets and ten test targets pass on RBE, including real CLI callback controls. Ruff passes 510 of 538 Markdown fixtures: three formerly failing files now pass, 27 remaining reports match parent 28e00 and one remaining report changes only its missing-append diagnostic. The semantic unit retry passes after a remote archive failure. The 148-case corpus passes on bb64d86f; that receipt is separate from this newer checker pin and current community heads.",
+  "status": "Published Sty 2a68ef8 recognizes known UTF-8 semantics options when deciding attr.license availability, clearing the four LLVM cc_library errors while rejecting malformed srcs. All ten native test targets pass. The full unchanged 148-case corpus passes on 68fff58. Qualified be2fb68 factory inference remains a separate source-promotion decision; it is not in the published checker source. Ruff remains pinned to 0f49c308, with the earlier fixture qualification retained separately.",
   "reviewedCandidate": "dfe98a7daef8d3e8076f20e55ece2f4a98769331",
   "reviewedBase": "6b5b5eca948c05261a3909e78133884cd9e61c9e",
   "sourceReviewComplete": false,
@@ -3647,11 +3728,11 @@ export const inventory = {
     }
   },
   "currentSty": {
-    "revision": "68fff58b08bf78156ee46835cdd824975973869c",
-    "url": "https://github.com/tamird/sty/commit/68fff58b08bf78156ee46835cdd824975973869c",
+    "revision": "2a68ef824732311b8d58862939e8343a6b698034",
+    "url": "https://github.com/tamird/sty/commit/2a68ef824732311b8d58862939e8343a6b698034",
     "ruffRevision": "0f49c308066462ef8d97c0f6d9146b8b5a4c4ec9",
-    "testScope": "All 37 build targets and ten test targets pass on Bazel/RBE, including real CLI callback controls. The current corpus receipt is bb64d86f, not this revision. Community workflow results remain attached to each exact checked pin.",
-    "testsURL": "https://app.buildbuddy.io/invocation/925d227d-b960-4b0f-9c23-ef541b85c661",
+    "testScope": "All ten native test targets pass on published 2a68ef8. The 37-build receipt belongs to 68fff58, as does the latest 148-case corpus run; neither is re-dated to this checker revision.",
+    "testsURL": "https://app.buildbuddy.io/invocation/0d8b5663-12be-43c1-bca5-b6f2ec88e6ac",
     "frozenBuildURL": "https://app.buildbuddy.io/invocation/925d227d-b960-4b0f-9c23-ef541b85c661",
     "communityWorkflowExecutionsPlanned": 20,
     "communityRefreshPublished": false,
@@ -3762,15 +3843,15 @@ export const inventory = {
       "historicalForCurrentSty": true,
       "currentRevisionPending": true,
       "currentReceipt": {
-        "revision": "bb64d86f857c970d18b73b8255a40106fbf813ce",
+        "revision": "68fff58b08bf78156ee46835cdd824975973869c",
         "passed": 148,
         "failed": 0,
-        "elapsedSeconds": 471.97,
         "fixtureChanges": 0,
-        "url": "https://app.buildbuddy.io/invocation/e2d0a1dd-4f7d-4545-910b-52cc6a78cc23",
-        "scope": "Canonical Bazel corpus: all 148 positive/negative cases across the eight unchanged frozen source revisions, including expected severity, source and line checks. Archived per-case artifacts above retain their original dates and checker revision."
+        "url": "https://app.buildbuddy.io/invocation/c6e3cec4-87dc-4469-be0d-f5670773117e",
+        "scope": "All 148 cases across eight pinned modules pass in the canonical Bazel corpus with unchanged manifest and expectations from bb64d86f. Archived per-case artifacts keep their original revision and dates."
       }
-    }
+    },
+    "frozenBuildRevision": "68fff58b08bf78156ee46835cdd824975973869c"
   },
   "latestUpstream": {
     "revision": "75fabee2e0a069b6bf5a1af4226025afa0324fa5",

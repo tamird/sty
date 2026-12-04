@@ -2615,8 +2615,8 @@ function validateRegistry(candidate, { allowRetiredExecution = false } = {}) {
         throw new Error("Invalid default-branch investigation check");
       const draft = item.contributorReview;
       if (draft !== undefined) {
-        const issue = repo === candidate.meta.repo && validIssueDraft(draft) && draft.head === undefined
-          && draft.url === `https://github.com/${candidate.meta.repo}/issues/new`;
+        const issue = validIssueDraft(draft) && draft.head === undefined
+          && draft.url === `https://github.com/${repo}/issues/new`;
         const fix = draft?.kind === "proposal" && [draft.head, draft.baseHead].every(head => /^[a-f0-9]{40}$/.test(head))
           && draft.head !== draft.baseHead && [draft.title, draft.summary, draft.body].every(nonemptyText)
           && commitLinkMatches(`${candidate.meta.owner}/${repo.split("/")[1]}`, draft.head, draft.url);
