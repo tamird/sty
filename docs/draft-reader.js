@@ -28,7 +28,7 @@ async function readDraft() {
     back.href = draftReturnURL(url, item.id).href;
     const labels = { scope: "Scope authorization", issue: "Issue", reply: "Reply", review: "Review", proposal: "Pull request", amendment: "PR amendment", submission: "Pull request" };
     const kind = labels[draft.kind] || "Draft";
-    document.getElementById("draft-context").textContent = [kind, item.repo || item.title].join(" · ");
+    document.getElementById("draft-context").textContent = [draft.outcome === "held" ? "Held " + kind + " (no approval requested)" : kind, item.repo || item.title].join(" · ");
     heading.textContent = draft.title || item.title;
     document.title = heading.textContent + " · sty work map";
 

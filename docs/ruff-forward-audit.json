@@ -11361,5 +11361,103 @@
       "corpusRerun": false,
       "communityRefreshComplete": false
     }
+  },
+  "hostAndInferenceIntegration": {
+    "previousCandidate": "0e969b50554a3c21060d7f77e3ecdaa6b1c5a28e",
+    "candidate": "0f49c308066462ef8d97c0f6d9146b8b5a4c4ec9",
+    "scope": "Four host/inference commits are recorded separately from the frozen per-hunk source inventory and the earlier integration. Exact blob and diff identities below are source provenance, not a claim that all remaining fork mechanisms are reconciled.",
+    "commits": [
+      {
+        "revision": "28e00e67fb7e42fbc57d4e68f94c5abb9f901bae",
+        "title": "Pass the inferred key to native subscript result bounds"
+      },
+      {
+        "revision": "a430ff278e715d58fc114d71b3caa8ebde49a547",
+        "title": "Exercise keyword forwarding on an allocated dictionary"
+      },
+      {
+        "revision": "c6451eb0c6bbe4fde5c3cabd7d8508667a662342",
+        "title": "Preserve the bound on a generic constructor receiver"
+      },
+      {
+        "revision": "0f49c308066462ef8d97c0f6d9146b8b5a4c4ec9",
+        "title": "[ty] Preserve the output bound of a generic identity callback"
+      }
+    ],
+    "paths": [
+      {
+        "path": "crates/ty_python_semantic/resources/mdtest/literal/collections/dictionary.md",
+        "previousBlob": "b87da285f58f33b636e28142f00d4bed0a4188d8",
+        "candidateBlob": "0cef959a060df99a35ca912eb7350ac59dc607c8",
+        "diffSHA256": "da0d7e02c5a8d756859d27ee1b6f703b7afe621d54fab9a3af6e297520922b28",
+        "url": "https://github.com/tamird/ruff/blob/0f49c308066462ef8d97c0f6d9146b8b5a4c4ec9/crates/ty_python_semantic/resources/mdtest/literal/collections/dictionary.md"
+      },
+      {
+        "path": "crates/ty_python_semantic/src/db.rs",
+        "previousBlob": "e043ce2b5f6f5171353c74588d058fcd16eb3b00",
+        "candidateBlob": "3885a87e76ba094070ed36d024104afcdfdff232",
+        "diffSHA256": "4de0a682d88e8628521917a54189eb0fcaa7e77fc6a8c6ceb8bf78390c0bda0b",
+        "url": "https://github.com/tamird/ruff/blob/0f49c308066462ef8d97c0f6d9146b8b5a4c4ec9/crates/ty_python_semantic/src/db.rs"
+      },
+      {
+        "path": "crates/ty_python_semantic/src/types/call/bind/constructor.rs",
+        "previousBlob": "e07fed8e27c681db87069a378a9374a108b2fd38",
+        "candidateBlob": "56989cd895b8598434a92fb411a5ff21ab690740",
+        "diffSHA256": "5d6df8267ba5f2b0b00cf0a466ad7bd79f5707652fa3c56c3f12b21952fc4748",
+        "url": "https://github.com/tamird/ruff/blob/0f49c308066462ef8d97c0f6d9146b8b5a4c4ec9/crates/ty_python_semantic/src/types/call/bind/constructor.rs"
+      },
+      {
+        "path": "crates/ty_python_semantic/src/types/constraints.rs",
+        "previousBlob": "88576e91defcda500d7cf02525314f321fa8d438",
+        "candidateBlob": "b90f26e88dc6ad349f1d3cde4916b1fd6d8e879b",
+        "diffSHA256": "f9d4bbc5d47fd7a0aa3df500dfe09088acbe7005cdfd53abaa2c17f240376822",
+        "url": "https://github.com/tamird/ruff/blob/0f49c308066462ef8d97c0f6d9146b8b5a4c4ec9/crates/ty_python_semantic/src/types/constraints.rs"
+      },
+      {
+        "path": "crates/ty_python_semantic/src/types/generics.rs",
+        "previousBlob": "050f44bd6f806933b05154ae071fa494c4d000a7",
+        "candidateBlob": "62dbe49cd4821cda4d52b51bc0ba4fcc8107e146",
+        "diffSHA256": "d603b5f94471f0812fcf3620ab20347628859a4456af0f0dfd3d6f282d6e1e24",
+        "url": "https://github.com/tamird/ruff/blob/0f49c308066462ef8d97c0f6d9146b8b5a4c4ec9/crates/ty_python_semantic/src/types/generics.rs"
+      },
+      {
+        "path": "crates/ty_python_semantic/src/types/infer/builder/subscript.rs",
+        "previousBlob": "7d83cf9a1fc9141ba992ced7baca5fa170fcda48",
+        "candidateBlob": "390063087a9d8426e17158ce490425241dc44c18",
+        "diffSHA256": "0eb13ef1b87e9ef0dd4ce1d764d7df3e5034204cfc2a118d6fab1a574889b350",
+        "url": "https://github.com/tamird/ruff/blob/0f49c308066462ef8d97c0f6d9146b8b5a4c4ec9/crates/ty_python_semantic/src/types/infer/builder/subscript.rs"
+      },
+      {
+        "path": "crates/ty_python_semantic/src/types/provided/tests.rs",
+        "previousBlob": "92d24415701b0c5d89140ad2a4d4864b570c4440",
+        "candidateBlob": "112ba552e840e6afba1886bce2ecbe6a9db1164d",
+        "diffSHA256": "01c5c5a1791b99af245d9d7201f8fee5f83a92a5ed8628cc6bd29cff8e6e1614",
+        "url": "https://github.com/tamird/ruff/blob/0f49c308066462ef8d97c0f6d9146b8b5a4c4ec9/crates/ty_python_semantic/src/types/provided/tests.rs"
+      }
+    ],
+    "qualification": {
+      "parent": "28e00e67fb7e42fbc57d4e68f94c5abb9f901bae",
+      "parentURL": "https://app.buildbuddy.io/invocation/7321cfbb-f052-4c3b-a09b-519f6a08cd43",
+      "candidateURL": "https://app.buildbuddy.io/invocation/5b7b7489-3d3d-403d-a653-07b0b24ca52d",
+      "semanticRetryURL": "https://app.buildbuddy.io/invocation/8110599b-9673-47da-b6bb-3f66586be367",
+      "markdownFixtures": 538,
+      "markdownPassed": 510,
+      "markdownFailed": 28,
+      "newlyPassingFiles": [
+        "generics/legacy/classes",
+        "generics/pep695/classes",
+        "literal/collections/dictionary"
+      ],
+      "identicalRemainingFailureReports": 27,
+      "changedRemainingFailureReport": "generics/pep695/functions: only the missing append diagnostic changes; all other assertions match",
+      "otherTargetsPassed": 6,
+      "fullMarkdownQualified": false,
+      "scope": "The first candidate semantic unit action failed while writing a remote Zig archive; its dedicated retry passes. Other native targets and all Markdown fixtures completed. Remaining failures prevent a full-green qualification claim.",
+      "styRevision": "68fff58b08bf78156ee46835cdd824975973869c",
+      "styURL": "https://app.buildbuddy.io/invocation/925d227d-b960-4b0f-9c23-ef541b85c661",
+      "styTestsPassed": 10,
+      "styBuildsPassed": 37,
+      "corpusRerunOnThisPin": false
+    }
   }
 }

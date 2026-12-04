@@ -221,9 +221,18 @@ for (const item of [...projects, ...additionalProjects]) {
     if (item.contributorReview?.status !== 'pending')
       assert.equal((await tracker.renderDecisionLinks(node)).length, 0);
     const links = await tracker.renderSettledLinks(node);
-    const delivered = links.find(link => link.label === 'Read delivered amendment range-diff');
-    const reader = new URL(delivered.url);
-    assert.deepEqual(await tracker.findDraft(node, reader.searchParams.get('draft')), item.settledReviews[0]);
+    const posted = item.settledReviews.find(review => review.kind === 'amendment' && review.outcome === 'posted');
+    if (posted) {
+      const delivered = links.find(link => link.label === 'Read delivered amendment range-diff');
+      const reader = new URL(delivered.url);
+      assert.deepEqual(await tracker.findDraft(node, reader.searchParams.get('draft')), posted);
+    }
+    for (const held of item.settledReviews.filter(review => review.outcome === 'held')) {
+      const evidence = node.evidence.find(link => link.label === 'Held prior amendment range-diff');
+      assert.ok(evidence, 'A held amendment preserves its historical reader without an approval card');
+      const reader = new URL(evidence.url);
+      assert.deepEqual(await tracker.findDraft(node, reader.searchParams.get('draft')), held);
+    }
   }
   if (item.contributorReview) {
     assert.deepEqual(node.contributorReview, item.contributorReview);

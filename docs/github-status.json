@@ -2,8 +2,8 @@
   "schema": 1,
   "repo": "astral-sh/ruff",
   "owner": "tamird",
-  "registryDate": "2026-12-03T22:31:12.371770+00:00",
-  "checkedAt": "2026-12-03T22:19:51.413656+00:00",
+  "registryDate": "2026-12-03T23:54:06.416602+00:00",
+  "checkedAt": "2026-12-03T23:55:09.090291+00:00",
   "repositories": {
     "astral-sh/ruff": "none",
     "tamird/ruff": "none",
@@ -30561,7 +30561,7 @@
       "base": "064cc81704624ca903d9a0e871a04c2dde3ceae9",
       "mergeable": "MERGEABLE",
       "mergeState": "UNSTABLE",
-      "mergeabilityCheckedAt": "2026-12-03T22:19:51.413656+00:00",
+      "mergeabilityCheckedAt": "2026-12-03T23:55:09.090291+00:00",
       "headCommittedAt": "2026-12-03T22:16:46Z",
       "headHistoryComplete": true,
       "headIntroducedAt": null,
@@ -30644,7 +30644,7 @@
           {
             "id": "CR_kwDOQDi61c8AAAAhrXz36Q",
             "name": "sty",
-            "state": "IN_PROGRESS",
+            "state": "SUCCESS",
             "url": "https://github.com/bazel-contrib/rules_runfiles_group/actions/runs/47215716050/job/144644569065",
             "kind": "check-run",
             "app": "GitHub Actions",
@@ -30722,7 +30722,7 @@
       "importPolicy": "none",
       "imports": [],
       "importsComplete": true,
-      "checkedAt": "2026-12-03T22:19:51.413656+00:00",
+      "checkedAt": "2026-12-03T23:55:09.090291+00:00",
       "reviewDecision": null,
       "approvedHead": null,
       "approvedAt": null
@@ -31865,7 +31865,7 @@
       "base": "3067132bb51bfdbd37844425761ab0eb2a414c04",
       "mergeable": "CONFLICTING",
       "mergeState": "DIRTY",
-      "mergeabilityCheckedAt": "2026-12-03T22:19:51.413656+00:00",
+      "mergeabilityCheckedAt": "2026-12-03T23:55:09.090291+00:00",
       "headCommittedAt": "2026-11-21T17:51:57Z",
       "headHistoryComplete": true,
       "headIntroducedAt": null,
@@ -31951,7 +31951,7 @@
       "importPolicy": "none",
       "imports": [],
       "importsComplete": true,
-      "checkedAt": "2026-12-03T22:19:51.413656+00:00",
+      "checkedAt": "2026-12-03T23:55:09.090291+00:00",
       "reviewDecision": "REVIEW_REQUIRED",
       "approvedHead": null,
       "approvedAt": null
@@ -34681,8 +34681,8 @@
       "branchHead": "72266f6c6763c08ec4dca4be602f70e5141fe038",
       "base": "5f05a92e80f7e3c6eda0d627c40d477715d82247",
       "mergeable": "MERGEABLE",
-      "mergeState": "UNSTABLE",
-      "mergeabilityCheckedAt": "2026-12-03T22:19:51.413656+00:00",
+      "mergeState": "CLEAN",
+      "mergeabilityCheckedAt": "2026-12-03T23:55:09.090291+00:00",
       "headCommittedAt": "2026-12-03T22:09:56Z",
       "headHistoryComplete": true,
       "headIntroducedAt": "2026-12-03T22:11:05Z",
@@ -34970,26 +34970,11 @@
         ]
       },
       "checks": {
-        "state": "PENDING",
+        "state": "SUCCESS",
         "total": 11,
         "reportedTotal": 11,
         "complete": true,
         "contexts": [
-          {
-            "id": "CR_kwDOPqZ2hs8AAAAhrUU3Fw",
-            "name": "sty",
-            "state": "IN_PROGRESS",
-            "url": "https://github.com/hermeticbuild/rules_rs/actions/runs/47214674570/job/144640915223",
-            "kind": "check-run",
-            "app": "GitHub Actions",
-            "appSlug": "github-actions",
-            "appId": "MDM6QXBwMTUzNjg=",
-            "workflow": "Starlark types",
-            "workflowId": "W_kwDOPqZ2hs4XDqPK",
-            "runNumber": 46,
-            "runAttempt": 1,
-            "purpose": "validation"
-          },
           {
             "id": "CR_kwDOPqZ2hs8AAAAhrUU4Jg",
             "name": "Test . with Bazel 8.x on ubuntu-latest",
@@ -35006,9 +34991,24 @@
             "purpose": "validation"
           },
           {
+            "id": "CR_kwDOPqZ2hs8AAAAhrUU3Fw",
+            "name": "sty",
+            "state": "SUCCESS",
+            "url": "https://github.com/hermeticbuild/rules_rs/actions/runs/47214674570/job/144640915223",
+            "kind": "check-run",
+            "app": "GitHub Actions",
+            "appSlug": "github-actions",
+            "appId": "MDM6QXBwMTUzNjg=",
+            "workflow": "Starlark types",
+            "workflowId": "W_kwDOPqZ2hs4XDqPK",
+            "runNumber": 46,
+            "runAttempt": 1,
+            "purpose": "validation"
+          },
+          {
             "id": "CR_kwDOPqZ2hs8AAAAhrUU4lg",
             "name": "Test test with Bazel 8.x on ubuntu-latest",
-            "state": "IN_PROGRESS",
+            "state": "SUCCESS",
             "url": "https://github.com/hermeticbuild/rules_rs/actions/runs/47214674507/job/144640915606",
             "kind": "check-run",
             "app": "GitHub Actions",
@@ -35038,7 +35038,7 @@
           {
             "id": "CR_kwDOPqZ2hs8AAAAhrUU5EQ",
             "name": "Test test with Bazel 9.x on ubuntu-latest",
-            "state": "IN_PROGRESS",
+            "state": "SUCCESS",
             "url": "https://github.com/hermeticbuild/rules_rs/actions/runs/47214674507/job/144640915729",
             "kind": "check-run",
             "app": "GitHub Actions",
@@ -35068,7 +35068,7 @@
           {
             "id": "CR_kwDOPqZ2hs8AAAAhrUU4lw",
             "name": "Test test with Bazel 8.x on ubuntu-24.04-arm",
-            "state": "IN_PROGRESS",
+            "state": "SUCCESS",
             "url": "https://github.com/hermeticbuild/rules_rs/actions/runs/47214674507/job/144640915607",
             "kind": "check-run",
             "app": "GitHub Actions",
@@ -35098,7 +35098,7 @@
           {
             "id": "CR_kwDOPqZ2hs8AAAAhrUU4Mw",
             "name": "Test test with Bazel 9.x on ubuntu-24.04-arm",
-            "state": "IN_PROGRESS",
+            "state": "SUCCESS",
             "url": "https://github.com/hermeticbuild/rules_rs/actions/runs/47214674507/job/144640915507",
             "kind": "check-run",
             "app": "GitHub Actions",
@@ -35113,7 +35113,7 @@
           {
             "id": "CR_kwDOPqZ2hs8AAAAhrUU4XA",
             "name": "Test test with Bazel 9.x on windows-latest",
-            "state": "IN_PROGRESS",
+            "state": "SUCCESS",
             "url": "https://github.com/hermeticbuild/rules_rs/actions/runs/47214674507/job/144640915548",
             "kind": "check-run",
             "app": "GitHub Actions",
@@ -35128,7 +35128,7 @@
           {
             "id": "CR_kwDOPqZ2hs8AAAAhrUU2Gg",
             "name": "Test test with Bazel 9.x on windows-11-arm",
-            "state": "IN_PROGRESS",
+            "state": "SUCCESS",
             "url": "https://github.com/hermeticbuild/rules_rs/actions/runs/47214674507/job/144640914970",
             "kind": "check-run",
             "app": "GitHub Actions",
@@ -35146,7 +35146,7 @@
       "importPolicy": "none",
       "imports": [],
       "importsComplete": true,
-      "checkedAt": "2026-12-03T22:19:51.413656+00:00",
+      "checkedAt": "2026-12-03T23:55:09.090291+00:00",
       "reviewDecision": null,
       "approvedHead": null,
       "approvedAt": null
