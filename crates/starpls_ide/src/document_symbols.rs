@@ -64,46 +64,34 @@ pub(crate) fn document_symbols(db: &Database, file_id: File) -> Option<Vec<Docum
     let mut symbols = use_def_map(db, scope)
         .all_reachable_symbols()
         .filter_map(|(symbol, _declarations, bindings)| {
-            let (kind, range) = bindings
+            let (kind, range, selection_range) = bindings
                 .filter_map(|binding| binding.binding.definition())
                 .filter_map(|definition| {
                     let kind = definition.kind(db);
-                    Some(match kind {
+                    let selection_range = kind.target_range(&parsed);
+                    let (kind, range) = match kind {
                         DefinitionKind::Function(function) => {
-                            let node = function.node(&parsed);
-                            (Some(SymbolKind::Function), node.range())
+                            (Some(SymbolKind::Function), function.node(&parsed).range())
                         }
-                        DefinitionKind::Assignment(assignment) => {
-                            let target = assignment.target(&parsed);
-                            (Some(SymbolKind::Variable), target.range())
-                        }
-                        DefinitionKind::AnnotatedAssignment(assignment) => {
-                            let target = assignment.target(&parsed);
-                            (Some(SymbolKind::Variable), target.range())
-                        }
-                        DefinitionKind::AugmentedAssignment(assignment) => {
-                            let target = &assignment.node(&parsed).target;
-                            (Some(SymbolKind::Variable), target.range())
-                        }
-                        DefinitionKind::For(for_stmt) => {
-                            let target = for_stmt.target(&parsed);
-                            (Some(SymbolKind::Variable), target.range())
-                        }
+                        DefinitionKind::Assignment(_)
+                        | DefinitionKind::AnnotatedAssignment(_)
+                        | DefinitionKind::AugmentedAssignment(_)
+                        | DefinitionKind::For(_) => (Some(SymbolKind::Variable), selection_range),
                         // A load binding hides an earlier local definition from the outline.
-                        DefinitionKind::ProvidedBinding(_) => (None, kind.target_range(&parsed)),
+                        DefinitionKind::ProvidedBinding(_) => (None, selection_range),
                         _ => return None,
-                    })
+                    };
+                    Some((kind, range, selection_range))
                 })
-                .max_by_key(|(_, range)| range.start())?;
+                .max_by_key(|(_, range, _)| range.start())?;
             let kind = kind?;
-            let range = crate::util::text_range(range);
             Some(DocumentSymbol {
                 name: places.symbol(symbol).name().to_string(),
                 detail: None,
                 kind,
                 tags: None,
-                range,
-                selection_range: range,
+                range: crate::util::text_range(range),
+                selection_range: crate::util::text_range(selection_range),
                 children: None,
             })
         })
@@ -122,7 +110,7 @@ fn add_target_symbols(db: &Database, file: File, acc: &mut Vec<DocumentSymbol>) 
     let targets =
         crate::build_targets::calls(parsed.syntax(), parsed.tokens()).filter_map(|call| {
             let range = crate::util::text_range(call.range());
-            let name = crate::build_targets::names(
+            let (name, selection_range) = crate::build_targets::names(
                 call,
                 &source,
                 parsed.tokens(),
@@ -135,7 +123,7 @@ fn add_target_symbols(db: &Database, file: File, acc: &mut Vec<DocumentSymbol>) 
                 kind: SymbolKind::Variable,
                 tags: None,
                 range,
-                selection_range: range,
+                selection_range: crate::util::text_range(selection_range),
                 children: None,
             })
         });
@@ -232,7 +220,7 @@ def foo():
 "#,
             expect![[r#"
                 DocumentSymbol { name: "s", detail: None, kind: Variable, tags: None, range: 0..1, selection_range: 0..1, children: None }
-                DocumentSymbol { name: "foo", detail: None, kind: Function, tags: None, range: 11..30, selection_range: 11..30, children: None }
+                DocumentSymbol { name: "foo", detail: None, kind: Function, tags: None, range: 11..30, selection_range: 15..18, children: None }
             "#]],
         );
     }
@@ -284,8 +272,8 @@ rust_library_test(
 "#,
             expect![[r#"
                 DocumentSymbol { name: "NUMS", detail: None, kind: Variable, tags: None, range: 1..5, selection_range: 1..5, children: None }
-                DocumentSymbol { name: ":starpls_ide", detail: None, kind: Variable, tags: None, range: 19..94, selection_range: 19..94, children: None }
-                DocumentSymbol { name: ":starpls_ide_test", detail: None, kind: Variable, tags: None, range: 96..176, selection_range: 96..176, children: None }
+                DocumentSymbol { name: ":starpls_ide", detail: None, kind: Variable, tags: None, range: 19..94, selection_range: 45..56, children: None }
+                DocumentSymbol { name: ":starpls_ide_test", detail: None, kind: Variable, tags: None, range: 96..176, selection_range: 127..143, children: None }
             "#]],
         )
     }

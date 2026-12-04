@@ -7,6 +7,7 @@ use ruff_python_ast::Keyword;
 use ruff_python_ast::ModModule;
 use ruff_python_ast::Stmt;
 use ruff_text_size::Ranged;
+use ruff_text_size::TextRange;
 use starpls_syntax::source::expr_range;
 use starpls_syntax::source::string_value;
 use starpls_syntax::StringMode;
@@ -41,7 +42,7 @@ pub(crate) fn names<'a>(
     source: &'a str,
     tokens: &'a Tokens,
     string_mode: StringMode,
-) -> impl Iterator<Item = Box<str>> + 'a {
+) -> impl Iterator<Item = (Box<str>, TextRange)> + 'a {
     call.arguments.keywords.iter().filter_map(move |keyword| {
         let Keyword {
             node_index: _,
@@ -52,7 +53,7 @@ pub(crate) fn names<'a>(
         if arg.as_ref()?.as_str() != "name" {
             return None;
         }
-        let Expr::StringLiteral(_) = value else {
+        let Expr::StringLiteral(literal) = value else {
             return None;
         };
         if !starpls_syntax::supports_expr(value.into(), tokens)
@@ -60,7 +61,8 @@ pub(crate) fn names<'a>(
         {
             return None;
         }
-        string_value(&source[value.range()], string_mode).map(|(value, _)| value)
+        let (name, _) = string_value(&source[value.range()], string_mode)?;
+        Some((name, literal.as_single_part_string()?.content_range()))
     })
 }
 
@@ -96,6 +98,7 @@ if True:
                     parsed.tokens(),
                     fixture.main_file().source_mode(&analysis.db).string_mode(),
                 )
+                .map(|(name, _)| name)
                 .collect::<Vec<_>>();
                 (!names.is_empty()).then(|| (&source[call.range()], names))
             })

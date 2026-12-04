@@ -249,7 +249,7 @@ impl<'db> GotoDefinitionHandler<'db> {
                             parsed.tokens(),
                             build_file.source_mode(sema.db).string_mode(),
                         )
-                        .any(|name| *name == target)
+                        .any(|(name, _)| *name == target)
                     })
                     .map(|call| text_range(call.range()))
                     .unwrap_or_default();
