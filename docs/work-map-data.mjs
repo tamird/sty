@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-04T12:20:29.507116+00:00';
+export const reviewedAt = '2026-12-04T13:26:41.174751+00:00';
 
 export const projects = [
  {
@@ -2880,7 +2880,12 @@ export const bazelFeedback = [
     "summary": "The native checker accepts assigning attr.bool() to str and reading misspelled ctx.attr fields. Infer callback context from the declaration instead of repeating its schema.",
     "state": "open",
     "updatedAt": "2026-11-03T15:09:45Z",
-    "nextAction": "Retest the published reproduction on current Bazel before proposing follow-up feedback."
+    "nextAction": "Track Bazel\u2019s rule-implementation typing on #32369.",
+    "retest": {
+      "label": "Native queries on Bazel 10 RC and 11 rolling",
+      "summary": "Both 10.0.0rc4 and 11.0.0-pre.20261117.1 accept the Boolean attribute assigned to str and the misspelled attribute. Both reject a literal True in the same assignment and accept a string.",
+      "url": "https://app.buildbuddy.io/invocation/dc8da7e2-8634-448c-bcbb-726ec58fc119"
+    }
   },
   {
     "number": 32343,
@@ -2888,7 +2893,12 @@ export const bazelFeedback = [
     "summary": "Ordinary **kwargs wrappers hide required-argument and value-type errors. sty prototypes Unpack[KeywordArgs[callee]]; symbolic macro inherit_attrs is a different mechanism.",
     "state": "open",
     "updatedAt": "2026-11-02T19:00:52Z",
-    "nextAction": "Retest the published reproduction on current Bazel before proposing follow-up feedback."
+    "nextAction": "Track the forwarded-keyword design discussion on #32343.",
+    "retest": {
+      "label": "Native queries on Bazel 10 RC and 11 rolling",
+      "summary": "Both 10.0.0rc4 and 11.0.0-pre.20261117.1 reject list[int] and a missing required argument on the direct call. Both accept the same errors through the wrapper and accept the valid wrapped call.",
+      "url": "https://app.buildbuddy.io/invocation/dc8da7e2-8634-448c-bcbb-726ec58fc119"
+    }
   },
   {
     "number": 32311,
@@ -2932,7 +2942,12 @@ export const bazelFeedback = [
     "summary": "platforms_contrib accepts x86-64 levels v1–v4, but native annotations cannot express Literal strings and reject v5 statically.",
     "state": "open",
     "updatedAt": "2026-10-26T15:05:37Z",
-    "nextAction": "Retest the published reproduction on current Bazel before proposing follow-up feedback."
+    "nextAction": "Track finite string types on #32104.",
+    "retest": {
+      "label": "Bazel 10.0.0rc4 and 11.0.0-pre.20261117.1",
+      "summary": "Both versions report that Literal is undefined for the valid v2 and invalid v5 calls alike. With str, both values pass and an integer fails.",
+      "url": "https://app.buildbuddy.io/invocation/633d387b-6548-4289-b2db-1fb351c92cf2"
+    }
   },
   {
     "number": 32086,
@@ -2953,7 +2968,12 @@ export const bazelFeedback = [
     "summary": "list[struct] admits ctx.outputs although analysis rejects it as a provider. Provider constructors and provider instances need distinct contracts.",
     "state": "open",
     "updatedAt": "2026-10-25T22:15:49Z",
-    "nextAction": "Retest the published reproduction on current Bazel before proposing follow-up feedback."
+    "nextAction": "Track provider-instance return types on #32085.",
+    "retest": {
+      "label": "Bazel 10.0.0rc4 and 11.0.0-pre.20261117.1",
+      "summary": "Both versions accept [ctx.outputs] in static checking and reject it during rule analysis. Returning [DefaultInfo()] passes both checks.",
+      "url": "https://app.buildbuddy.io/invocation/633d387b-6548-4289-b2db-1fb351c92cf2"
+    }
   },
   {
     "number": 32059,
@@ -3000,7 +3020,12 @@ export const bazelFeedback = [
     "summary": "A recursive Json alias cannot resolve its own list/dictionary references in the native checker.",
     "state": "open",
     "updatedAt": "2026-10-23T21:48:58Z",
-    "nextAction": "Retest the published reproduction on current Bazel before proposing follow-up feedback."
+    "nextAction": "Track recursive alias resolution on #32044.",
+    "retest": {
+      "label": "Bazel 10.0.0rc4 and 11.0.0-pre.20261117.1",
+      "summary": "Both versions reject Json at both recursive references. The corresponding nonrecursive alias loads successfully.",
+      "url": "https://app.buildbuddy.io/invocation/633d387b-6548-4289-b2db-1fb351c92cf2"
+    }
   },
   {
     "number": 32024,
@@ -3753,10 +3778,22 @@ const reviewedTyWork = [
     "id": "host-buck2-type-constructors",
     "title": "Buck2 record and enum contracts",
     "state": "Native constructors verified; documentation fix awaiting review",
-    "summary": "Buck2’s pinned native probe accepts direct record/enum annotations and rejects their .type spellings, with defaults and nominal identity checked. A separate one-line Starlark library documentation fix is published on the personal review fork; Sty host constructor bindings remain separate work.",
+    "summary": "Buck2’s pinned native probe accepts direct record/enum annotations and rejects their .type spellings, with defaults and nominal identity checked. A separate one-line Starlark library documentation fix is published on the personal review fork; Sty’s staged record constructor checks the real BuildConfigField import when the prelude is available. A stale expanded cell can reverse the verdict on a caller. Enum bindings and stored mutable field types remain open.",
     "sources": [],
-    "nextAction": "Review the exact record-documentation submission. Preserve nominal constructor/default/field behavior in the separate Sty host work.",
+    "nextAction": "Review the exact record-documentation submission. Sty owns external-cell source loading and the remaining constructor cases. Qualifying the prototype Buck2 source reader awaits permission for a remote Cargo build.",
     "evidence": [
+      {
+        "label": "Staged Sty record constructors",
+        "url": "https://github.com/tamird/sty/commit/da9a62b09224cdf5f20640ea7322e219bf637ee6"
+      },
+      {
+        "label": "Real Android caller with bundled, expanded and stale sources",
+        "url": "https://app.buildbuddy.io/invocation/89a68322-0162-4723-9da1-d17fae9057e4"
+      },
+      {
+        "label": "Buck2 source artifact matches the bundled prelude",
+        "url": "https://app.buildbuddy.io/invocation/5fd82ef7-8396-4c5e-ab9b-9cbc4c44e392"
+      },
       {
         "label": "Buck2 record and field API",
         "url": "https://buck2.build/docs/api/starlark/#record"
@@ -4990,6 +5027,35 @@ const reviewedTyWork = [
 ];
 
 const standaloneProposals = [
+{
+  "id": "host-buck2-source-reader-qualification",
+  "title": "Qualify the Buck2 module source reader",
+  "group": "community",
+  "repo": "meta/buck2",
+  "state": "Remote Cargo qualification awaiting permission",
+  "summary": "Automatic approval review blocked the personal BuildBuddy Cargo build for an isolated local 11-line, two-file audit starlark module --source prototype. Source-reader qualification is pending; the record-documentation decision is separate.",
+  "sources": [],
+  "nextAction": "",
+  "evidence": [
+    {
+      "label": "Native source artifact matches Buck2’s bundled prelude; prototype not qualified",
+      "url": "https://app.buildbuddy.io/invocation/5fd82ef7-8396-4c5e-ab9b-9cbc4c44e392"
+    },
+    {
+      "label": "Real caller distinguishes bundled, expanded and stale sources",
+      "url": "https://app.buildbuddy.io/invocation/89a68322-0162-4723-9da1-d17fae9057e4"
+    }
+  ],
+  "contributorReview": {
+    "kind": "scope",
+    "status": "pending",
+    "head": "bd4020c1ee686a65241abeffff69714990aff7c2",
+    "url": "https://app.buildbuddy.io/invocation/5fd82ef7-8396-4c5e-ab9b-9cbc4c44e392",
+    "title": "Allow the personal BuildBuddy Cargo build for Buck2 source-reader qualification?",
+    "summary": "Authorize only cargo build --locked -p buck2 on the personal remote worker for the isolated local two-file prototype. Automatic approval review blocked it; no local build or public submission is requested.",
+    "body": "May I run `cargo build --locked -p buck2` on the personal BuildBuddy remote worker to qualify the Buck2 source-reader prototype?\n\nAutomatic approval review blocked this remote Cargo build. The prototype adds `audit starlark module --source` in two local files, with 11 added lines. It would let Sty read the module source that Buck2 actually uses instead of relying on a potentially stale expanded external cell. [The native source artifact matches the bundled prelude](https://app.buildbuddy.io/invocation/5fd82ef7-8396-4c5e-ab9b-9cbc4c44e392); building and exercising this source-reader prototype is still pending.\n\nThis permission covers only the two-file patch on local Buck2 base `bd4020c1ee686a65241abeffff69714990aff7c2`:\n\n- `app/buck2_cmd_audit_client/src/starlark/module.rs`\n- `app/buck2_cmd_audit_server/src/starlark/module.rs`\n\nThe isolated `git diff --binary HEAD -- <these two files>` has SHA-256 `a9d59b36f4124dac085236d494ee3f83a661f3b4ccbc81d9049ea9d1329009c9`. Other local Buck2 changes are outside this request. The prototype is local, so there is no public candidate commit link.\n\nThis is separate from the pending record-annotation documentation proposal. It requests no local build, public submission, source publication or merge."
+  }
+},
 {
   "id": "host-configured-toolchain-type",
   "title": "Discover configured toolchain type-to-implementation mapping",
