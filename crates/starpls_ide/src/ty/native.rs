@@ -1425,6 +1425,10 @@ fn declarations(
                 "        def __contains__(self, key: _starpls_types.ProviderKey) -> _starpls_builtins.bool: ..."
             )?;
         }
+        if dialect == Dialect::Bazel && class.name == "Subrule" {
+            names.insert("__call__");
+            writeln!(body, "        def __call__(self, /, *args: _starpls_unknown, **kwargs: _starpls_unknown) -> _starpls_unknown: ...")?;
+        }
         if matches!(class.name.as_str(), "rule" | "macro") {
             names.insert("__call__");
             writeln!(

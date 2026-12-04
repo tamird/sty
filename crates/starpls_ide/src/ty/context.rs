@@ -1838,7 +1838,7 @@ mod tests {
         let source = r#"def takes_file(value: File) -> None: pass
 def takes_target(value: Target) -> None: pass
 
-def implementation(context, caller_value, *, _file, _files, _tool, _target):
+def implementation(context, caller_value: str, *, _file, _files, _tool, _target) -> str:
     print(context.label)
     takes_file(_file)
     takes_target(_files[0])
@@ -1857,6 +1857,20 @@ example = subrule(
         "_target": attr.label(default = "//pkg:target"),
     },
 )
+
+def call_example(ctx):
+    example("ok").upper()
+    takes_file(example("ok"))
+    example(17)
+    example("ok", _file = None)
+
+host = rule(implementation = call_example, subrules = [example])
+
+def no_context(*, value): pass
+bad_context = subrule(implementation = no_context)
+
+def no_dep(ctx): pass
+bad_attr = subrule(implementation = no_dep, attrs = {"_dep": attr.label(default = "//:dep")})
 
 def nullable(context, *, _maybe):
     takes_file(_maybe)
@@ -1898,8 +1912,13 @@ with_target = subrule(implementation = shared, attrs = {
         assert_eq!(
             actual,
             [
+                ("invalid-argument-type", "no_context"),
+                ("invalid-argument-type", "no_dep"),
                 ("missing-attribute", "_file.label"),
                 ("missing-attribute", "context.attr"),
+                ("invalid-argument-type", "example(\"ok\")"),
+                ("invalid-argument-type", "17"),
+                ("unknown-argument", "_file = None"),
                 ("invalid-argument-type", "_maybe"),
                 ("missing-union-attribute", "_both.path"),
             ]

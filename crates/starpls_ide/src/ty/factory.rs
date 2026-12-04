@@ -1,6 +1,7 @@
 //! Native factories supply declarations to Ty after its ordinary call checking.
 
 use std::collections::btree_map::Entry;
+use std::collections::BTreeSet;
 
 use ruff_db::diagnostic::Annotation;
 use ruff_db::diagnostic::Diagnostic;
@@ -1031,7 +1032,7 @@ pub(super) fn result<'db>(
             },
         ),
         BuiltinFunction::Macro => rule(db, call, RuleKind::Macro),
-        BuiltinFunction::Subrule => subrule(db, call),
+        BuiltinFunction::Subrule => subrule(db, call, diagnostics),
         BuiltinFunction::Aspect | BuiltinFunction::ArgsMapEach => None,
         BuiltinFunction::TagClass => super::module_extension::tag_class(db, call),
         BuiltinFunction::ModuleExtension => super::module_extension::extension(db, call),
@@ -1782,7 +1783,11 @@ fn rule<'db>(db: &'db Database, call: &CheckedCall<'_, 'db>, kind: RuleKind) -> 
 #[derive(Debug, PartialEq, Eq, Hash, get_size2::GetSize)]
 struct OptionalSubrule;
 
-fn subrule<'db>(db: &'db Database, call: &CheckedCall<'_, 'db>) -> Option<Type<'db>> {
+fn subrule<'db>(
+    db: &'db Database,
+    call: &CheckedCall<'_, 'db>,
+    diagnostics: &mut Vec<Diagnostic>,
+) -> Option<Type<'db>> {
     if call.has_binding_errors() {
         return None;
     }
@@ -1795,19 +1800,153 @@ fn subrule<'db>(db: &'db Database, call: &CheckedCall<'_, 'db>) -> Option<Type<'
         site: call,
         forwarded: None,
     };
-    if !inputs.omitted_or("attrs", |_, _| {
-        call.dictionary_argument(db, "attrs").is_some_and(|attrs| {
+    let attrs = call.dictionary_argument(db, "attrs");
+    let optional = inputs.omitted_or("attrs", |_, _| {
+        attrs.as_ref().is_some_and(|attrs| {
             attrs
                 .items
                 .iter()
                 .all(|item| is_optional_descriptor(db, &environment, item.ty))
                 && extra_attributes_are_optional(db, &environment, attrs.extra_items)
         })
-    }) || !inputs.subrules_are_optional(db, &environment)
+    }) && inputs.subrules_are_optional(db, &environment);
+
+    let injected = if inputs.omitted_or("attrs", |_, _| false) {
+        Some(Vec::new())
+    } else {
+        attrs
+            .filter(|attrs| {
+                attrs.is_complete() && attrs.items.iter().all(DictionaryItem::is_required)
+            })
+            .map(|attrs| {
+                IntoIterator::into_iter(attrs.items)
+                    .map(|item| item.name)
+                    .collect()
+            })
+    };
+    let callable = if let (Some(names), CheckedArgument::Value { ty, expression }) =
+        (injected, call.argument("implementation"))
     {
+        ty.single_callable_signature(db, &environment)
+            .filter(|signature| signature.parameters().is_standard())
+            .and_then(
+                |signature| match subrule_signature(db, signature.clone(), &names) {
+                    Ok(signature) => Some(Type::function_like_callable(db, signature)),
+                    Err(message) => {
+                        let range = expression.map_or_else(|| call.call().range(), Ranged::range);
+                        let mut diagnostic = Diagnostic::new(
+                            DiagnosticId::Lint(ruff_db::diagnostic::LintName::of(
+                                "invalid-argument-type",
+                            )),
+                            Severity::Error,
+                            message,
+                        );
+                        diagnostic.annotate(Annotation::primary(
+                            Span::from(call.file().file(db)).with_range(range),
+                        ));
+                        diagnostics.push(diagnostic);
+                        None
+                    }
+                },
+            )
+    } else {
+        None
+    };
+    if callable.is_none() && !optional {
         return None;
     }
-    descriptor(db, call, "Subrule", ProvidedData::new(OptionalSubrule))
+
+    call.class_type(
+        db,
+        ProvidedClass {
+            name: Name::new("Subrule"),
+            bases: Box::from([base]),
+            class_members: callable
+                .into_iter()
+                .map(|value| (Name::new("__call__"), value))
+                .collect(),
+            instance_fields: ProvidedInstanceFields {
+                fields: Box::default(),
+                has_dynamic_fields: false,
+                implications: Box::default(),
+                data: optional.then(|| ProvidedData::new(OptionalSubrule)),
+            }
+            .into(),
+        },
+    )
+    .to_instance_approximation(db, &environment)
+}
+
+fn subrule_signature<'db>(
+    db: &'db Database,
+    signature: Signature<'db>,
+    injected: &[Name],
+) -> Result<Signature<'db>, String> {
+    let mut args = signature.parameters().iter().peekable();
+    let mut parameters = vec![Parameter::positional_only(None)];
+    let mut reserved = injected.to_vec();
+    // Bazel prepends the context, then forwards the caller's positional arguments.
+    match args.peek().map(|parameter| parameter.kind()) {
+        Some(ParameterKind::PositionalOrKeyword {
+            name,
+            default_type: _,
+        }) => {
+            if injected.contains(name) {
+                return Err(format!("Subrule implementation receives `{name}` both as its context and as an injected keyword"));
+            }
+            reserved.push(name.clone());
+            args.next();
+        }
+        Some(ParameterKind::PositionalOnly {
+            name: _,
+            default_type: _,
+        }) => {
+            args.next();
+        }
+        Some(ParameterKind::Variadic { name: _ }) => {}
+        _ => {
+            return Err(
+                "Subrule implementation must accept the positional context Bazel supplies".into(),
+            )
+        }
+    }
+    let mut unmatched: BTreeSet<_> = injected.iter().collect();
+    let mut positional = true;
+    for parameter in args {
+        match parameter.kind() {
+            ParameterKind::PositionalOrKeyword { name, default_type } => {
+                if unmatched.remove(name) {
+                    // Any more positional arguments would also fill this injected keyword.
+                    positional = false;
+                } else if positional {
+                    parameters.push(parameter.clone());
+                } else {
+                    let keyword = Parameter::keyword_only(name.clone())
+                        .with_annotated_type(parameter.annotated_type());
+                    parameters.push(match default_type {
+                        Some(default) => keyword.with_default(*default),
+                        None => keyword,
+                    });
+                }
+            }
+            ParameterKind::Variadic { .. } if !positional => {}
+            ParameterKind::KeywordOnly { name, .. } if unmatched.remove(name) => {}
+            ParameterKind::KeywordVariadic { name: _ } => {
+                unmatched.clear();
+                parameters.extend(reserved.iter().map(|name| {
+                    Parameter::implicit_keyword_only(name.clone()).with_annotated_type(Type::Never)
+                }));
+                parameters.push(parameter.clone());
+            }
+            _ => parameters.push(parameter.clone()),
+        }
+    }
+    if let Some(name) = unmatched.first() {
+        return Err(format!(
+            "Subrule implementation does not accept the injected keyword `{name}`"
+        ));
+    }
+    Ok(signature.with_parameters(Parameters::from_annotation(db, parameters)))
 }
 
 struct RuleInputs<'call, 'a, 'db> {
