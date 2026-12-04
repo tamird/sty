@@ -339,7 +339,9 @@ fn callee_binding<'db>(
             .symbol_by_name(&name.id)
             .is_some_and(|symbol| symbol.is_bound() || symbol.is_declared())
         {
-            return None;
+            return (current == scope.file_scope_id(db))
+                .then(|| binding_at_name(db, scope, name))
+                .flatten();
         }
         current = index.scope(current).parent()?;
     }
@@ -367,7 +369,7 @@ pub(super) fn loaded_function_at_call<'db>(
         return None;
     }
     let (callee, mut member) = match callee {
-        Expr::Attribute(attr) => (attr.value.as_ref(), Some(&attr.attr.id)),
+        Expr::Attribute(attr) => (attr.value.as_ref(), Some(attr.attr.id.clone())),
         other => (other, None),
     };
     let mut binding = callee_binding(db, scope, callee.as_name_expr()?)?;
@@ -412,9 +414,15 @@ pub(super) fn loaded_function_at_call<'db>(
                     {
                         return None;
                     }
-                    value = &call.arguments.find_keyword(field)?.value;
+                    value = &call.arguments.find_keyword(&field)?.value;
                 }
-                binding_at_name(db, binding.scope(db), value.as_name_expr()?)?
+                if let Expr::Attribute(attribute) = value {
+                    if member.replace(attribute.attr.id.clone()).is_some() {
+                        return None;
+                    }
+                    value = &attribute.value;
+                }
+                callee_binding(db, binding.scope(db), value.as_name_expr()?)?
             }
             _ => return None,
         };
