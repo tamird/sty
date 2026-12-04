@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-04T02:50:13.889088+00:00';
+export const reviewedAt = '2026-12-04T03:11:30.360959+00:00';
 
 export const projects = [
  {"name": "Bazel Skylib", "nextAction": "Prepare the qualified contribution for maintainer review.", "repo": "bazelbuild/bazel-skylib", "number": 641, "head": "72653c47516d08d74c05df23288b0d478b7e55d5", "draft": true, "summary": "Helper, collection, partial, provider and rule contracts.", "checks": "RBE bb64d86f: 88 root files pass with two warnings; five Gazelle files pass cleanly.", "followup": "The qualified bb64d86f workflow update is published. Public CI and review observations are recorded separately.", "dependencies": [["Skylib #643", "https://github.com/bazelbuild/bazel-skylib/pull/643"], ["Skylib #647", "https://github.com/bazelbuild/bazel-skylib/pull/647"], ["Skylib #644", "https://github.com/bazelbuild/bazel-skylib/pull/644"]], "evidence": [{"label": "bb64d86f workflow qualification", "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"}, {"label": "Published pin-only update", "url": "https://github.com/tamird/bazel-skylib/commit/72653c47516d08d74c05df23288b0d478b7e55d5"}, {"label": "Historical 14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Earlier published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -459,44 +459,95 @@ export const goals = [
 
 export const upstream = [
   {
-  "id": "typed-dict-merge-operands",
-  "ref": "review/typed-dict-merge-operands",
-  "title": "[ty] Allow merging different TypedDicts",
-  "state": "Awaiting Tamir review",
-  "source": "69802ff055d35a8c08cfd7e38e4fd08c5a89e808",
-  "summary": "Qualified Python operator-acceptance fix: allow mismatched TypedDict operands through the existing dict[str, object] fallback. Named/contextual result precision remains a separate unqualified requirement. No upstream submission has been authorized.",
-  "qualifiedBase": "f4e9e3474bfd45759336315844d68fa7aa55e2c6",
-  "qualifiedHead": "69802ff055d35a8c08cfd7e38e4fd08c5a89e808",
-  "qualifiedCommitCount": 1,
-  "qualifiedURL": "https://github.com/tamird/ruff/commit/69802ff055d35a8c08cfd7e38e4fd08c5a89e808",
-  "qualification": {
-    "summary": "Five native Bazel targets, including strict Clippy, plus rustfmt and canonical hooks pass on the exact final two-file source, with expected parent errors. The committed fixture has two new assertions; separate expanded controls cover direct/reflected/reverse operators, rejected named-result assignment, in-place and Mapping cases. This qualifies operand acceptance, not contextual result-shape inference.",
-    "evidence": [
-      {
-        "label": "Exact published operator-acceptance commit",
-        "url": "https://github.com/tamird/ruff/commit/69802ff055d35a8c08cfd7e38e4fd08c5a89e808"
-      },
-      {
-        "label": "Native targets, strict Clippy, rustfmt and canonical hooks",
-        "url": "https://app.buildbuddy.io/invocation/9d2e168b-b503-4190-9ca9-c4824f523360"
-      },
-      {
-        "label": "Direct/reflected/reverse, named assignment, in-place and Mapping controls",
-        "url": "https://app.buildbuddy.io/invocation/470cd8fe-089b-4a20-9337-3da322c0ff58"
-      }
-    ]
+    "id": "fixed-constructor-type-arguments",
+    "ref": "review/fixed-constructor-type-arguments",
+    "title": "[ty] Keep explicit constructor type arguments fixed",
+    "state": "Awaiting Tamir review",
+    "source": "5c41812e2a954664a3d2093330bc417bb1b3ee54",
+    "summary": "Qualified Python fix keeps caller-supplied constructor class arguments fixed while preserving inference for omitted arguments and independent method parameters. Module-scope free-TypeVar alias limitations are unchanged.",
+    "qualifiedBase": "559f2b762a183c5dc0fda0a5e33596cd9378f2f9",
+    "qualifiedHead": "5c41812e2a954664a3d2093330bc417bb1b3ee54",
+    "qualifiedCommitCount": 1,
+    "qualifiedURL": "https://github.com/tamird/ruff/commit/5c41812e2a954664a3d2093330bc417bb1b3ee54",
+    "qualification": {
+      "summary": "Five native targets, strict Clippy, rustfmt/mdformat and official hooks pass. The parent misses the sole new error. Alias/defaulted-constructor and independent method-parameter controls pass; the known free-TypeVar alias rejection is unchanged.",
+      "evidence": [
+        {
+          "label": "Exact native constructor fix",
+          "url": "https://github.com/tamird/ruff/commit/5c41812e2a954664a3d2093330bc417bb1b3ee54"
+        },
+        {
+          "label": "Parent fixture misses the sole expected error",
+          "url": "https://app.buildbuddy.io/invocation/ca9e813f-2b82-41e6-8e70-ecf4f99b5f74"
+        },
+        {
+          "label": "Native targets, strict Clippy, rustfmt/mdformat and official hooks",
+          "url": "https://app.buildbuddy.io/invocation/0de78a7c-d7c9-4281-a35e-130a715da1a3"
+        },
+        {
+          "label": "Aliases and defaulted constructor stages",
+          "url": "https://app.buildbuddy.io/invocation/2e48d30d-bba1-429c-861f-16d9ceeb0442"
+        },
+        {
+          "label": "Independent method-local parameters preserved",
+          "url": "https://app.buildbuddy.io/invocation/7a154b4c-4922-4600-97da-40c5a9ee8701"
+        },
+        {
+          "label": "Free-TypeVar alias limitation unchanged",
+          "url": "https://app.buildbuddy.io/invocation/b0b91e56-b3d2-4f98-a1a9-4f10763c896d"
+        }
+      ]
+    },
+    "contributorReview": {
+      "kind": "proposal",
+      "status": "pending",
+      "head": "5c41812e2a954664a3d2093330bc417bb1b3ee54",
+      "baseHead": "559f2b762a183c5dc0fda0a5e33596cd9378f2f9",
+      "url": "https://github.com/tamird/ruff/commit/5c41812e2a954664a3d2093330bc417bb1b3ee54",
+      "title": "Submit the explicit constructor type-argument fix",
+      "summary": "Approve this exact two-file Ruff fix. Explicit class arguments stay fixed; independent method inference and existing alias behavior are checked.",
+      "body": "Approve submitting [5c41812e2](https://github.com/tamird/ruff/commit/5c41812e2a954664a3d2093330bc417bb1b3ee54) to Ruff? The verified personal branch is `review/fixed-constructor-type-arguments`, based on upstream `559f2b762`. No upstream PR has been opened.\n\nInside `Box[T]`, upstream accepts `Box[T](0)` even for a caller fixing `T` to `str`. The fix stops re-inferring class variables for explicitly specialized constructors; an unspecialized `Box(...)` still infers its class arguments. The two-file change is +10/−6.\n\n[The exact parent fixture misses the expected error](https://app.buildbuddy.io/invocation/ca9e813f-2b82-41e6-8e70-ecf4f99b5f74). [Five native Bazel targets, strict Clippy and style/hooks pass](https://app.buildbuddy.io/invocation/0de78a7c-d7c9-4281-a35e-130a715da1a3), covering core/semantic/IDE units and the semantic Markdown aggregate, with rustfmt, mdformat and official hooks.\n\n[Aliases and defaulted `__new__`/`__init__` controls pass](https://app.buildbuddy.io/invocation/2e48d30d-bba1-429c-861f-16d9ceeb0442). [Independent method-local `U` remains inferable on both parent and candidate](https://app.buildbuddy.io/invocation/7a154b4c-4922-4600-97da-40c5a9ee8701). [Module-scope free-`T` alias behavior is unchanged](https://app.buildbuddy.io/invocation/b0b91e56-b3d2-4f98-a1a9-4f10763c896d): both reject bare `Alias(1)`, a pre-existing limitation.\n\nOmitted-stage and host-constructor requirements remain separate from this explicit-class-argument fix.\n"
+    }
   },
-  "contributorReview": {
-    "kind": "proposal",
-    "status": "pending",
-    "head": "69802ff055d35a8c08cfd7e38e4fd08c5a89e808",
-    "baseHead": "f4e9e3474bfd45759336315844d68fa7aa55e2c6",
-    "url": "https://github.com/tamird/ruff/commit/69802ff055d35a8c08cfd7e38e4fd08c5a89e808",
-    "title": "Submit the TypedDict merge-operand fix",
-    "summary": "Approve submitting this exact two-file operator-acceptance fix to Ruff. The existing dict[str, object] fallback is preserved; contextual shape inference remains separate.",
-    "body": "Approve submitting [69802ff05](https://github.com/tamird/ruff/commit/69802ff055d35a8c08cfd7e38e4fd08c5a89e808) to Ruff? The personal review branch is `review/typed-dict-merge-operands`, based on upstream `f4e9e3474`. Nothing has been submitted upstream.\n\nNon-mutating `|`, `__or__` and `__ror__` currently reject TypedDict operands when a shared key has different value types. The fallback overload requires a mutable dictionary, which does not accept every TypedDict. This two-file change (+14/−1) adds an open, empty TypedDict operand to that fallback, retaining its existing `dict[str, object]` result.\n\nThis proposal fixes operator acceptance. Assigning that fallback result to a named TypedDict remains rejected. Contextual and fresh-result shape inference is a separate internal prototype, with no approval proposal here. In-place `|=` and `Mapping` controls retain their restrictions.\n\n[Five Bazel targets and style checks pass](https://app.buildbuddy.io/invocation/9d2e168b-b503-4190-9ca9-c4824f523360): core, semantic and IDE units, `ty_python_semantic:mdtest`, and strict Clippy, plus rustfmt and canonical hooks on the exact final source. The two committed assertions cover mismatched `|` and direct `__ror__`; the parent has the expected errors. [Separate expanded operator controls](https://app.buildbuddy.io/invocation/470cd8fe-089b-4a20-9337-3da322c0ff58) cover direct/reflected and reversed operations, rejection of named-result assignment, `|=` and `Mapping` cases.\n"
-  }
-},
+  {
+    "id": "typed-dict-merge-operands",
+    "ref": "review/typed-dict-merge-operands",
+    "title": "[ty] Allow merging different TypedDicts",
+    "state": "Awaiting Tamir review",
+    "source": "69802ff055d35a8c08cfd7e38e4fd08c5a89e808",
+    "summary": "Qualified Python operator-acceptance fix: allow mismatched TypedDict operands through the existing dict[str, object] fallback. Named/contextual result precision remains a separate unqualified requirement. No upstream submission has been authorized.",
+    "qualifiedBase": "f4e9e3474bfd45759336315844d68fa7aa55e2c6",
+    "qualifiedHead": "69802ff055d35a8c08cfd7e38e4fd08c5a89e808",
+    "qualifiedCommitCount": 1,
+    "qualifiedURL": "https://github.com/tamird/ruff/commit/69802ff055d35a8c08cfd7e38e4fd08c5a89e808",
+    "qualification": {
+      "summary": "Five native Bazel targets, including strict Clippy, plus rustfmt and canonical hooks pass on the exact final two-file source, with expected parent errors. The committed fixture has two new assertions; separate expanded controls cover direct/reflected/reverse operators, rejected named-result assignment, in-place and Mapping cases. This qualifies operand acceptance, not contextual result-shape inference.",
+      "evidence": [
+        {
+          "label": "Exact published operator-acceptance commit",
+          "url": "https://github.com/tamird/ruff/commit/69802ff055d35a8c08cfd7e38e4fd08c5a89e808"
+        },
+        {
+          "label": "Native targets, strict Clippy, rustfmt and canonical hooks",
+          "url": "https://app.buildbuddy.io/invocation/9d2e168b-b503-4190-9ca9-c4824f523360"
+        },
+        {
+          "label": "Direct/reflected/reverse, named assignment, in-place and Mapping controls",
+          "url": "https://app.buildbuddy.io/invocation/470cd8fe-089b-4a20-9337-3da322c0ff58"
+        }
+      ]
+    },
+    "contributorReview": {
+      "kind": "proposal",
+      "status": "pending",
+      "head": "69802ff055d35a8c08cfd7e38e4fd08c5a89e808",
+      "baseHead": "f4e9e3474bfd45759336315844d68fa7aa55e2c6",
+      "url": "https://github.com/tamird/ruff/commit/69802ff055d35a8c08cfd7e38e4fd08c5a89e808",
+      "title": "Submit the TypedDict merge-operand fix",
+      "summary": "Approve submitting this exact two-file operator-acceptance fix to Ruff. The existing dict[str, object] fallback is preserved; contextual shape inference remains separate.",
+      "body": "Approve submitting [69802ff05](https://github.com/tamird/ruff/commit/69802ff055d35a8c08cfd7e38e4fd08c5a89e808) to Ruff? The personal review branch is `review/typed-dict-merge-operands`, based on upstream `f4e9e3474`. Nothing has been submitted upstream.\n\nNon-mutating `|`, `__or__` and `__ror__` currently reject TypedDict operands when a shared key has different value types. The fallback overload requires a mutable dictionary, which does not accept every TypedDict. This two-file change (+14/−1) adds an open, empty TypedDict operand to that fallback, retaining its existing `dict[str, object]` result.\n\nThis proposal fixes operator acceptance. Assigning that fallback result to a named TypedDict remains rejected. Contextual and fresh-result shape inference is a separate internal prototype, with no approval proposal here. In-place `|=` and `Mapping` controls retain their restrictions.\n\n[Five Bazel targets and style checks pass](https://app.buildbuddy.io/invocation/9d2e168b-b503-4190-9ca9-c4824f523360): core, semantic and IDE units, `ty_python_semantic:mdtest`, and strict Clippy, plus rustfmt and canonical hooks on the exact final source. The two committed assertions cover mismatched `|` and direct `__ror__`; the parent has the expected errors. [Separate expanded operator controls](https://app.buildbuddy.io/invocation/470cd8fe-089b-4a20-9337-3da322c0ff58) cover direct/reflected and reversed operations, rejection of named-result assignment, `|=` and `Mapping` cases.\n"
+    }
+  },
   {
     "id": "sequence-literal-overlap",
     "ref": "review/sequence-literal-overlap",
@@ -2580,8 +2631,8 @@ const reviewedTyWork = [
   {
     "id": "ty-constructor-class-arguments",
     "title": "Keep explicit constructor type arguments fixed",
-    "state": "Python bugfix candidate",
-    "summary": "Infer omitted class parameters during construction while preserving parameters explicitly supplied by the caller. Source reviewed at dfe98a7d; extraction and runtime qualification remain incomplete.",
+    "state": "Explicit class-argument fix qualified; broader stages remain separate",
+    "summary": "Published 5c41812e fixes re-inference of explicitly supplied constructor class variables. Aliases, defaulted __new__/__init__ and independent method-local parameters are checked. Omitted-stage and host requirements remain distinct.",
     "sources": [
       {
         "commit": "dfe98a7daef8d3e8076f20e55ece2f4a98769331",
@@ -2591,11 +2642,15 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Compare C(...) with C[int](...) on upstream; cover both __new__ and __init__, receiver overrides and omitted constructor stages.",
+    "nextAction": "Keep omitted-stage and host-constructor work separate from the qualified explicit-class-argument submission.",
     "evidence": [
       {
         "label": "Reviewed implementation",
         "url": "https://github.com/tamird/ruff/blob/dfe98a7daef8d3e8076f20e55ece2f4a98769331/crates/ty_python_semantic/src/types/call/bind/constructor.rs#L52"
+      },
+      {
+        "label": "Qualified explicit class-argument fix",
+        "url": "https://github.com/tamird/ruff/commit/5c41812e2a954664a3d2093330bc417bb1b3ee54"
       }
     ]
   },
@@ -2733,8 +2788,8 @@ const reviewedTyWork = [
   {
     "id": "ty-known-generic-subclass",
     "title": "Specialize known generic subclasses before checking them",
-    "state": "Python bugfix candidate",
-    "summary": "Apply default specialization when checking subclasses of known generic classes. Source reviewed at dfe98a7d; extraction and runtime qualification remain incomplete.",
+    "state": "Python identity failure reproduced; subclass assessment pending",
+    "summary": "After 9e8bb365, LiteralString text and Sequence[object] seq still infer text is seq as Literal[False], even for the same runtime string. Sequence[Literal[\"a\"]] is also affected. Comparing runtime str instance disjointness restores bool while keeping text is number false for int; string-subclass assessment remains pending.",
     "sources": [
       {
         "commit": "dfe98a7daef8d3e8076f20e55ece2f4a98769331",
@@ -2744,11 +2799,19 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Produce a minimal Python regression on upstream and verify recursive subtype checks.",
+    "nextAction": "Assess string-subclass behavior before qualifying a separate proposal; keep the concrete 9e8bb365 literal-value fix distinct.",
     "evidence": [
       {
         "label": "Reviewed implementation",
         "url": "https://github.com/tamird/ruff/blob/dfe98a7daef8d3e8076f20e55ece2f4a98769331/crates/ty_python_semantic/src/types/class/known.rs#L1518"
+      },
+      {
+        "label": "Paired identity comparison and int negative control",
+        "url": "https://app.buildbuddy.io/invocation/63bc7c6e-a7d4-4480-9d46-5beab3ca54c3"
+      },
+      {
+        "label": "Existing full semantic Markdown run",
+        "url": "https://app.buildbuddy.io/invocation/c2c9d94c-4506-4853-a764-a16b832deaac"
       }
     ]
   },
@@ -2777,10 +2840,10 @@ const reviewedTyWork = [
   {
     "id": "host-buck2-source-modes",
     "title": "Buck2 file modes and builtin scopes",
-    "state": "CLI source/data modes qualified; builtin scopes remain separate",
-    "summary": "The qualified CLI review candidate selects Buck2 loading separately from Bazel initialization. Editor integration is outside this candidate. Builtin contracts remain a distinct boundary: native JSON exports preserve rule/attribute signatures but omit AnalysisContext and cmd_args members that appear in Markdown; structured DocModule data exists before rendering.",
+    "state": "CLI package builtins qualified on review branch",
+    "summary": "Review-only d3984734 adds glob/oncall signatures atop the qualified loader. The real no_prelude hello_world BUCK goes from three errors to zero, with two dependencies discovered; six malformed calls are rejected and a valid .bzl macro is clean. Ten repository targets pass, and Standard lacks both names. Sty checks signatures, not evaluator invocation phase. BXL and LSP remain outside this scope.",
     "sources": [],
-    "nextAction": "Keep builtin catalog/member contracts separate from the qualified CLI loader and its unsupported editor/configured-parent-relative cases.",
+    "nextAction": "Finish source review/integration of the CLI candidate; keep evaluator-phase, BXL and editor behavior separate.",
     "evidence": [
       {
         "label": "Current dialect and annotation-mode owner",
@@ -2801,6 +2864,22 @@ const reviewedTyWork = [
       {
         "label": "Qualified CLI source/data controls; editor support not claimed",
         "url": "https://app.buildbuddy.io/invocation/42a413bb-c49d-45d0-9877-d80c7b36835b"
+      },
+      {
+        "label": "Exact package-builtin review commit; not main",
+        "url": "https://github.com/tamird/sty/commit/d3984734f9a1f72578d35ae956134912f83b5c97"
+      },
+      {
+        "label": "Real BUCK zero errors, dependencies and malformed-call controls",
+        "url": "https://app.buildbuddy.io/invocation/e6511973-a063-4b19-bb25-701183fcbebc"
+      },
+      {
+        "label": "Ten repository test targets pass",
+        "url": "https://app.buildbuddy.io/invocation/80ca3ad0-2410-4d54-9d01-9525a42a917d"
+      },
+      {
+        "label": "Standard dialect excludes glob and oncall",
+        "url": "https://app.buildbuddy.io/invocation/21b7f1d2-aef7-4fb1-a97b-0bd578de3196"
       }
     ]
   },
@@ -2808,9 +2887,9 @@ const reviewedTyWork = [
     "id": "host-buck2-loads",
     "title": "Buck2 cell and data-module loading",
     "state": "Qualified CLI review candidate; not on main",
-    "summary": "Review-only Sty 1e84a805 passes ten repository test targets plus native/CLI controls for active packages, cell aliases, canonical cross-cell rejection, JSON edits/retargeting, typed TOML and one diagnostic per error. Both no-prelude imports are verified. Three BUCK diagnostics remain: oncall and two glob calls. The candidate is CLI-only and does not support configured parent-relative imports.",
+    "summary": "Review-only Sty 1e84a805 passes ten repository test targets plus native/CLI controls for active packages, cell aliases, canonical cross-cell rejection, JSON edits/retargeting, typed TOML and one diagnostic per error. Both no-prelude imports are verified. The follow-up d3984734 package-builtin review clears the three no_prelude BUCK diagnostics. The candidate is CLI-only and does not support configured parent-relative imports.",
     "sources": [],
-    "nextAction": "Finish source review/integration of the qualified CLI candidate, then address remaining builtin diagnostics.",
+    "nextAction": "Finish review/integration of the qualified loader and package-builtin follow-up; retain the CLI-only and parent-relative limits.",
     "evidence": [
       {
         "label": "Existing module-loader interface",
@@ -2851,6 +2930,10 @@ const reviewedTyWork = [
       {
         "label": "Native/CLI cell, data, edit and malformed-input controls",
         "url": "https://app.buildbuddy.io/invocation/42a413bb-c49d-45d0-9877-d80c7b36835b"
+      },
+      {
+        "label": "Qualified package-builtin follow-up clears the three diagnostics",
+        "url": "https://app.buildbuddy.io/invocation/e6511973-a063-4b19-bb25-701183fcbebc"
       }
     ]
   },
