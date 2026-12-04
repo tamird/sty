@@ -193,14 +193,14 @@ export const projects = [
  },
  {
   "name": "hermetic-llvm",
-  "nextAction": "Establish that the glibc input supplies an iterable of Files. Checking for direct_headers with getattr eliminated the missing-field errors but left its type as object, which Sty correctly rejects in the loop.",
+  "nextAction": "Qualify the staged checker and header check across the full LLVM workflow. The released Skylib analysis-test API still accounts for 25 errors in the rules_cc example.",
   "repo": "hermeticbuild/hermetic-llvm",
   "number": 835,
   "head": "a81a02d0b3dd5b1d7c28c1ba66cb6760104ece0a",
   "draft": true,
   "summary": "Public draft a81a02d still fails its Sty check. On staged LLVM 484ccfe, Sty resolves sh_binary from the installed rules and rejects an integer in srcs.",
   "checks": "Public a81a02d: 46 successful checks and one failing Sty job (3 released-root, 31 example, 58 proposed-root errors). These results belong to the PR’s original checker pin. Separately, staged 1a621a7 on Sty 89a5b1f passes both root strict selections; its released example has 33 errors. All eight workflow selections ran, including five advisory-only example steps.",
-  "followup": "Sty 321c4b0 checks which rule Bazel actually exports when the installed module falls back from native.sh_binary. The example audit went from 56 errors and 870 warnings to 54 and 817. All 25 revised diagnostics were at previously flagged sites: 21 concern the sh_test rule passed to exec_test and four concern select() branches with empty and populated lists. The select experiments are held. Changing ty’s dictionary inference rejected a previously accepted Python write; a list overload still inferred Unknown; consumer annotations added an error when two valid selectors were added. On current Sty main plus both staged fixes (f0f50ef), the example’s CI options give 27 errors: 25 in the coverage test using released Skylib and two on the glibc header access. In the controlled Skylib comparison, #641 removed all 25 coverage errors. The glibc target supplies 2,855 direct headers, but a caller can supply a compilation context without that field.",
+  "followup": "Sty 321c4b0 checks which rule Bazel actually exports when the installed module falls back from native.sh_binary. The example audit went from 56 errors and 870 warnings to 54 and 817. All 25 revised diagnostics were at previously flagged sites: 21 concern the sh_test rule passed to exec_test and four concern select() branches with empty and populated lists. The select experiments are held. Changing ty’s dictionary inference rejected a previously accepted Python write; a list overload still inferred Unknown; consumer annotations added an error when two valid selectors were added. On current Sty main plus both staged fixes (f0f50ef), the example’s CI options give 27 errors: 25 in the coverage test using released Skylib and two on the glibc header access. In the controlled Skylib comparison, #641 removed all 25 coverage errors. LLVM f1def97 checks the header sequence and each File before reading its owner. The native glibc test passes. The example has 25 errors and 795 warnings with released Skylib (20 files), or zero errors and 754 warnings with #641 and its release-only stubs removed (15 files).",
   "dependencies": [
     [
       "Skylib #641",
@@ -212,6 +212,18 @@ export const projects = [
     ]
   ],
   "evidence": [
+    {
+      "label": "Staged glibc header check",
+      "url": "https://github.com/tamird/hermetic-llvm/commit/f1def9733632290b4f18cdf7d2e5bb30fc36ad03"
+    },
+    {
+      "label": "Released Skylib and the native glibc test",
+      "url": "https://app.buildbuddy.io/invocation/b433182c-85c5-4d40-9219-11f3bcbf7f59"
+    },
+    {
+      "label": "Staged LLVM example with proposed Skylib",
+      "url": "https://app.buildbuddy.io/invocation/01d16171-a646-42e9-a0ad-325658d1de59"
+    },
     {
       "label": "Checking header presence leaves the iterable type unknown",
       "url": "https://app.buildbuddy.io/invocation/1ef1c1dd-7a4b-4dea-936a-12933c4dc181"
