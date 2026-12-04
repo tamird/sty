@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-04T11:48:00.974035+00:00';
+export const reviewedAt = '2026-12-04T12:20:29.507116+00:00';
 
 export const projects = [
  {
@@ -423,96 +423,108 @@ export const projects = [
    ]
  },
  {
-  "name": "apple_support",
-  "nextAction": "Check selected lipo producer source when consumer analysis fails; obtain the toolchain type-to-implementation mapping within each execution group.",
-  "repo": "bazelbuild/apple_support",
-  "number": 668,
-  "head": "7173262d16db41fe32577f6add2d1826541e7768",
-  "draft": true,
-  "summary": "Public #668 remains a conflicting draft. Native probes distinguish selected internal/external lipo producers, but a bad production Darwin consumer aborts before an aspect can emit its context; selected-producer source checking remains necessary.",
-  "checks": "Personal dd19fbb on upstream cccfb739 and Sty 89a5b1f checks 44 strict files with the same two lipo non-static-type errors; advisory covers all 63 requested roots and 73 total files. This staging qualification is separate from public #668’s original workflow results.",
-  "followup": "The published checker accepts external registrations exposing LipoInfo or integer 42 at the same label; its companion rejects a wrong in-repo producer return. The investigation can now prove direct external producer results once the graph is prepared. Connecting that proof to the actually selected implementation remains unresolved; the toolchain type declares no provider-field schema and the label-keyed protocol prototype cannot establish arbitrary external selection. Native Bazel probes establish configured selection and distinguish the same exec-group case; connecting those facts to Sty’s lookup remains separate work. Personal staging dd19fbb preserves upstream cccfb739’s removal of the legacy Apple toolchain and moves its annotations into setup.bzl. It is published only on prep/current-apple-contracts; #668 remains at 7173262 and no amendment approval is requested. Native selected labels plus query ruleClassInfo.originKey distinguish same-named internal and external rules, including canonical renamed @@sty_tools+//:other.bzl. A generic wildcard aspect emits contexts for absent/good/bad Linux configurations. On the real Darwin split with the production rule and a small binary, good registration emits context; external lipo_info=42 aborts base analysis at lib/lipo.bzl:68 before the aspect reports. --allow_analysis_failures still yields no context artifact. cquery transitions name explicit execution groups, but omit which toolchain type each implementation satisfies within one group: swapping registrations changes native assignments while leaving text edges and configuredRuleInput label/checksum pairs identical. No #668 amendment is qualified.",
-  "dependencies": [
-    [
-      "Skylib #641",
-      "https://github.com/bazelbuild/bazel-skylib/pull/641"
-    ],
-    [
-      "rules_cc #940",
-      "https://github.com/bazelbuild/rules_cc/pull/940"
-    ]
-  ],
-  "evidence": [
-    {
-      "label": "Latest upstream/rules_cc 0.2.29 strict and advisory probe",
-      "url": "https://app.buildbuddy.io/invocation/dec13dd4-1f22-4704-932a-adf0063a3b91"
-    },
-    {
-      "label": "Same strict failures on the published PR/checker",
-      "url": "https://app.buildbuddy.io/invocation/89973035-2b94-4667-af79-81cb12470e46"
-    },
-    {
-      "label": "Registration negative control: LipoInfo versus integer42",
-      "url": "https://app.buildbuddy.io/invocation/92069c12-427e-4c79-a875-531b8e0ff9aa"
-    },
-    {
-      "label": "Prepared external producer graph exposes typed callback results",
-      "url": "https://app.buildbuddy.io/invocation/75ae0fe8-b451-472f-a5a0-c31d90389ebc"
-    },
-    {
-      "label": "Label-keyed structural opt-in: prototype only",
-      "url": "https://app.buildbuddy.io/invocation/d8fbe8b9-1ebe-4fc1-bbf9-5f47385fbaff"
-    },
-    {
-      "label": "Historical bb64d86f candidate: unchanged strict failures",
-      "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"
-    },
-    {
-      "label": "Published PR head",
-      "url": "https://github.com/tamird/apple_support/commit/7173262d16db41fe32577f6add2d1826541e7768"
-    },
-    {
-      "label": "Native configured toolchain selection",
-      "url": "https://app.buildbuddy.io/invocation/6587a04d-03a8-4203-9fec-42196fc26952"
-    },
-    {
-      "label": "Native selection with same exec-group disambiguation",
-      "url": "https://app.buildbuddy.io/invocation/46caa74d-27c7-4490-9087-6f21d63e987c"
-    },
-    {
-      "label": "Personal staging preserves upstream toolchain removal; not PR head",
-      "url": "https://github.com/tamird/apple_support/commit/dd19fbbfa75d80643da5cc839daa64b49fdc9f95"
-    },
-    {
-      "label": "Current staging: 44 strict files, same two lipo errors",
-      "url": "https://app.buildbuddy.io/invocation/9a08c32e-8fb0-4826-aeff-ee0a51a3899b"
-    },
-    {
-      "label": "Native selected label and originKey distinguish internal/external rules",
-      "url": "https://app.buildbuddy.io/invocation/326d4091-565c-40e8-aaba-5a8ef0391818"
-    },
-    {
-      "label": "Generic wildcard aspect on absent/good/bad Linux configurations",
-      "url": "https://app.buildbuddy.io/invocation/cac7a3b9-10b4-4d7c-a4a3-d5bf6df38f5b"
-    },
-    {
-      "label": "Production Darwin split: good context, bad producer aborts before aspect",
-      "url": "https://app.buildbuddy.io/invocation/2ddacba4-dc60-4754-a320-0347ed9927f4"
-    },
-    {
-      "label": "Allowing analysis failures still produces no context artifact",
-      "url": "https://app.buildbuddy.io/invocation/50ef8d1a-3846-46b7-ad2c-721ee6e2bd91"
-    },
-    {
-      "label": "Within-group registration swap: same cquery edges, opposite native assignments",
-      "url": "https://app.buildbuddy.io/invocation/d3180dea-d36b-4b51-bb16-82f322c9f44f"
-    },
-    {
-      "label": "Standalone Bazel 9.3.3 configured-toolchain mapping reproduction",
-      "url": "https://app.buildbuddy.io/invocation/a6c65c28-15ec-4553-9381-48c52dccc9e8"
-    }
-  ]
-},
+   "name": "apple_support",
+   "nextAction": "Associate the selected producer with the configured consumer and execution group, then check its source when consumer analysis fails.",
+   "repo": "bazelbuild/apple_support",
+   "number": 668,
+   "head": "7173262d16db41fe32577f6add2d1826541e7768",
+   "draft": true,
+   "summary": "Public #668 remains a conflicting draft. Native probes distinguish selected internal/external lipo producers, but a bad production Darwin consumer aborts before an aspect can emit its context; selected-producer source checking remains necessary.",
+   "checks": "Personal dd19fbb on upstream cccfb739 and Sty 89a5b1f checks 44 strict files with the same two lipo non-static-type errors; advisory covers all 63 requested roots and 73 total files. This staging qualification is separate from public #668’s original workflow results.",
+   "followup": "The published checker accepts external registrations exposing LipoInfo or integer 42 at the same label; its companion rejects a wrong in-repo producer return. The investigation can now prove direct external producer results once the graph is prepared. Connecting that proof to the actually selected implementation remains unresolved; the toolchain type declares no provider-field schema and the label-keyed protocol prototype cannot establish arbitrary external selection. Native Bazel probes establish configured selection and distinguish the same exec-group case; connecting those facts to Sty’s lookup remains separate work. Personal staging dd19fbb preserves upstream cccfb739’s removal of the legacy Apple toolchain and moves its annotations into setup.bzl. It is published only on prep/current-apple-contracts; #668 remains at 7173262 and no amendment approval is requested. Native selected labels plus query ruleClassInfo.originKey distinguish same-named internal and external rules, including canonical renamed @@sty_tools+//:other.bzl. A generic wildcard aspect emits contexts for absent/good/bad Linux configurations. On the real Darwin split with the production rule and a small binary, good registration emits context; external lipo_info=42 aborts base analysis at lib/lipo.bzl:68 before the aspect reports. --allow_analysis_failures still yields no context artifact. The original Bazel 9.3.3 cquery fixture omits the within-group type association: registration swaps change native assignments while text edges and configuredRuleInput label/checksum pairs stay identical. Additional Bazel 9.3.0 probes show --toolchain_resolution_debug supplies the correct mappings under failed analysis. A single fastbuild/opt build selects opposite assignments on identical platforms, but selected-platform messages omit the consumer label, configuration checksum and execution-group name. The remaining discovery question asks for a structured result keyed by those identities. Closed Bazel #6015 concerns provider validation, a separate dependency; obtaining selections alone does not declare the lipo field contract. No #668 amendment is qualified.",
+   "dependencies": [
+     [
+       "Skylib #641",
+       "https://github.com/bazelbuild/bazel-skylib/pull/641"
+     ],
+     [
+       "rules_cc #940",
+       "https://github.com/bazelbuild/rules_cc/pull/940"
+     ]
+   ],
+   "evidence": [
+     {
+       "label": "Latest upstream/rules_cc 0.2.29 strict and advisory probe",
+       "url": "https://app.buildbuddy.io/invocation/dec13dd4-1f22-4704-932a-adf0063a3b91"
+     },
+     {
+       "label": "Same strict failures on the published PR/checker",
+       "url": "https://app.buildbuddy.io/invocation/89973035-2b94-4667-af79-81cb12470e46"
+     },
+     {
+       "label": "Registration negative control: LipoInfo versus integer42",
+       "url": "https://app.buildbuddy.io/invocation/92069c12-427e-4c79-a875-531b8e0ff9aa"
+     },
+     {
+       "label": "Prepared external producer graph exposes typed callback results",
+       "url": "https://app.buildbuddy.io/invocation/75ae0fe8-b451-472f-a5a0-c31d90389ebc"
+     },
+     {
+       "label": "Label-keyed structural opt-in: prototype only",
+       "url": "https://app.buildbuddy.io/invocation/d8fbe8b9-1ebe-4fc1-bbf9-5f47385fbaff"
+     },
+     {
+       "label": "Historical bb64d86f candidate: unchanged strict failures",
+       "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"
+     },
+     {
+       "label": "Published PR head",
+       "url": "https://github.com/tamird/apple_support/commit/7173262d16db41fe32577f6add2d1826541e7768"
+     },
+     {
+       "label": "Native configured toolchain selection",
+       "url": "https://app.buildbuddy.io/invocation/6587a04d-03a8-4203-9fec-42196fc26952"
+     },
+     {
+       "label": "Native selection with same exec-group disambiguation",
+       "url": "https://app.buildbuddy.io/invocation/46caa74d-27c7-4490-9087-6f21d63e987c"
+     },
+     {
+       "label": "Personal staging preserves upstream toolchain removal; not PR head",
+       "url": "https://github.com/tamird/apple_support/commit/dd19fbbfa75d80643da5cc839daa64b49fdc9f95"
+     },
+     {
+       "label": "Current staging: 44 strict files, same two lipo errors",
+       "url": "https://app.buildbuddy.io/invocation/9a08c32e-8fb0-4826-aeff-ee0a51a3899b"
+     },
+     {
+       "label": "Native selected label and originKey distinguish internal/external rules",
+       "url": "https://app.buildbuddy.io/invocation/326d4091-565c-40e8-aaba-5a8ef0391818"
+     },
+     {
+       "label": "Generic wildcard aspect on absent/good/bad Linux configurations",
+       "url": "https://app.buildbuddy.io/invocation/cac7a3b9-10b4-4d7c-a4a3-d5bf6df38f5b"
+     },
+     {
+       "label": "Production Darwin split: good context, bad producer aborts before aspect",
+       "url": "https://app.buildbuddy.io/invocation/2ddacba4-dc60-4754-a320-0347ed9927f4"
+     },
+     {
+       "label": "Allowing analysis failures still produces no context artifact",
+       "url": "https://app.buildbuddy.io/invocation/50ef8d1a-3846-46b7-ad2c-721ee6e2bd91"
+     },
+     {
+       "label": "Within-group registration swap: same cquery edges, opposite native assignments",
+       "url": "https://app.buildbuddy.io/invocation/d3180dea-d36b-4b51-bb16-82f322c9f44f"
+     },
+     {
+       "label": "Standalone Bazel 9.3.3 configured-toolchain mapping reproduction",
+       "url": "https://app.buildbuddy.io/invocation/a6c65c28-15ec-4553-9381-48c52dccc9e8"
+     },
+     {
+       "label": "Bazel 9.3.0 debug mappings match failed-analysis native values",
+       "url": "https://app.buildbuddy.io/invocation/25229dd7-550d-409b-8c16-b4d0b0fea550"
+     },
+     {
+       "label": "Bazel 9.3.0 same-consumer fastbuild/opt mapping identity gap",
+       "url": "https://app.buildbuddy.io/invocation/8fb3ee37-8f95-479e-8b5c-721332454f80"
+     },
+     {
+       "label": "Closed provider-validation request; separate from selection discovery",
+       "url": "https://github.com/bazelbuild/bazel/issues/6015"
+     }
+   ]
+ },
  {
   "name": "with_cfg.bzl",
   "nextAction": "Review the replacement three-commit settings amendment on the corrected checker before updating #269.",
@@ -4984,9 +4996,9 @@ const standaloneProposals = [
   "group": "bazel",
   "repo": "bazelbuild/bazel",
   "state": "Qualified issue draft awaiting approval",
-  "summary": "cquery names explicit execution groups but does not associate the selected implementations with toolchain types within a group. Swapping registrations yields opposite native assignments with identical transition edges and configuredRuleInput label/checksum pairs.",
+  "summary": "Toolchain debug output supplies the correct mapping under failed analysis on Bazel 9.3.0. Its selected-platform messages omit consumer label, configuration checksum and execution-group name; cquery’s structured inputs still lack the type association.",
   "sources": [],
-  "nextAction": "Review the exact cquery mapping question before filing it on Bazel.",
+  "nextAction": "Review the revised structured-interface question, including the working debug output and its missing configured-consumer identity.",
   "evidence": [
     {
       "label": "Standalone Bazel 9.3.3 fixture and commands",
@@ -5003,15 +5015,23 @@ const standaloneProposals = [
     {
       "label": "Related label-visibility issue; different missing information",
       "url": "https://github.com/bazelbuild/bazel/issues/19058"
+    },
+    {
+      "label": "Bazel 9.3.0 debug output matches both native registration swaps",
+      "url": "https://app.buildbuddy.io/invocation/25229dd7-550d-409b-8c16-b4d0b0fea550"
+    },
+    {
+      "label": "Bazel 9.3.0 fastbuild/opt mappings omit consumer/configuration/group identity",
+      "url": "https://app.buildbuddy.io/invocation/8fb3ee37-8f95-479e-8b5c-721332454f80"
     }
   ],
   "contributorReview": {
     "kind": "issue",
     "status": "pending",
     "url": "https://github.com/bazelbuild/bazel/issues/new",
-    "title": "Expose the toolchain type for configured toolchain dependencies in cquery",
-    "summary": "Approve filing the exact supported-discovery question with its standalone Bazel 9.3.3 reproduction. This does not approve an Apple amendment or source promotion.",
-    "body": "Can cquery expose which toolchain type each selected implementation satisfies for a configured consumer and execution group? [Sty](https://github.com/tamird/sty) needs that mapping to check `ctx.toolchains[type]` when the consumer fails analysis. An aspect can inspect a successful consumer; a failing consumer can produce no aspect report.\n\nOn Bazel 9.3.3, I registered two toolchain types (`:a` and `:b`) and two implementations (`:one` and `:two`) in the default execution group. The rule printed the two selected markers via `fail()`. I swapped the implementations in the registrations, leaving both registered labels and all command flags fixed. Native analysis changed from `(one, two)` to `(two, one)`. With `--allow_analysis_failures --transitions=lite`, `--output=transitions` still showed the same two `[toolchain dependency]` edges. `--output=jsonproto` also returned identical `configuredRuleInput` labels and configuration checksums. [The standalone fixture and commands](https://app.buildbuddy.io/invocation/a6c65c28-15ec-4553-9381-48c52dccc9e8) reproduce this.\n\nNamed execution groups appear in the transitions text. The missing piece here is the type-to-implementation mapping within a group. [#19058](https://github.com/bazelbuild/bazel/issues/19058) discusses which labels appear in `ruleInputs`; both implementations already appear in this example.\n\nPrepared with Codex."
+    "title": "Expose configured-consumer toolchain selections through a structured interface",
+    "summary": "Approve filing the revised question. Debug output already supplies selections; the request is structured configured-consumer and execution-group identity, not a claim that selection data is unavailable.",
+    "body": "Is there a structured interface for the selected toolchain type-to-implementation mapping, keyed by configured consumer and execution group, including when analysis fails? [Sty](https://github.com/tamird/sty) needs it to check `ctx.toolchains[type]` without requiring the consumer to analyze successfully.\n\n`--toolchain_resolution_debug` does provide the mapping: on Bazel 9.3.0, two opposite registration swaps matched the native selected values even under failed analysis ([reproduction](https://app.buildbuddy.io/invocation/25229dd7-550d-409b-8c16-b4d0b0fea550)). In one `--keep_going` build, the same consumer under fastbuild and opt selected opposite assignments on identical target and execution platforms. Both selected-platform messages gave the correct mappings, but omitted the consumer label, configuration checksum and execution-group name ([reproduction](https://app.buildbuddy.io/invocation/8fb3ee37-8f95-479e-8b5c-721332454f80)).\n\nThe [original Bazel 9.3.3 fixture](https://app.buildbuddy.io/invocation/a6c65c28-15ec-4553-9381-48c52dccc9e8) registers two types and two implementations in the default group, then swaps the implementations while keeping registered labels and command flags fixed. The native assignments change, but `cquery --allow_analysis_failures --output=transitions --transitions=lite` and jsonproto's `configuredRuleInput` label/checksum pairs stay identical. Named execution groups do appear in transitions text; the missing association is the type within each group.\n\nAn aspect can inspect a successful consumer, but a failing consumer can emit no aspect report. Can a structured query expose the selected mapping together with the configured-consumer and execution-group identity? [#19058](https://github.com/bazelbuild/bazel/issues/19058) concerns which labels appear in `ruleInputs`; both implementations already appear here.\n\nPrepared with Codex."
   }
 },
 {
