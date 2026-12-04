@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-04T07:09:35.115046+00:00';
+export const reviewedAt = '2026-12-04T07:34:14.590608+00:00';
 
 export const projects = [
  {
@@ -241,7 +241,7 @@ export const projects = [
       "url": "https://app.buildbuddy.io/invocation/dd978d27-6ff9-436d-8925-6e9e5afc8737"
     },
     {
-      "label": "Current proposed-dependency example: six remaining header_order errors",
+      "label": "Historical proposed-dependency example: six remaining header_order errors",
       "url": "https://app.buildbuddy.io/invocation/cf2b9285-1a71-4b0d-9892-9597a057de73"
     },
     {
@@ -311,64 +311,72 @@ export const projects = [
   ]
 },
  {
-  "name": "apple_support",
-  "nextAction": "Connect the proven direct producer facts to the implementation selected for each lookup, retaining the optional guard.",
-  "repo": "bazelbuild/apple_support",
-  "number": 668,
-  "head": "7173262d16db41fe32577f6add2d1826541e7768",
-  "draft": true,
-  "summary": "Direct-registration producer proof is established; selected-implementation checking remains open. A label-keyed structural-protocol opt-in is a prototype, not a guarantee for arbitrary selected external producers.",
-  "checks": "Against upstream 62f706f with rules_cc 0.2.29, the latest probe has two non-static-type errors across 46 strict files; advisory covers 66/66 roots and 76 checked files. The published PR’s older checker has the same two strict errors.",
-  "followup": "The published checker accepts external registrations exposing LipoInfo or integer 42 at the same label; its companion rejects a wrong in-repo producer return. The investigation can now prove direct external producer results once the graph is prepared. Connecting that proof to the actually selected implementation remains unresolved; the toolchain type declares no provider-field schema and the label-keyed protocol prototype cannot establish arbitrary external selection. Native Bazel probes establish configured selection and distinguish the same exec-group case; connecting those facts to Sty’s lookup remains separate work.",
-  "dependencies": [
-    [
-      "Skylib #641",
-      "https://github.com/bazelbuild/bazel-skylib/pull/641"
-    ],
-    [
-      "rules_cc #940",
-      "https://github.com/bazelbuild/rules_cc/pull/940"
-    ]
-  ],
-  "evidence": [
-    {
-      "label": "Latest upstream/rules_cc 0.2.29 strict and advisory probe",
-      "url": "https://app.buildbuddy.io/invocation/dec13dd4-1f22-4704-932a-adf0063a3b91"
-    },
-    {
-      "label": "Same strict failures on the published PR/checker",
-      "url": "https://app.buildbuddy.io/invocation/89973035-2b94-4667-af79-81cb12470e46"
-    },
-    {
-      "label": "Registration negative control: LipoInfo versus integer42",
-      "url": "https://app.buildbuddy.io/invocation/92069c12-427e-4c79-a875-531b8e0ff9aa"
-    },
-    {
-      "label": "Prepared external producer graph exposes typed callback results",
-      "url": "https://app.buildbuddy.io/invocation/75ae0fe8-b451-472f-a5a0-c31d90389ebc"
-    },
-    {
-      "label": "Label-keyed structural opt-in: prototype only",
-      "url": "https://app.buildbuddy.io/invocation/d8fbe8b9-1ebe-4fc1-bbf9-5f47385fbaff"
-    },
-    {
-      "label": "Historical bb64d86f candidate: unchanged strict failures",
-      "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"
-    },
-    {
-      "label": "Published PR head",
-      "url": "https://github.com/tamird/apple_support/commit/7173262d16db41fe32577f6add2d1826541e7768"
-    },
-    {
-      "label": "Native configured toolchain selection",
-      "url": "https://app.buildbuddy.io/invocation/6587a04d-03a8-4203-9fec-42196fc26952"
-    },
-    {
-      "label": "Native selection with same exec-group disambiguation",
-      "url": "https://app.buildbuddy.io/invocation/46caa74d-27c7-4490-9087-6f21d63e987c"
-    }
-  ]
-},
+   "name": "apple_support",
+   "nextAction": "Check whether each selected lipo toolchain supplies LipoInfo before typing the consumer.",
+   "repo": "bazelbuild/apple_support",
+   "number": 668,
+   "head": "7173262d16db41fe32577f6add2d1826541e7768",
+   "draft": true,
+   "summary": "Public #668 remains a conflicting draft at 7173262. Personal staging follows upstream’s legacy-toolchain removal; selected-implementation checking still has no qualified source amendment.",
+   "checks": "Personal dd19fbb on upstream cccfb739 and Sty 89a5b1f checks 44 strict files with the same two lipo non-static-type errors; advisory covers all 63 requested roots and 73 total files. This staging qualification is separate from public #668’s original workflow results.",
+   "followup": "The published checker accepts external registrations exposing LipoInfo or integer 42 at the same label; its companion rejects a wrong in-repo producer return. The investigation can now prove direct external producer results once the graph is prepared. Connecting that proof to the actually selected implementation remains unresolved; the toolchain type declares no provider-field schema and the label-keyed protocol prototype cannot establish arbitrary external selection. Native Bazel probes establish configured selection and distinguish the same exec-group case; connecting those facts to Sty’s lookup remains separate work. Personal staging dd19fbb preserves upstream cccfb739’s removal of the legacy Apple toolchain and moves its annotations into setup.bzl. It is published only on prep/current-apple-contracts; #668 remains at 7173262 and no amendment approval is requested.",
+   "dependencies": [
+     [
+       "Skylib #641",
+       "https://github.com/bazelbuild/bazel-skylib/pull/641"
+     ],
+     [
+       "rules_cc #940",
+       "https://github.com/bazelbuild/rules_cc/pull/940"
+     ]
+   ],
+   "evidence": [
+     {
+       "label": "Latest upstream/rules_cc 0.2.29 strict and advisory probe",
+       "url": "https://app.buildbuddy.io/invocation/dec13dd4-1f22-4704-932a-adf0063a3b91"
+     },
+     {
+       "label": "Same strict failures on the published PR/checker",
+       "url": "https://app.buildbuddy.io/invocation/89973035-2b94-4667-af79-81cb12470e46"
+     },
+     {
+       "label": "Registration negative control: LipoInfo versus integer42",
+       "url": "https://app.buildbuddy.io/invocation/92069c12-427e-4c79-a875-531b8e0ff9aa"
+     },
+     {
+       "label": "Prepared external producer graph exposes typed callback results",
+       "url": "https://app.buildbuddy.io/invocation/75ae0fe8-b451-472f-a5a0-c31d90389ebc"
+     },
+     {
+       "label": "Label-keyed structural opt-in: prototype only",
+       "url": "https://app.buildbuddy.io/invocation/d8fbe8b9-1ebe-4fc1-bbf9-5f47385fbaff"
+     },
+     {
+       "label": "Historical bb64d86f candidate: unchanged strict failures",
+       "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"
+     },
+     {
+       "label": "Published PR head",
+       "url": "https://github.com/tamird/apple_support/commit/7173262d16db41fe32577f6add2d1826541e7768"
+     },
+     {
+       "label": "Native configured toolchain selection",
+       "url": "https://app.buildbuddy.io/invocation/6587a04d-03a8-4203-9fec-42196fc26952"
+     },
+     {
+       "label": "Native selection with same exec-group disambiguation",
+       "url": "https://app.buildbuddy.io/invocation/46caa74d-27c7-4490-9087-6f21d63e987c"
+     },
+     {
+       "label": "Personal staging preserves upstream toolchain removal; not PR head",
+       "url": "https://github.com/tamird/apple_support/commit/dd19fbbfa75d80643da5cc839daa64b49fdc9f95"
+     },
+     {
+       "label": "Current staging: 44 strict files, same two lipo errors",
+       "url": "https://app.buildbuddy.io/invocation/9a08c32e-8fb0-4826-aeff-ee0a51a3899b"
+     }
+   ]
+ },
  {
   "name": "with_cfg.bzl",
   "nextAction": "Review the replacement three-commit settings amendment on the corrected checker before updating #269.",
@@ -4150,7 +4158,7 @@ const reviewedTyWork = [
     "id": "ty-editor-api",
     "title": "Reusable editor queries",
     "state": "Syntax-only query proposal qualified; active signature help delivered",
-    "summary": "4ad86596 qualifies the minimal database boundary for selection and folding ranges. Separately, published Sty 89a5b1f uses the selected active overload in signature help; reusable semantic tokens, references and other host policies remain separate. The parent returned two getattr signatures without activeSignature; the candidate selects index 1 and highlights the default at parameter index 2.",
+    "summary": "4ad86596 qualifies the minimal database boundary for selection and folding ranges. Separately, published Sty 89a5b1f uses the selected active overload in signature help; reusable semantic tokens, references and other host policies remain separate. The parent returned two getattr signatures without activeSignature; the candidate selects index 1 and highlights the default at parameter index 2. Published Sty ab95699 selects declaration names in document symbols; 599654c navigates to the matching BUILD target name and respects the client’s per-method link capability.",
     "sources": [
       {
         "commit": "7ff920b199c5094e91de972c472abc8aee60f796",
@@ -4198,6 +4206,22 @@ const reviewedTyWork = [
       {
         "label": "Actual stdio overload selection and ten Sty test targets",
         "url": "https://app.buildbuddy.io/invocation/e4ec3fb5-47c8-4123-95ed-8e865d4f6741"
+      },
+      {
+        "label": "Published declaration-name document symbols",
+        "url": "https://github.com/tamird/sty/commit/ab95699847c56131ac46197c9775c6adcce97d70"
+      },
+      {
+        "label": "Document-symbol range qualification",
+        "url": "https://app.buildbuddy.io/invocation/d6ad3d3a-91a4-4b76-bcd9-25552f0b4309"
+      },
+      {
+        "label": "Published matching BUILD target navigation",
+        "url": "https://github.com/tamird/sty/commit/599654cb8f48752386c08e0b0fe1e8b586405c15"
+      },
+      {
+        "label": "Ten Sty targets and mixed native LSP method-capability tests",
+        "url": "https://app.buildbuddy.io/invocation/d77416dc-8404-4a19-ba0c-d3956d706448"
       }
     ]
   },
