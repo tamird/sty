@@ -193,14 +193,14 @@ export const projects = [
  },
  {
   "name": "hermetic-llvm",
-  "nextAction": "Resolve two errors in the released Skylib implementation before updating #835: rule() cannot verify the callback context, and target_actions returns Any when its provider is untyped.",
+  "nextAction": "Check the 0.2.28 cc_library forwarding macro at four header_order calls. Preserve the relation between the callback and caller-supplied attrs through Skylib 1.9.0’s mutable factory.",
   "repo": "hermeticbuild/hermetic-llvm",
   "number": 835,
   "head": "a81a02d0b3dd5b1d7c28c1ba66cb6760104ece0a",
   "draft": true,
-  "summary": "Public draft a81a02d still fails its Sty check. On staged LLVM 484ccfe, Sty resolves sh_binary from the installed rules and rejects an integer in srcs.",
+  "summary": "Public draft a81a02d still fails its Sty check. Personal staging 507f06e restores rules_cc 0.2.28 after the 0.2.29 bump broke LLVM’s native coverage test.",
   "checks": "Public a81a02d: 46 successful checks and one failing Sty job (3 released-root, 31 example, 58 proposed-root errors). These results belong to the PR’s original checker pin. Separately, staged 1a621a7 on Sty 89a5b1f passes both root strict selections; its released example has 33 errors. All eight workflow selections ran, including five advisory-only example steps.",
-  "followup": "Sty 321c4b0 checks which rule Bazel actually exports when the installed module falls back from native.sh_binary. The example audit went from 56 errors and 870 warnings to 54 and 817. All 25 revised diagnostics were at previously flagged sites: 21 concern the sh_test rule passed to exec_test and four concern select() branches with empty and populated lists. The select experiments are held. Changing ty’s dictionary inference rejected a previously accepted Python write; a list overload still inferred Unknown; consumer annotations added an error when two valid selectors were added. On current Sty main plus both staged fixes (f0f50ef), the example’s CI options give 27 errors: 25 in the coverage test using released Skylib and two on the glibc header access. In the controlled Skylib comparison, #641 removed all 25 coverage errors. LLVM f1def97 checks the header sequence and each File before reading its owner. The native glibc test passes. The example has 25 errors and 795 warnings with released Skylib (20 files), or zero errors and 754 warnings with #641 and its release-only stubs removed (15 files). Staged a464f1b supplies four signatures for Skylib 1.9.0. The example then passes on the release and rejects an integer passed to target_actions. Seven of eight workflow selections pass. The released-root check also checks unittest.bzl itself and reports two errors; the staged update is held.",
+  "followup": "With rules_cc 0.2.29, LLVM and rules_cc both register coverage_enabled. Bazel rejects the toolchain before the coverage test runs. Restoring 0.2.28 makes the native test pass and exposes four untyped calls to that release’s cc_library wrapper. Staged LLVM d9af55a verifies Skylib’s list[Action] return; one released-root error remains at rule(impl, attrs=attrs). A string attribute supplied to a callback expecting a Boolean passes Sty on 1.9.0 and fails the native test. Sty 4df1e4f catches that mistake with Skylib #641’s single-return factory. The 1.9.0 implementation copies and edits attrs before registration. Sty 321c4b0 resolves sh_binary using the installed module and rejects an integer in srcs. Its audit changed the wording at 25 previously flagged call sites: 21 sh_test arguments to exec_test and four select() calls. The select experiments are held: the ty change rejected a valid Python write, the list overload still inferred Unknown, and consumer annotations rejected valid selector addition.",
   "dependencies": [
     [
       "Skylib #641",
@@ -212,6 +212,30 @@ export const projects = [
     ]
   ],
   "evidence": [
+    {
+      "label": "Restore the original rules_cc version",
+      "url": "https://github.com/tamird/hermetic-llvm/commit/507f06efe0446ec2c8949c3f3f4ceab6bb396ec3"
+    },
+    {
+      "label": "Native coverage fails on rules_cc 0.2.29",
+      "url": "https://app.buildbuddy.io/invocation/a0cc4770-62db-4b7a-bcae-36fad305622e"
+    },
+    {
+      "label": "0.2.28 passes the native test and rejects the wrong attribute",
+      "url": "https://app.buildbuddy.io/invocation/54cae0a6-44c9-41eb-9908-2703b5556572"
+    },
+    {
+      "label": "Four cc_library call sites on 0.2.28",
+      "url": "https://app.buildbuddy.io/invocation/8c3bc032-ec66-454f-893e-26fc92eb054f"
+    },
+    {
+      "label": "Released-root selection after typing the private action provider",
+      "url": "https://app.buildbuddy.io/invocation/1d5b331b-41cb-4952-b552-3ee56fe39b77"
+    },
+    {
+      "label": "Nested callback on Skylib #641: matching and mismatching attributes",
+      "url": "https://app.buildbuddy.io/invocation/fb3a84d7-fba1-4f13-be56-e5f9987dca7d"
+    },
     {
       "label": "Held staging branch with the release companion and checker pin",
       "url": "https://github.com/tamird/hermetic-llvm/compare/a81a02d0b3dd5b1d7c28c1ba66cb6760104ece0a...a464f1b95840a07c705f0fd9d2eacd7fa7e83cbd"
