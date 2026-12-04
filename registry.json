@@ -2,7 +2,7 @@
   "meta": {
     "repo": "astral-sh/ruff",
     "owner": "tamird",
-    "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+    "updatedAt": "2026-12-04T02:50:13.889088+00:00",
     "repositories": {
       "astral-sh/ruff": "none",
       "tamird/ruff": "none",
@@ -17,6 +17,7 @@
       "bazel-contrib/bazel_features": "none",
       "bazelbuild/rules_java": "none",
       "bazelbuild/starlark": "none",
+      "meta/starlark-rust": "none",
       "tamird/sty": "none"
     },
     "inventory": {
@@ -717,7 +718,7 @@
       "status": "draft",
       "url": "https://github.com/bazelbuild/apple_support/pull/668",
       "head": "7173262d16db41fe32577f6add2d1826541e7768",
-      "summary": "Direct-registration producer proof is established; selected-implementation checking remains open. A label-keyed structural-protocol opt-in is a prototype, not a guarantee for arbitrary selected external producers.\n\nRecorded checks: Against upstream 62f706f with rules_cc 0.2.29, the latest probe has two non-static-type errors across 46 strict files; advisory covers 66/66 roots and 76 checked files. The published PR’s older checker has the same two strict errors.\n\nThe published checker accepts external registrations exposing LipoInfo or integer 42 at the same label; its companion rejects a wrong in-repo producer return. The investigation can now prove direct external producer results once the graph is prepared. Connecting that proof to the actually selected implementation remains unresolved; the toolchain type declares no provider-field schema and the label-keyed protocol prototype cannot establish arbitrary external selection.",
+      "summary": "Direct-registration producer proof is established; selected-implementation checking remains open. A label-keyed structural-protocol opt-in is a prototype, not a guarantee for arbitrary selected external producers.\n\nRecorded checks: Against upstream 62f706f with rules_cc 0.2.29, the latest probe has two non-static-type errors across 46 strict files; advisory covers 66/66 roots and 76 checked files. The published PR’s older checker has the same two strict errors.\n\nThe published checker accepts external registrations exposing LipoInfo or integer 42 at the same label; its companion rejects a wrong in-repo producer return. The investigation can now prove direct external producer results once the graph is prepared. Connecting that proof to the actually selected implementation remains unresolved; the toolchain type declares no provider-field schema and the label-keyed protocol prototype cannot establish arbitrary external selection. Native Bazel probes establish configured selection and distinguish the same exec-group case; connecting those facts to Sty’s lookup remains separate work.",
       "evidence": [
         {
           "label": "Skylib #641",
@@ -754,6 +755,14 @@
         {
           "label": "Published PR head",
           "url": "https://github.com/tamird/apple_support/commit/7173262d16db41fe32577f6add2d1826541e7768"
+        },
+        {
+          "label": "Native configured toolchain selection",
+          "url": "https://app.buildbuddy.io/invocation/6587a04d-03a8-4203-9fec-42196fc26952"
+        },
+        {
+          "label": "Native selection with same exec-group disambiguation",
+          "url": "https://app.buildbuddy.io/invocation/46caa74d-27c7-4490-9087-6f21d63e987c"
         }
       ],
       "followup": {
@@ -772,8 +781,12 @@
       "status": "draft",
       "url": "https://github.com/fmeum/with_cfg.bzl/pull/269",
       "head": "406c151afa58f0819383c5b71a8ffaf917794363",
-      "summary": "Selector kind, callback composition, overload and configuration contracts.\n\nRecorded checks: RBE bb64d86f: 20 root files and two example files pass cleanly. Root and example advisory checks retain 2,423 and 287 errors.\n\nThe qualified bb64d86f workflow update is published. Public CI and review observations are recorded separately.",
+      "summary": "Selector kind, callback composition, overload and configuration contracts.\n\nRecorded checks: The consumer fix on the review branch passes runtime guard controls, native doubly_transitioned_test and buildifier. Strict checking passes with typed Skylib #641; released Skylib retains one Unknown provider-field binding.\n\nA legal private-default override crashes the old consumer, precluding global private-default refinement. The two-commit consumer fix is published on a personal review branch, accepting nonempty defaults/string overrides and rejecting integer, empty and unset values before indexing. Public #269 stays at 406c151a; the remaining released-Skylib binding keeps it outside the amendment decision queue.",
       "evidence": [
+        {
+          "label": "Published two-commit consumer fix; released dependency still unqualified",
+          "url": "https://github.com/tamird/with_cfg.bzl/compare/406c151afa58f0819383c5b71a8ffaf917794363...48fc488eb267b3fb9a2f64de945dd140ed1cf0f4"
+        },
         {
           "label": "bb64d86f workflow qualification",
           "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"
@@ -789,12 +802,24 @@
         {
           "label": "Earlier published workflow update",
           "url": "https://github.com/tamird/with_cfg.bzl/commit/7628aba59fc362d69d1106ac13bcadd6f64b9b1e"
+        },
+        {
+          "label": "Legal private-default override crashes the old consumer",
+          "url": "https://app.buildbuddy.io/invocation/de57a653-1f2f-419b-b906-77c088b5d991"
+        },
+        {
+          "label": "Guard/native controls and typed/released Skylib comparison",
+          "url": "https://app.buildbuddy.io/invocation/46130612-94eb-4a88-a1f6-54193c9beb8e"
+        },
+        {
+          "label": "Buildifier on the review consumer fix",
+          "url": "https://app.buildbuddy.io/invocation/184961b4-7242-402e-a8db-0086365a6d91"
         }
       ],
       "followup": {
         "owner": "Agent",
         "sourceHead": "406c151afa58f0819383c5b71a8ffaf917794363",
-        "nextAction": "Reduce the remaining advisory diagnostics."
+        "nextAction": "Resolve the released-Skylib provider-field binding, then qualify the consumer fix before proposing a published amendment."
       }
     },
     {
@@ -3120,7 +3145,7 @@
       "owner": "Tamir / Agent",
       "summary": "Use ty for inference and incrementality; qualify real implementations and intentionally incorrect callers.",
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "evidence": [
         {
           "label": "sty source",
@@ -3135,7 +3160,7 @@
       "owner": "Tamir / Agent",
       "summary": "Reduce discovered gaps to reproducible examples, distinguish host behavior from checker behavior, and prepare evidence-backed feedback.",
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "evidence": [
         {
           "label": "sty source",
@@ -3150,7 +3175,7 @@
       "owner": "Tamir / Agent",
       "summary": "Adapt isolated improvements to Python semantics and upstream architecture. Track merged work and avoid duplicating contributions already in review.",
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "evidence": [
         {
           "label": "sty source",
@@ -3165,7 +3190,7 @@
       "owner": "Tamir / Agent",
       "summary": "Prioritize prominent projects with engaged maintainers, especially active #hermeticbuild participants. Keep supported Bazel versions, source annotations, stubs, real callers, and CI consistent.",
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "evidence": [
         {
           "label": "sty source",
@@ -3180,7 +3205,7 @@
       "owner": "Tamir / Agent",
       "summary": "Keep general inference and Starlark language behavior separate from Bazel APIs and repository discovery. Investigate Buck2 as another host; support is not yet established.",
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "evidence": [
         {
           "label": "sty source",
@@ -3196,7 +3221,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Submitted upstream. Tamir approved exact 0af5b7f2e, submitted as Ruff #30898. The in-place NotImplemented correction preserves other return alternatives and uses existing ordinary/reflected dispatch.",
       "nextStep": "Reconcile the fork with the outcome of upstream PR #30898 after review and merge.",
       "findings": [
@@ -3241,7 +3266,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Python enhancement candidate. Use compatible protocol members to infer collection elements, including nested TypedDict fields. A protocol need not declare a type parameter to supply useful context. Extraction and runtime qualification remain incomplete.",
       "nextStep": "Compare with upstream #27665 before extracting; qualify aliases, unions, missing and extra fields, and incompatible index signatures.",
       "findings": [
@@ -3269,7 +3294,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Python enhancement candidate. Keep the relationship between a Boolean tag and its payload when a tuple is formed from local values. Extraction and runtime qualification remain incomplete.",
       "nextStep": "Reduce a Python example; verify mutations, loop headers, ownership of the source values and subsequent narrowing.",
       "findings": [
@@ -3314,7 +3339,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Fork correction qualified; upstream extraction pending. The published checker retains complete later contexts for empty dictionaries, lists and sets. Skylib root and Gazelle checks now pass. Thirty native cases and incremental query-order controls cover generic keys, aliases, conflicting consumers and invalid writes; current-upstream extraction and overlap review remain open.",
       "nextStep": "Reduce the correction on current upstream and compare with ibraheemdev’s draft PR27665 at e344ca6974. Its four-file patch collects context from generic calls with one tracked collection argument; do not treat it as equivalent to selecting complete later invariant contexts. Preserve invalid writes, caller variables, conflicting consumers and query-order coverage before requesting Tamir review.",
       "findings": [
@@ -3382,7 +3407,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Python enhancement candidate. Normal and reflected operator calls can use the caller's expected type. Keep dispatch order and cache identity correct. Source reviewed at dfe98a7d; extraction and runtime qualification remain incomplete.",
       "nextStep": "Reduce a Python example; test reflected subclass priority, contextual callbacks and recursive calls.",
       "findings": [
@@ -3410,7 +3435,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Python bugfix candidate. Infer omitted class parameters during construction while preserving parameters explicitly supplied by the caller. Source reviewed at dfe98a7d; extraction and runtime qualification remain incomplete.",
       "nextStep": "Compare C(...) with C[int](...) on upstream; cover both __new__ and __init__, receiver overrides and omitted constructor stages.",
       "findings": [
@@ -3468,7 +3493,7 @@
       "owner": "Agent",
       "task": true,
       "status": "concluded",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Concluded: integrated by backport. Canonical Ruff pin 0f49c308 descends from 8d39f330dd, which backported the upstream filter, fixture and benchmark. Its grouping matches Ruff #30897, merged December 2 as d68383b0fd444f0be6e85db6b219934304bceedc. This item is integrated; no specific pin update or further fork reconciliation is needed.",
       "nextStep": "",
       "findings": [
@@ -3533,7 +3558,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Verified Starlark host requirement. Upstream and the pinned fork expect the same nine Python view types across open, closed and extra-item TypedDict schemas; no standalone Python fix is identified. A real Sty 2a68ef8 editor/loader probe imports a .bzli TypedDict and checks row.keys()[0], row.values()[0] and row.items()[0][0], with rejected integer assignments for all three. All 613 IDE tests pass in that probe.",
       "nextStep": "Preserve configured dictionary method signatures as a requirement for the eventual host interface. Reassess a Python proposal only if a distinct upstream failure is found.",
       "findings": [
@@ -3569,7 +3594,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Qualified operand-acceptance proposal; result-shape work remains internal. Published 69802ff0 proposes allowing differing TypedDict operands through the existing dict[str, object] fallback. It does not infer the winning schema as a named or fresh contextual result. A separate contextual prototype passes the complete TypedDict fixture with chains, custom and reflected cases, but remains internal and unqualified for submission.",
       "nextStep": "Keep the operator-acceptance submission decision separate. Continue reviewing and qualifying contextual result precision, overwrite direction and custom/reflected operations before proposing a further contribution.",
       "findings": [
@@ -3617,7 +3642,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Python bugfix candidate. Apply default specialization when checking subclasses of known generic classes. Source reviewed at dfe98a7d; extraction and runtime qualification remain incomplete.",
       "nextStep": "Produce a minimal Python regression on upstream and verify recursive subtype checks.",
       "findings": [
@@ -3645,7 +3670,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Host API design. Host-created instances need field storage whose callable values remain ordinary fields; class descriptors retain their own binding behavior. Source reviewed at dfe98a7d; extraction and runtime qualification remain incomplete.",
       "nextStep": "Agree the reusable API; qualify optional and dynamic fields, recursive types, source identity and callable field access.",
       "findings": [
@@ -3673,9 +3698,9 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
-      "summary": "Host adaptation not implemented. Sty currently selects Standard or Bazel dialects; native annotations and builtin extensions are tied to Bazel. Buck2 needs distinct BUCK, rule-definition and BXL environments. Existing ty parser and supplied-binding hooks are reusable boundaries, not established Buck2 support. A native builtins probe preserves rule implementation/attribute signatures in JSON, but renders AnalysisContext and cmd_args as memberless properties; separate Markdown contains their members and constructor. Buck2 holds structured DocModule data before rendering. No export change or upstream request has been made.",
-      "nextStep": "Separate host file modes and builtin catalog selection from Bazel metadata; qualify native annotations and isolation between Buck2 environments.",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
+      "summary": "CLI source/data modes qualified; builtin scopes remain separate. The qualified CLI review candidate selects Buck2 loading separately from Bazel initialization. Editor integration is outside this candidate. Builtin contracts remain a distinct boundary: native JSON exports preserve rule/attribute signatures but omit AnalysisContext and cmd_args members that appear in Markdown; structured DocModule data exists before rendering.",
+      "nextStep": "Keep builtin catalog/member contracts separate from the qualified CLI loader and its unsupported editor/configured-parent-relative cases.",
       "findings": [],
       "evidence": [
         {
@@ -3693,6 +3718,10 @@
         {
           "label": "Native builtin JSON and Markdown boundary probe",
           "url": "https://app.buildbuddy.io/invocation/f342ec8a-af7b-4fc5-9cd6-23bc9a3d4a25"
+        },
+        {
+          "label": "Qualified CLI source/data controls; editor support not claimed",
+          "url": "https://app.buildbuddy.io/invocation/42a413bb-c49d-45d0-9877-d80c7b36835b"
         }
       ]
     },
@@ -3703,9 +3732,9 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
-      "summary": "Native cell discovery verified; loader not implemented. Sty bb64 exits before classifying the pinned Buck2 no_prelude example because the CLI always initializes Bazel. Native buck2 audit cell --json --aliases resolves root/toolchains from both example cells; aliases are relative to the current cell. The IDE already accepts a FileLoader, while the CLI constructs a concrete Bazel context and loader.",
-      "nextStep": "Implement scoped cell-based loading and host-specific file selection; then qualify //cpp:rules.bzl → @toolchains//:cpp_toolchain.bzl and edit invalidation. Builtin contracts remain a separate boundary.",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
+      "summary": "Qualified CLI review candidate; not on main. Review-only Sty 1e84a805 passes ten repository test targets plus native/CLI controls for active packages, cell aliases, canonical cross-cell rejection, JSON edits/retargeting, typed TOML and one diagnostic per error. Both no-prelude imports are verified. Three BUCK diagnostics remain: oncall and two glob calls. The candidate is CLI-only and does not support configured parent-relative imports.",
+      "nextStep": "Finish source review/integration of the qualified CLI candidate, then address remaining builtin diagnostics.",
       "findings": [],
       "evidence": [
         {
@@ -3727,19 +3756,50 @@
         {
           "label": "Native cell and alias discovery on the pinned example",
           "url": "https://app.buildbuddy.io/invocation/c5fed1ed-dad8-41b1-b7cf-532942a6e14b"
+        },
+        {
+          "label": "Native cell-local alias data loads and same-daemon edits",
+          "url": "https://app.buildbuddy.io/invocation/53ffdd96-d0bd-4ebb-b63c-68364e01673b"
+        },
+        {
+          "label": "Earlier initial Sty Buck2 CLI probe",
+          "url": "https://app.buildbuddy.io/invocation/07795528-8030-48ee-9388-46eb9c3c3021"
+        },
+        {
+          "label": "Exact qualified CLI review commit; not main",
+          "url": "https://github.com/tamird/sty/commit/1e84a80535a8869c04fdd1f6b71577bc84551148"
+        },
+        {
+          "label": "Ten repository test targets pass",
+          "url": "https://app.buildbuddy.io/invocation/b553208b-e09d-4160-8227-1b61455c54c3"
+        },
+        {
+          "label": "Native/CLI cell, data, edit and malformed-input controls",
+          "url": "https://app.buildbuddy.io/invocation/42a413bb-c49d-45d0-9877-d80c7b36835b"
         }
       ]
     },
     {
       "id": "investigation:host-buck2-type-constructors",
       "title": "Buck2 record and enum contracts",
-      "group": "ty",
+      "group": "language",
+      "repo": "meta/starlark-rust",
+      "contributorReview": {
+        "kind": "proposal",
+        "status": "pending",
+        "head": "54243faff9eb43faa248f0f840a950a43f8e04c4",
+        "baseHead": "6481e0342a74c795f49886ccec4b5852f9d103f9",
+        "url": "https://github.com/tamird/starlark-rust/commit/54243faff9eb43faa248f0f840a950a43f8e04c4",
+        "title": "Submit the record annotation documentation fix",
+        "summary": "Approve submitting the exact one-line documentation correction to meta/starlark-rust. The replacement example returns 80 and the old spelling is rejected by the native parser.",
+        "body": "Approve submitting [54243faff](https://github.com/tamird/starlark-rust/commit/54243faff9eb43faa248f0f840a950a43f8e04c4) to [meta/starlark-rust](https://github.com/meta/starlark-rust)? Its parent is `6481e0342`. The commit is on the personal review fork; no upstream PR has been opened.\n\nThe one-line Rust documentation change uses `MyRecord` directly as an annotation, replacing `MyRecord.type`: `def get_port(server: MyRecord) -> int:`. [The native probe](https://app.buildbuddy.io/invocation/96ef02f5-289d-4dd1-bc4a-2cc962744039) returns 80 with the replacement and records the parser diagnostic for the old spelling.\n\nThis is a documentation correction. The broader Sty record/enum constructor bindings remain separate from this submission.\n"
+      },
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
-      "summary": "Native constructors verified; Sty bindings not implemented. A SHA-checked Buck2 2026-12-01 binary on the no_prelude example accepts direct Port record and Mode enum annotations, and rejects Port.type and Mode.type in type expressions. The default port is 80 and enum full.index is 1. Distinct same-shape constructors reject each other’s values; missing/wrong record fields and unknown enum members are rejected. Published record documentation currently advises MyRecord.type; no correction has been posted.",
-      "nextStep": "Implement host-specific nominal constructor bindings once cell loading and builtin-scope prerequisites are in place. Preserve defaults, field validation and distinct record/enum identities.",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
+      "summary": "Native constructors verified; documentation fix awaiting review. Buck2’s pinned native probe accepts direct record/enum annotations and rejects their .type spellings, with defaults and nominal identity checked. A separate one-line Starlark library documentation fix is published on the personal review fork; Sty host constructor bindings remain separate work.",
+      "nextStep": "Review the exact record-documentation submission. Preserve nominal constructor/default/field behavior in the separate Sty host work.",
       "findings": [],
       "evidence": [
         {
@@ -3757,6 +3817,14 @@
         {
           "label": "Pinned native Buck2 constructor/default/nominality controls",
           "url": "https://app.buildbuddy.io/invocation/14e327d5-d9fe-484a-828e-076a5699506d"
+        },
+        {
+          "label": "Exact one-line native documentation commit",
+          "url": "https://github.com/tamird/starlark-rust/commit/54243faff9eb43faa248f0f840a950a43f8e04c4"
+        },
+        {
+          "label": "Replacement returns 80; old annotation spelling rejected",
+          "url": "https://app.buildbuddy.io/invocation/96ef02f5-289d-4dd1-bc4a-2cc962744039"
         }
       ]
     },
@@ -3767,7 +3835,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Notebook-only upstream fix; host stub question open. At f640dffe, Ruff #31322 delivers IPython grammar for notebook cells and an E2E regression only. Ordinary text retains path-based file.source_type(db); the earlier System override was removed, so .bzli host stub support was not delivered. Tamir posted the separate host-classification question to Micha.",
       "nextStep": "Await Micha’s response on the separate host stub-classification boundary; keep Sty fork behavior distinct from the notebook-only upstream change.",
       "findings": [
@@ -3967,7 +4035,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Host-extension design. Keep reusable extension points separate from Bazel providers, contexts and rule reflection. sty consumes the provided_* database contract; accepting the entire Bazel model into ty is not assumed.",
       "nextStep": "Migrate supplied bindings into the current PlaceLoadResolver owning mechanism introduced by upstream #29791; agree a maintainable host API before proposing it.",
       "findings": [
@@ -4182,7 +4250,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Required-label lookup delivered; field ABI remains open. Sty 71f3d75 preserves required same-module toolchain labels through ctx.toolchains lookup, including config_common.toolchain_type(...). Optional or dynamic access still includes None. Apple lipo remains a distinct gap: its optional ToolchainInfo.lipo_info field has no declared provider contract.",
       "nextStep": "Keep the required-label delivery separate from the Apple field-contract investigation. Establish an enforced field ABI; forcing mandatory registration or enumerating selected producers does not declare one.",
       "findings": [
@@ -4238,7 +4306,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Requires current-upstream reconciliation. Track allocation contents, indexed writes, membership guards and finite keyword schemas. Overlaps the local and conditional keyword dictionary work already in upstream review.",
       "nextStep": "Compare current upstream and PRs29138/29141/29186, isolate remaining Python regressions, then port through shared index/inference machinery.",
       "findings": [
@@ -4434,7 +4502,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Requires current-upstream reconciliation. General constraint solving, callable/generic inference and type-variable improvements need separate Python regressions before porting. The existing LLVM callback case with a fresh list of \"ok\" and list[Literal[\"ok\"]] fails on the fork and pristine upstream. A fix passes the strengthened existing fixture; broader qualification is in progress.",
       "nextStep": "Finish qualification of the fresh-literal callback fix, including the actual LLVM corpus case, before preparing an upstream proposal. Continue isolating the remaining solver improvements.",
       "findings": [
@@ -4841,7 +4909,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Requires current-upstream reconciliation. Sty now pairs overloaded interfaces with checked source bodies and uses the same finite domains for strictness. General Python body-domain analysis still needs an upstream split and review.",
       "nextStep": "Repair with_cfg dictionary-union admission and the fork-only generic callback rejection; compare the remaining body-domain APIs with upstream.",
       "findings": [
@@ -4926,7 +4994,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Requires current-upstream reconciliation. Type-test results saved in values and tagged dictionary unions retain useful branch facts. Separate general Python flow improvements from Starlark type() string semantics.",
       "nextStep": "Reject global guard removal: full upstream Markdown has 24 new failing fixtures and current project checks add diagnostics. Fix the original string-splitting bug without discarding internal guards. Saved runtime type tests and tagged-union mechanisms still need separate reconciliation.",
       "findings": [
@@ -5028,7 +5096,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Requires current-upstream reconciliation. Empty collection defaults and call arguments can require expected-type context; the merged empty-peer change is a template, not proof this whole unit is upstream. The fresh-literal callback fix is now qualified in the fork and passes the actual LLVM corpus case. The expanded official port covers both bounded and unbounded type variables and passes native suites and all 532 default Markdown fixtures. The fork backport passes the current corpus. The official port is withheld after benchmarks found material inference overhead; a correction must preserve required return precision.",
       "nextStep": "Find a smaller callback-inference change that preserves the shared-TypeVar TypedDict case, then measure it on current upstream. Keep the stored-collection overlap with #27665 separate.",
       "findings": [
@@ -5148,7 +5216,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Requires current-upstream reconciliation. Expose reusable editor queries while keeping host resolution and presentation policy outside Python semantics.",
       "nextStep": "Compare surviving source with current upstream, classify host-only policy separately, and reproduce each general improvement before preparing a qualified proposal.",
       "findings": [
@@ -5198,7 +5266,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Requires current-upstream reconciliation. Separate host diagnostic selection and suppression policy from shared diagnostic production.",
       "nextStep": "Compare surviving source with current upstream, classify host-only policy separately, and reproduce each general improvement before preparing a qualified proposal.",
       "findings": [
@@ -5230,7 +5298,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Requires current-upstream reconciliation. Reconcile host runtime differences with Python defaults and keep Starlark behavior explicit.",
       "nextStep": "Compare surviving source with current upstream, classify host-only policy separately, and reproduce each general improvement before preparing a qualified proposal.",
       "findings": [
@@ -5281,7 +5349,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Requires current-upstream reconciliation. Check surviving structural relation changes against current TypedDict and protocol behavior.",
       "nextStep": "Compare surviving source with current upstream, classify host-only policy separately, and reproduce each general improvement before preparing a qualified proposal.",
       "findings": [
@@ -5331,7 +5399,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Requires current-upstream reconciliation. Reconcile expected-type inference for lambdas and callbacks with current upstream inference.",
       "nextStep": "Compare surviving source with current upstream, classify host-only policy separately, and reproduce each general improvement before preparing a qualified proposal.",
       "findings": [
@@ -5463,7 +5531,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Requires current-upstream reconciliation. Determine which source return-inference refinements remain necessary on current upstream.",
       "nextStep": "Compare surviving source with current upstream, classify host-only policy separately, and reproduce each general improvement before preparing a qualified proposal.",
       "findings": [
@@ -5486,7 +5554,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Old-fork candidate; current-upstream reproduction pending. certifies_predicate and initial_binding_implies_empty preserve an initial binding when a proven untouched empty list and coordinated assignments rule it out after a loop. This is a bounded tracked proof, not general loop invariant inference.",
       "nextStep": "Reproduce the coordinated-update example on current ty; retain partial-write, allocation-mutation, cycle/query-order and incremental edit negatives from loop_bindings.rs. Compare current loop reachability ownership before porting.",
       "findings": [
@@ -5509,7 +5577,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Old-fork candidate; current-upstream reproduction pending. AttributeWriteRequirement::is_definitely_bound lets a required intersection component establish member presence without treating dynamic getters or Any bases as declared storage. AssignmentAttributeWriteEvaluator preserves Final and union diagnostics.",
       "nextStep": "Review the qualified presence fix. The existing intersection-write test caught the false warning and required only removing its obsolete TODO and error expectation.",
       "findings": [
@@ -5532,7 +5600,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Old-fork candidate; current-upstream reproduction pending. SplitBoundMethodReceiver separates the actual instance used for __self__/typing.Self from the signature receiver used to check an alternative of a bounded union. Its call/methods and legacy generic fixtures are old-fork evidence.",
       "nextStep": "Reproduce bound-union receiver, Self and subscript/typevar examples on current ty. Qualify method binding and generic suites and inspect current descriptor/member policy before extracting a proposal.",
       "findings": [
@@ -5572,7 +5640,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Old-fork candidate; current-upstream reproduction pending. Upstream 19cb997763936be5bd7f3f791965366a99b3989b carries the same #29026 change title. The fork also contains later protocol and constraint changes: this lineage is not proof that the complete instance/protocol/visitor delta is equivalent.",
       "nextStep": "Compare the #29026 patches and subtract their equivalent behavior; benchmark any residual recursive specialization changes using the added recursive protocol microbenchmarks and incremental member-edit test.",
       "findings": [
@@ -5600,7 +5668,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Submitted upstream as Ruff #31327. Approved 7c83ee2 is delivered as ready Ruff #31327. The exact one-file archive-root fix and its upstream failing control, Ruff DB suite and style receipts are recorded on the PR item.",
       "nextStep": "Monitor current-head checks and maintainer feedback on Ruff #31327.",
       "findings": [
@@ -5628,7 +5696,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Old-fork candidate; current-upstream reproduction pending. TypeGuardArgument distinguishes a mapped call argument, an omitted target and unavailable mapping. bind_type_guard_return_type uses parameter provenance rather than guessing another argument after expansion. Later ambiguous-call changes share this boundary.",
       "nextStep": "Reproduce starred/keyword expansion, omitted targets, bound receivers and overload disagreement on current ty; retain identity-function forwarding and provisional inference negatives before extracting any still-needed change.",
       "findings": [
@@ -5683,7 +5751,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Upstream reproduced; fix not qualified. Structural comparison accepts Result[str] as Result[int] when a generic first_or method returns its payload or a caller-supplied fallback. The same false acceptance occurs with nested recursive payloads. Direct recursive payload comparison rejects correctly. Baseline and deferred-receiver experiments agree in both generic syntaxes, so this is a separate signature-comparison defect.",
       "nextStep": "Reconcile existing upstream reports #2924 and #2323, binder PR #29027 and the closed higher-rank attempt #26638 before preparing feedback or extracting another binder implementation. Keep the scoped-binder prerequisite under ty-scoped-witness-proofs. Resolve capture avoidance, bounded mapping and complete versus incomplete witness families at the actual decision boundary. Then qualify caller variables, constrained domains and recursive comparisons before requesting Tamir review.",
       "findings": [],
@@ -5725,7 +5793,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Reconciliation in progress. Published checker source 2a68ef8 retains Ruff 0f49c308. Ten native Sty test targets and all 148 existing corpus cases against eight observed community PR heads pass. The earlier 37 builds and frozen-module corpus run on 68fff58 remain separate. Ruff’s pinned fixture qualification still has 28 known failures; the new upstream review proposals are not part of the integrated checker.",
       "nextStep": "Qualify consequential community changes on the current checker pin; preserve the frozen audit and historical corpus inputs separately from new integration receipts.",
       "findings": [
@@ -5805,7 +5873,7 @@
       "owner": "Agent",
       "task": true,
       "status": "concluded",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Concluded: no standalone upstream proposal justified. The fork’s constructed generic TypeVar bounds/constraints are not valid Python. Real Self cases with specialized receivers, aliases, union ordering and bound methods already pass on upstream f4e9e347. Open #29555 is separate and does not block this conclusion; captured-binder and ParamSpec work remains distinct.",
       "nextStep": "",
       "findings": [
@@ -5899,7 +5967,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Python solver design. Keep local binders, declared domains and correlated witnesses together through inference, replay and bounded proof. Unknown proofs remain incomplete.",
       "nextStep": "Compare upstream PR #29027 before extracting the binder representation. Reduce the remaining quantified-domain, witness-correlation and budget differences for design review.",
       "findings": [
@@ -6715,7 +6783,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Python bugfix candidate. A sibling branch can negate a rolled-back consequence while its antecedents still hold. Retriggering cached rules detects the conflict.",
       "nextStep": "Reproduce against clean upstream and qualify both single and pair implication regressions.",
       "findings": [
@@ -6753,7 +6821,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Python bugfix candidate. Exhausted generic witness proof must remain unknown instead of producing an upper-bound violation.",
       "nextStep": "Qualify the native exhausted-witness regression and reduce a Python diagnostic example.",
       "findings": [
@@ -6791,7 +6859,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Python enhancement candidate. Preserve strict callable relations while solving finite source domains, covering union inputs and comparing nested protocol receivers.",
       "nextStep": "Reduce strict callable cases; qualify domain replay and receiver progress against upstream #29555.",
       "findings": [
@@ -6877,7 +6945,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Python enhancement candidate. Specialize generic implementation inputs before declaration coverage checks. Broader implementation return annotations are permitted; body checking has a separate owner.",
       "nextStep": "Correct the invalid nullable-return assertion, then qualify generic declaration consistency.",
       "findings": [
@@ -6929,7 +6997,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Python enhancement candidate. Preserve callable-local binders under outer substitution and project captured callback variables before they reach ordinary results.",
       "nextStep": "Reconcile binder ownership with upstream #29553 and #29555; qualify partial and captured-return cases.",
       "findings": [
@@ -7005,7 +7073,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Python bugfix candidate. Keep overload expansion available when some generic specialization accepts an argument, including provisional arity mismatches.",
       "nextStep": "Qualify the bound-method starred-union fixture and reduce the generic expansion precheck.",
       "findings": [
@@ -7043,7 +7111,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Python enhancement candidate. Use finite member facts for getattr results and fresh empty defaults. Immutable storage guarantees have a separate host contract.",
       "nextStep": "Reduce ordinary Python lookup cases; compare collection context with upstream #27665.",
       "findings": [
@@ -7109,7 +7177,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Host API design. Distinguish accepted keyword parameters from received keyword dictionaries, then verify complete ParamSpec witnesses against the original call relation.",
       "nextStep": "Specify host annotation and capture semantics before proposing shared solver APIs.",
       "findings": [
@@ -7205,7 +7273,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Host API design. Keep source definitions or ranges through parameter specialization, default presentation and hidden internal keyword handling.",
       "nextStep": "Review the public source-location contract and qualify navigation and signature presentation.",
       "findings": [
@@ -7280,7 +7348,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Qualified issue draft awaiting approval. Bazel 9.3.3 resolves native.sh_binary differently with explicit autoloading and between repositories, while build-language metadata remains byte-identical. Sty must keep conservative host behavior until the repository-sensitive answer can be discovered. The existing prelude issue #16150 is distinct; no issue has been filed for this question.",
       "nextStep": "Review the exact supported-discovery question and decide whether to file it on Bazel.",
       "findings": [],
@@ -7313,7 +7381,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Qualified source promotion awaiting approval. A reachable, qualified Sty revision recognizes rules_shell’s literal attribute overlay and fixed positional callback. The latest published checker source is 2a68ef8; automatic approval review held source publication. Repository-sensitive native-rule selection remains distinct.",
       "nextStep": "Review the exact qualified source and decide whether to promote it to Sty main.",
       "findings": [],
@@ -7350,7 +7418,7 @@
       "owner": "Agent",
       "task": true,
       "status": "active",
-      "updatedAt": "2026-12-04T02:19:43.143070+00:00",
+      "updatedAt": "2026-12-04T02:50:13.889088+00:00",
       "summary": "Qualified separate upstream proposal. A one-line archived URL fix retains the pinned PDF digest and passes all 28 example tests on Bazel 9.3.3/RBE. Submission would be a separate upstream PR, independent of #23. No repair has been submitted.",
       "nextStep": "Review the exact one-line fix and decide whether to open its separate upstream PR.",
       "findings": [],
