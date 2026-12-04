@@ -6,6 +6,7 @@ use commands::check::CheckCommand;
 use commands::server::ServerCommand;
 
 mod bazel;
+mod buck2;
 mod commands;
 mod config;
 mod convert;

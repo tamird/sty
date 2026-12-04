@@ -48,8 +48,19 @@ use crate::event_loop::FetchExternalRepoRequest;
 use crate::event_loop::Task;
 use crate::server::load_bazel_builtins;
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, ValueEnum)]
+enum Host {
+    #[default]
+    Bazel,
+    Buck2,
+}
+
 #[derive(Args, Default)]
 pub(crate) struct CheckCommand {
+    /// Select the Starlark host used to open sources and resolve loads.
+    #[clap(long, value_enum, default_value_t)]
+    host: Host,
+
     /// Paths, Bazel source labels (@repo//pkg:file.bzl), or directories (@repo//pkg/...).
     pub(crate) paths: Vec<String>,
 
@@ -5002,34 +5013,71 @@ impl CheckCommand {
         let paths = self.input_paths()?;
         let context_started = Instant::now();
         if self.progress {
-            eprintln!("Initializing Bazel context");
+            let host = match self.host {
+                Host::Bazel => "Bazel",
+                Host::Buck2 => "Buck2",
+            };
+            eprintln!("Initializing {host} context");
         }
         let bazel_client = Arc::new(BazelCLI::default());
-        let bazel_cx = BazelContext::new(&*bazel_client)
-            .map_err(|err| anyhow!("failed to initialize Bazel context: {}", err))?;
-        let load_context = if self.bazel_load_context.is_empty() {
-            Vec::new()
-        } else {
-            bazel_client
-                .query_load_context(&self.bazel_load_context)
-                .context("cannot determine Bazel load context")?
-        };
         let (fetch_repo_sender, fetch_repo_receiver) = crossbeam_channel::unbounded();
-        let loader = DefaultFileLoader::new(
-            bazel_client,
-            bazel_cx.info.workspace.clone(),
-            bazel_cx.info.workspace_name.clone(),
-            bazel_cx.info.output_base.join("external"),
-            fetch_repo_sender,
-            bazel_cx.bzlmod_enabled,
-        )
-        .with_bazel_installation(&bazel_cx.info)
-        .with_bundled_builtins(bazel_cx.has_bundled_builtins())
-        .with_bazel_load_context(load_context, &self.required_bazel_load_context)?;
-        loader.finish_mapping(String::new(), Ok(bazel_cx.main_repo_mapping));
-        log::debug!(target: "sty::timing", "Initialized Bazel context: {:?}", context_started.elapsed());
+        let (info, rules, loader) = match self.host {
+            Host::Bazel => {
+                let context = BazelContext::new(&*bazel_client)
+                    .map_err(|err| anyhow!("failed to initialize Bazel context: {}", err))?;
+                let loads = if self.bazel_load_context.is_empty() {
+                    Vec::new()
+                } else {
+                    bazel_client
+                        .query_load_context(&self.bazel_load_context)
+                        .context("cannot determine Bazel load context")?
+                };
+                let loader = DefaultFileLoader::new(
+                    bazel_client,
+                    context.info.workspace.clone(),
+                    context.info.workspace_name.clone(),
+                    context.info.output_base.join("external"),
+                    fetch_repo_sender,
+                    context.bzlmod_enabled,
+                )
+                .with_bazel_installation(&context.info)
+                .with_bundled_builtins(context.has_bundled_builtins())
+                .with_bazel_load_context(loads, &self.required_bazel_load_context)?;
+                loader.finish_mapping(String::new(), Ok(context.main_repo_mapping));
+                (context.info, context.rules, loader)
+            }
+            Host::Buck2 => {
+                anyhow::ensure!(
+                    !self.bazel_only
+                        && self.bazel_load_context.is_empty()
+                        && !self.tracked_bzl
+                        && self.source_overlay.is_empty(),
+                    "Bazel source selection is unavailable for --host buck2"
+                );
+                let cells = crate::buck2::Cells::discover(&std::env::current_dir()?)?;
+                let workspace = cells.workspace.clone();
+                let mut loader = DefaultFileLoader::new(
+                    bazel_client,
+                    workspace.clone(),
+                    None,
+                    None,
+                    fetch_repo_sender,
+                    false,
+                );
+                loader.buck2 = Some(cells);
+                (
+                    BazelInfo {
+                        workspace,
+                        ..Default::default()
+                    },
+                    Default::default(),
+                    loader,
+                )
+            }
+        };
+        log::debug!(target: "sty::timing", "Initialized host context: {:?}", context_started.elapsed());
         let prepared = Instant::now();
-        let (analysis, loader) = self.prepare_analysis(loader, &bazel_cx.info, bazel_cx.rules)?;
+        let (analysis, loader) = self.prepare_analysis(loader, &info, rules)?;
         log::debug!(target: "sty::timing", "Prepared analysis: {:?}", prepared.elapsed());
 
         // Strip off the leading "." from each of the specified extensions.
@@ -5047,7 +5095,7 @@ impl CheckCommand {
         let selected = Instant::now();
         let mut checker = Checker::new(
             analysis,
-            bazel_cx.info,
+            info,
             paths,
             &extensions,
             loader,
@@ -5110,11 +5158,13 @@ impl CheckCommand {
                 ..Default::default()
             },
         )?;
-        analysis.set_builtin_defs_with_info(
-            load_bazel_builtins(Some(&info.release)),
-            rules,
-            info,
-        )?;
+        if self.host == Host::Bazel {
+            analysis.set_builtin_defs_with_info(
+                load_bazel_builtins(Some(&info.release)),
+                rules,
+                info,
+            )?;
+        }
         for SourceOverlay { logical, physical } in &self.source_overlay {
             let logical = starpls_common::absolute_path(logical)?;
             let logical = loader.selected_bazel_path(&logical).to_owned();
@@ -5281,8 +5331,10 @@ struct CoverageReport<'a> {
     version: u32,
     load_scope: LoadScope,
     workspace: &'a Path,
-    output_base: &'a Path,
-    bazel_release: &'a str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    output_base: Option<&'a Path>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    bazel_release: Option<&'a str>,
     selected_files: Vec<ReportFile>,
     checked_files: Vec<ReportFile>,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
@@ -5439,6 +5491,10 @@ impl BazelInput {
         else {
             return Ok(None);
         };
+        anyhow::ensure!(
+            loader.buck2.is_none(),
+            "pass a filesystem path to --host buck2, got {value:?}"
+        );
         let label = Label::parse(value)
             .map_err(|error| error.err)
             .with_context(|| format!("invalid Bazel source label {value}"))?;
@@ -5532,10 +5588,11 @@ impl Checker {
                 message: "no input paths or configured interfaces were selected".to_owned(),
             });
         }
-        if paths
-            .iter()
-            .chain(&options.ignore_patterns)
-            .any(|path| path.starts_with('@') && !path.starts_with("@@") && path.contains("//"))
+        if checker.loader.buck2.is_none()
+            && paths
+                .iter()
+                .chain(&options.ignore_patterns)
+                .any(|path| path.starts_with('@') && !path.starts_with("@@") && path.contains("//"))
         {
             // Resolve command-line labels before walking inputs. Lookups discovered
             // later, by inference, are batched by the checker's load loop.
@@ -5649,6 +5706,11 @@ impl Checker {
         // The local implementation audit also owns unreferenced companion pairs. Reuse
         // ordinary directory selection for paths the caller already asked us to walk.
         let workspace = checker.bazel_info.workspace.clone();
+        let buck_out = checker
+            .loader
+            .buck2
+            .as_ref()
+            .map(|_| workspace.join("buck-out"));
         let directories: HashSet<_> = paths.iter().filter(|path| path.is_dir()).cloned().collect();
         let census = options.check_local_interface_sources && !directories.contains(&workspace);
         let mut ignores_by_repository = HashMap::new();
@@ -5732,6 +5794,7 @@ impl Checker {
                                 && entry.path().join("DO_NOT_BUILD_HERE").is_file())
                 } else {
                     !document::visit_source_entry(&entry, &[])
+                        || buck_out.as_deref() == Some(entry.path())
                 };
                 if skip_entry
                     || checker
@@ -5758,6 +5821,7 @@ impl Checker {
                     continue;
                 }
                 if !options.bazel_only
+                    && checker.loader.buck2.is_none()
                     && entry.depth() > 0
                     && entry.file_type().is_dir()
                     && document::is_repository_root(entry.path())
@@ -6042,9 +6106,12 @@ impl Checker {
         let path = starpls_common::absolute_path(path)?;
         let path = self.loader.selected_bazel_path(&path);
 
-        let Some((dialect, api_context)) =
+        let kind = if let Some(cells) = &self.loader.buck2 {
+            cells.is_source(path)?.then_some((Dialect::Buck2, None))
+        } else {
             document::source_kind(&self.bazel_info.workspace, path, extensions)
-        else {
+        };
+        let Some((dialect, api_context)) = kind else {
             if is_explicit {
                 if !bazel_only {
                     anyhow::bail!("unsupported Starlark source file {}", path.display());
@@ -6481,7 +6548,7 @@ impl Checker {
     fn report_file(&self, snapshot: &AnalysisSnapshot, file: File) -> anyhow::Result<ReportFile> {
         let path = snapshot.path(file).to_path_buf();
         let repository = match file.dialect {
-            Dialect::Standard => None,
+            Dialect::Standard | Dialect::Buck2 => None,
             Dialect::Bazel => self
                 .loader
                 .repository_for_path(&path)?
@@ -6537,8 +6604,16 @@ impl Checker {
             version: 2,
             load_scope: self.load_scope,
             workspace: &self.bazel_info.workspace,
-            output_base: &self.bazel_info.output_base,
-            bazel_release: &self.bazel_info.release,
+            output_base: self
+                .loader
+                .buck2
+                .is_none()
+                .then_some(&self.bazel_info.output_base),
+            bazel_release: self
+                .loader
+                .buck2
+                .is_none()
+                .then_some(&self.bazel_info.release),
             selected_files: self
                 .files
                 .iter()

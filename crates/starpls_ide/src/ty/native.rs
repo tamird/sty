@@ -131,7 +131,7 @@ enum AnnotationUse {
 
 pub(super) fn path(dialect: Dialect) -> SystemVirtualPathBuf {
     match dialect {
-        Dialect::Standard => STANDARD_PATH,
+        Dialect::Standard | Dialect::Buck2 => STANDARD_PATH,
         Dialect::Bazel => BAZEL_PATH,
     }
     .to_owned()
@@ -424,7 +424,7 @@ pub(super) fn globals(
         }
     };
     match dialect {
-        Dialect::Standard => add_globals(builtins.global.clone()),
+        Dialect::Standard | Dialect::Buck2 => add_globals(builtins.global.clone()),
         Dialect::Bazel => {
             let extra = match context {
                 APIContext::Bzl => env::make_bzl_builtins(),

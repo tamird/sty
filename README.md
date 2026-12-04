@@ -63,6 +63,15 @@ update editor commands and scripts to launch `sty`.
 
 ## Tips and Tricks
 
+### Checking a Buck2 package
+
+From a Buck2 project, run `sty check --host buck2 --audit-loads path/to/BUCK`.
+Sty uses each cell’s configured buildfile names and resolves imports relative
+to the importing cell. JSON and TOML modules export their data as `value`.
+Backward relative imports enabled by `paths.allow_relative_in` are currently
+unsupported. Type information for Buck2-specific builtins and project preludes
+is limited.
+
 ### Editor features
 
 In VS Code or Cursor, use **Find All References**, **Rename Symbol**, and

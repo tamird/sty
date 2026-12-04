@@ -339,6 +339,7 @@ struct InstalledTools {
 }
 
 pub(crate) struct DefaultFileLoader {
+    pub(crate) buck2: Option<crate::buck2::Cells>,
     bazel_client: Arc<dyn BazelClient>,
     workspace: PathBuf,
     workspace_name: Option<String>,
@@ -374,6 +375,7 @@ impl DefaultFileLoader {
         bzlmod_enabled: bool,
     ) -> Self {
         let loader = Self {
+            buck2: None,
             bazel_client,
             workspace,
             workspace_name,
@@ -1115,6 +1117,9 @@ impl DefaultFileLoader {
     }
 
     pub(crate) fn repository_for_path(&self, path: &Path) -> anyhow::Result<Option<Repository>> {
+        if self.buck2.is_some() {
+            return Ok(None);
+        }
         let path = starpls_common::absolute_path(path)?;
         let path = path.as_path();
         match self.repositories.read().get(path) {
@@ -1344,6 +1349,10 @@ impl FileLoader for DefaultFileLoader {
             requests.write().insert((from, path.to_owned()));
         }
         let (path, info, repository) = match dialect {
+            Dialect::Buck2 => {
+                let cells = self.buck2.as_ref().context("no Buck2 cell context")?;
+                (cells.resolve(from.path(db), path)?, None, None)
+            }
             Dialect::Standard => {
                 if Path::new(path).extension().is_some_and(|ext| ext == "bzli") {
                     bail!("cannot load a type interface from executable Starlark");
@@ -1401,6 +1410,7 @@ impl FileLoader for DefaultFileLoader {
     ) -> anyhow::Result<Option<Vec<LoadItemCandidate>>> {
         let from_path = from.path(db).to_path_buf();
         match dialect {
+            Dialect::Buck2 => Ok(None),
             Dialect::Standard => {
                 let from_dir = from_path.parent().unwrap();
                 let has_trailing_slash = path.ends_with(MAIN_SEPARATOR);

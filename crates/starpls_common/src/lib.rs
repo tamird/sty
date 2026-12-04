@@ -20,6 +20,7 @@ mod util;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Dialect {
     Standard,
+    Buck2,
     Bazel,
 }
 
@@ -27,6 +28,7 @@ pub enum Dialect {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum SourceMode {
     Standard,
+    Buck2Module,
     BazelFile,
     BazelSource,
     BazelInterface,
@@ -36,14 +38,14 @@ impl SourceMode {
     pub fn annotation_mode(self) -> starpls_syntax::AnnotationMode {
         match self {
             Self::Standard | Self::BazelFile => starpls_syntax::AnnotationMode::Disabled,
-            Self::BazelSource => starpls_syntax::AnnotationMode::Source,
+            Self::BazelSource | Self::Buck2Module => starpls_syntax::AnnotationMode::Source,
             Self::BazelInterface => starpls_syntax::AnnotationMode::Interface,
         }
     }
 
     pub fn string_mode(self) -> starpls_syntax::StringMode {
         match self {
-            Self::Standard => starpls_syntax::StringMode::Standard,
+            Self::Standard | Self::Buck2Module => starpls_syntax::StringMode::Standard,
             Self::BazelFile | Self::BazelSource | Self::BazelInterface => {
                 starpls_syntax::StringMode::BazelFile
             }
@@ -212,9 +214,10 @@ impl File {
         )
     }
 
-    /// Native annotations follow Bazel's ordinary `.bzl` syntax mode.
-    /// Prelude, `.scl`, and other Starlark hosts retain their existing grammar.
     pub fn allows_native_annotations(self, db: &dyn Db) -> bool {
+        if self.dialect == Dialect::Buck2 {
+            return self.path(db).extension().is_some_and(|ext| ext == "bzl");
+        }
         self.dialect == Dialect::Bazel
             && matches!(self.api_context(), None | Some(APIContext::Bzl))
             && self
@@ -244,6 +247,9 @@ impl File {
 
     pub fn source_mode(self, db: &dyn Db) -> SourceMode {
         match self.annotation_mode(db) {
+            starpls_syntax::AnnotationMode::Source if self.dialect == Dialect::Buck2 => {
+                SourceMode::Buck2Module
+            }
             starpls_syntax::AnnotationMode::Source => SourceMode::BazelSource,
             starpls_syntax::AnnotationMode::Interface => SourceMode::BazelInterface,
             starpls_syntax::AnnotationMode::Disabled => {
@@ -419,6 +425,7 @@ pub fn syntax_info_for_mode(
     mode: SourceMode,
 ) -> &SyntaxInfo {
     match mode {
+        SourceMode::Buck2Module => syntax_info_buck2_module(db, source),
         SourceMode::Standard => syntax_info_standard(db, source),
         SourceMode::BazelFile => syntax_info_bazel_file(db, source),
         SourceMode::BazelSource => syntax_info_source(db, source),
@@ -431,6 +438,11 @@ pub fn syntax_info_for_mode(
 #[salsa::tracked(returns(ref))]
 fn syntax_info_standard(db: &dyn Db, source: ruff_db::files::File) -> SyntaxInfo {
     syntax_info_impl(db, source, SourceMode::Standard)
+}
+
+#[salsa::tracked(returns(ref))]
+fn syntax_info_buck2_module(db: &dyn Db, source: ruff_db::files::File) -> SyntaxInfo {
+    syntax_info_impl(db, source, SourceMode::Buck2Module)
 }
 
 #[salsa::tracked(returns(ref))]

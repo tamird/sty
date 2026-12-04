@@ -96,6 +96,7 @@ struct SourceInfo {
 
 fn source_info(db: &dyn Db, file: File) -> &SourceInfo {
     match file.source_mode(db) {
+        SourceMode::Buck2Module => source_info_buck2_module(db, file.source),
         SourceMode::Standard => source_info_standard(db, file.source),
         SourceMode::BazelFile => source_info_bazel_file(db, file.source),
         SourceMode::BazelSource => source_info_source(db, file.source),
@@ -107,6 +108,11 @@ fn source_info(db: &dyn Db, file: File) -> &SourceInfo {
 #[salsa::tracked(returns(ref))]
 fn source_info_standard(db: &dyn Db, source: ruff_db::files::File) -> SourceInfo {
     source_info_impl(db, source, SourceMode::Standard)
+}
+
+#[salsa::tracked(returns(ref))]
+fn source_info_buck2_module(db: &dyn Db, source: ruff_db::files::File) -> SourceInfo {
+    source_info_impl(db, source, SourceMode::Buck2Module)
 }
 
 #[salsa::tracked(returns(ref))]

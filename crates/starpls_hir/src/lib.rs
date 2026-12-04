@@ -121,7 +121,7 @@ impl Environment {
 
     pub fn builtin_defs(self, db: &dyn Db, dialect: Dialect) -> BuiltinDefs {
         match dialect {
-            Dialect::Standard => self.standard_builtins(db),
+            Dialect::Standard | Dialect::Buck2 => self.standard_builtins(db),
             Dialect::Bazel => self.bazel_builtins(db),
         }
     }

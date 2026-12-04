@@ -176,6 +176,26 @@ pub(super) fn resolve<'db>(
             if loaded.source == source_file.source {
                 return ProvidedBindingValue::Value(Type::unknown()).into();
             }
+            if super::buck2_data::is_module(db, loaded) {
+                if name.as_ref() != "value" {
+                    return error(format!(
+                        "Buck2 data module {module_name:?} exports only \"value\""
+                    ));
+                }
+                return match super::buck2_data::read(db, loaded.source) {
+                    Ok(value) => {
+                        let environment = SemanticModel::new(db, definition.program_file(db))
+                            .program_environment();
+                        ProvidedBindingValue::Value(super::buck2_data::value_type(
+                            db,
+                            &environment,
+                            value,
+                        ))
+                        .into()
+                    }
+                    Err(_) => ProvidedBindingValue::Value(Type::unknown()).into(),
+                };
+            }
             let loaded_file = db.load_export_file(source_file, loaded, &name);
             if source_file.is_type_interface(db) {
                 let index = ty_python_core::semantic_index(db, loaded_file);
@@ -409,7 +429,14 @@ pub(crate) fn resolve_dependency(
 ) -> LoadResolution {
     salsa::Database::unwind_if_revision_cancelled(db);
     match db.load_file(module, file.dialect, file) {
-        Ok(Some(file)) => LoadResolution::Resolved(file),
+        Ok(Some(file)) => {
+            if super::buck2_data::is_module(db, file) {
+                if let Err(err) = super::buck2_data::read(db, file.source) {
+                    return LoadResolution::Failed(format!("invalid data module: {err}"));
+                }
+            }
+            LoadResolution::Resolved(file)
+        }
         Ok(None) => LoadResolution::Pending,
         Err(error) => LoadResolution::Failed(format!("{error:#}")),
     }
@@ -770,6 +797,31 @@ mod tests {
         assert!(diagnostics[0]
             .headline_message()
             .starts_with("Could not resolve module"));
+    }
+
+    #[test]
+    fn buck2_json_edit_updates_imported_value() {
+        let (mut analysis, loader) = Analysis::new_for_test();
+        let mut fixture = starpls_hir::Fixture::new(&mut analysis.db);
+        let dialect = starpls_common::Dialect::Buck2;
+        let data =
+            fixture.add_file_with_options(&mut analysis.db, "data.json", "{}", dialect, None);
+        let caller = fixture.add_file_with_options(
+            &mut analysis.db,
+            "BUCK",
+            "load('data.json', row='value')\nprint(row['key'].upper())\n",
+            dialect,
+            None,
+        );
+        loader.add_files_from_fixture(&fixture);
+        for (json, valid) in [(r#"{"key":"text"}"#, true), (r#"{"key":42}"#, false)] {
+            analysis.update_file(data, json.into());
+            let diagnostics = analysis.snapshot().diagnostics(caller).unwrap();
+            assert_eq!(diagnostics.is_empty(), valid, "{diagnostics:?}");
+            if !valid {
+                assert_eq!(diagnostics[0].id().as_str(), "missing-attribute");
+            }
+        }
     }
 
     #[test]

@@ -31,6 +31,7 @@ use ty_site_packages::PythonVersionWithSource;
 use crate::Database;
 
 mod annotations;
+mod buck2_data;
 mod context;
 mod diagnostics;
 mod factory;
@@ -109,6 +110,7 @@ fn starlark_program_file(
     };
     let dialect = match dialect {
         Dialect::Standard => "standard",
+        Dialect::Buck2 => "buck2",
         Dialect::Bazel => "bazel",
     };
     let (context, bundled_cc_common) = match info {
@@ -168,6 +170,7 @@ fn starlark_program_dialect(db: &Database, program: Program<'_>) -> Option<Diale
     }
     match parts.next()? {
         "standard" => Some(Dialect::Standard),
+        "buck2" => Some(Dialect::Buck2),
         "bazel" => Some(Dialect::Bazel),
         _ => None,
     }
@@ -230,6 +233,7 @@ fn source_context(namespace: &str) -> Option<(Dialect, Option<FileInfo>)> {
     }
     let dialect = match parts.next()? {
         "standard" => Dialect::Standard,
+        "buck2" => Dialect::Buck2,
         "bazel" => Dialect::Bazel,
         _ => return None,
     };
