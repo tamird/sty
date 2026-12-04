@@ -684,8 +684,8 @@ export const solverInventory = {
     {
       "id": "ty-native-getattr-context",
       "title": "Infer finite getattr results and empty defaults",
-      "state": "Python enhancement candidate",
-      "summary": "Use finite member facts for getattr results and fresh empty defaults. Immutable storage guarantees have a separate host contract.",
+      "state": "Python issue reproduced; descriptor-safe extraction held",
+      "summary": "Stock upstream 559f2b loses str in the real ty #3964 getattr case and accepts a nonexistent method. A private prototype fixes that case and preserves raised-descriptor fallback to custom __getattr__ and an explicit default, but lookup precedence remains unresolved.",
       "sources": [
         {
           "commit": "dfe98a7daef8d3e8076f20e55ece2f4a98769331",
@@ -696,7 +696,7 @@ export const solverInventory = {
           ]
         }
       ],
-      "nextAction": "Reduce ordinary Python lookup cases; compare collection context with upstream #27665.",
+      "nextAction": "Continue at the existing descriptor-resolution boundary. Unconditional fallback widens bound methods; static lookup confuses instance storage, and reconstructing MRO precedence in the binder misses a class descriptor shadowing a non-data metaclass method. No qualified proposal.",
       "evidence": [
         {
           "label": "types/call/bind.rs",
@@ -709,6 +709,30 @@ export const solverInventory = {
         {
           "label": "types/call/checked.rs",
           "url": "https://github.com/tamird/ruff/blob/dfe98a7daef8d3e8076f20e55ece2f4a98769331/crates/ty_python_semantic/src/types/call/checked.rs#L1"
+        },
+        {
+          "label": "Actual upstream report:finite getattr precision",
+          "url": "https://github.com/astral-sh/ty/issues/3964"
+        },
+        {
+          "label": "Stock upstream loses str and accepts nonexistent method",
+          "url": "https://app.buildbuddy.io/invocation/3fb04395-2335-42a9-8788-87549d9f9137"
+        },
+        {
+          "label": "Private prototype:reporter and descriptor/custom getattr/default controls",
+          "url": "https://app.buildbuddy.io/invocation/09d7105c-b46c-432f-8b6a-a7d19f51cd58"
+        },
+        {
+          "label": "Existing complete Markdown fixture passes on private prototype",
+          "url": "https://app.buildbuddy.io/invocation/0bcd82f5-9484-4fe9-b3f1-52eb17385d49"
+        },
+        {
+          "label": "Held:bound-method and instance-storage failures",
+          "url": "https://app.buildbuddy.io/invocation/bb9c05e7-933c-41a3-93a3-0f758b009dcb"
+        },
+        {
+          "label": "Held:class descriptor shadows non-data metaclass method",
+          "url": "https://app.buildbuddy.io/invocation/2f8b2980-50d7-4f30-9ef1-625e90d0b655"
         }
       ],
       "qualified": false,

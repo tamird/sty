@@ -5,7 +5,7 @@ import { ruffForwardAudit } from './ruff-forward-audit.mjs';
 export { ruffForwardAudit };
 
 // Curation time; collecting provider observations does not advance it.
-export const reviewedAt = '2026-12-04T03:28:12.029667+00:00';
+export const reviewedAt = '2026-12-04T04:06:04.644275+00:00';
 
 export const projects = [
  {"name": "Bazel Skylib", "nextAction": "Prepare the qualified contribution for maintainer review.", "repo": "bazelbuild/bazel-skylib", "number": 641, "head": "72653c47516d08d74c05df23288b0d478b7e55d5", "draft": true, "summary": "Helper, collection, partial, provider and rule contracts.", "checks": "RBE bb64d86f: 88 root files pass with two warnings; five Gazelle files pass cleanly.", "followup": "The qualified bb64d86f workflow update is published. Public CI and review observations are recorded separately.", "dependencies": [["Skylib #643", "https://github.com/bazelbuild/bazel-skylib/pull/643"], ["Skylib #647", "https://github.com/bazelbuild/bazel-skylib/pull/647"], ["Skylib #644", "https://github.com/bazelbuild/bazel-skylib/pull/644"]], "evidence": [{"label": "bb64d86f workflow qualification", "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"}, {"label": "Published pin-only update", "url": "https://github.com/tamird/bazel-skylib/commit/72653c47516d08d74c05df23288b0d478b7e55d5"}, {"label": "Historical 14d05b98 workflow qualification", "url": "https://app.buildbuddy.io/invocation/8ff7faa8-2b15-4412-88dd-3bcdd71ec282"}, {"label": "Earlier published workflow update", "url": "https://github.com/tamird/bazel-skylib/commit/0d67032913356f4e43f700a5e04b1efa20af96ae"}]},
@@ -245,18 +245,18 @@ export const projects = [
 },
  {
   "name": "with_cfg.bzl",
-  "nextAction": "Resolve the released-Skylib provider-field binding, then qualify the consumer fix before proposing a published amendment.",
+  "nextAction": "Review the qualified three-commit settings-example amendment before updating #269.",
   "repo": "fmeum/with_cfg.bzl",
   "number": 269,
   "head": "406c151afa58f0819383c5b71a8ffaf917794363",
   "draft": true,
   "summary": "Selector kind, callback composition, overload and configuration contracts.",
-  "checks": "The consumer fix on the review branch passes runtime guard controls, native doubly_transitioned_test and buildifier. Strict checking passes with typed Skylib #641; released Skylib retains one Unknown provider-field binding.",
-  "followup": "A legal private-default override crashes the old consumer, precluding global private-default refinement. The two-commit consumer fix is published on a personal review branch, accepting nonempty defaults/string overrides and rejecting integer, empty and unset values before indexing. Public #269 stays at 406c151a; the remaining released-Skylib binding keeps it outside the amendment decision queue.",
+  "checks": "On released Skylib 1.8.2 with review checker 1b5525e, strict selections pass: 20 root files and three examples. Root advisory remains 2,423 errors and five warnings; example errors fall from 287 to 270, with zero example warnings. Canonical formatter and native doubly_transitioned_test pass.",
+  "followup": "The three-commit fork candidate replaces the earlier held 48fc488 consumer fix. It validates absent/non-string/empty/unset provider values before indexing, requires the executable consumed by transitioned_test, and enrolls the settings example in strict checking. Public #269 remains a draft at 406c151a. Its workflow pins qualified Sty review source 1b5525e; promoting that checker to main remains held for broader adopter checks.",
   "dependencies": [],
   "evidence": [
     {
-      "label": "Published two-commit consumer fix; released dependency still unqualified",
+      "label": "Historical two-commit consumer fix; superseded by qualified b64d536",
       "url": "https://github.com/tamird/with_cfg.bzl/compare/406c151afa58f0819383c5b71a8ffaf917794363...48fc488eb267b3fb9a2f64de945dd140ed1cf0f4"
     },
     {
@@ -286,8 +286,48 @@ export const projects = [
     {
       "label": "Buildifier on the review consumer fix",
       "url": "https://app.buildbuddy.io/invocation/184961b4-7242-402e-a8db-0086365a6d91"
+    },
+    {
+      "label": "Qualified three-commit amendment; not PR head",
+      "url": "https://github.com/tamird/with_cfg.bzl/commit/b64d53691e67bcf39aed7367d49628ebf7f1599b"
+    },
+    {
+      "label": "Released-Skylib exact pair:both strict selections and formatter pass",
+      "url": "https://app.buildbuddy.io/invocation/a3056a9e-5ed2-44d9-bfdd-2251bbb5b044"
+    },
+    {
+      "label": "Default/override and absent/int/empty/unset controls; native integration",
+      "url": "https://app.buildbuddy.io/invocation/3a1e1156-8c50-4342-945d-33d2efd0dfd3"
+    },
+    {
+      "label": "Review checker:ten canonical Sty targets pass",
+      "url": "https://app.buildbuddy.io/invocation/07c0fe7a-5839-4116-92bd-8926d9e8cf0f"
+    },
+    {
+      "label": "Exact Sty review revision; not promoted to main",
+      "url": "https://github.com/tamird/sty/commit/1b5525e17c9da26d83e6928490d9c9e30af6c4f9"
     }
-  ]
+  ],
+  "contributorReview": {
+    "kind": "amendment",
+    "status": "pending",
+    "head": "b64d53691e67bcf39aed7367d49628ebf7f1599b",
+    "baseHead": "406c151afa58f0819383c5b71a8ffaf917794363",
+    "url": "https://github.com/tamird/with_cfg.bzl/commit/b64d53691e67bcf39aed7367d49628ebf7f1599b",
+    "title": "Update #269 with the validated settings example",
+    "summary": "Approve the exact three-commit amendment: validate setting values, require the consumed executable, and add the example to strict checking. Both strict selections pass on released Skylib.",
+    "body": "Approve updating [with_cfg #269](https://github.com/fmeum/with_cfg.bzl/pull/269) from `406c151afa58f0819383c5b71a8ffaf917794363` to [b64d53691e](https://github.com/tamird/with_cfg.bzl/commit/b64d53691e67bcf39aed7367d49628ebf7f1599b)? The verified personal branch is `prep/strict-settings-example-20261204`. The public PR remains a draft at the old head.\n\nThis three-commit amendment replaces the held `48fc488` version. A legal override of the private setting default can supply an integer; the previous consumer indexes it as a string and crashes. The shared helper now accepts nonempty string values and rejects absent fields, integers, empty strings and `unset` before indexing. It uses `getattr(..., \"value\", None)` because released Skylib permits constructing BuildSettingInfo without that field. The amendment also requires the executable actually consumed by `transitioned_test`, declares the transition result and adds this settings example to strict checking. The two-file delta is +15/−7.\n\n[Both strict selections pass with released Skylib 1.8.2](https://app.buildbuddy.io/invocation/a3056a9e-5ed2-44d9-bfdd-2251bbb5b044): 20 root files and three examples. Root advisory is unchanged at 2,423 errors and five warnings; example errors decrease from 287 to 270, with zero example warnings. Canonical formatter passes. [Runtime controls and `doubly_transitioned_test` pass](https://app.buildbuddy.io/invocation/3a1e1156-8c50-4342-945d-33d2efd0dfd3), accepting valid defaults/string overrides and rejecting the four invalid cases.\n\nThe workflow pins [Sty review revision 1b5525e17](https://github.com/tamird/sty/commit/1b5525e17c9da26d83e6928490d9c9e30af6c4f9), whose [ten canonical targets pass](https://app.buildbuddy.io/invocation/07c0fe7a-5839-4116-92bd-8926d9e8cf0f). That checker is reachable on its review branch; promotion to Sty main remains held for broader adopter checks. This decision concerns only the exact with_cfg PR amendment, not checker promotion.\n\nThe complete native range-diff retains the published pin commit and adds all three proposed commits:\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 7628aba59fc362d69d1106ac13bcadd6f64b9b1e..406c151afa58f0819383c5b71a8ffaf917794363 7628aba59fc362d69d1106ac13bcadd6f64b9b1e..b64d53691e67bcf39aed7367d49628ebf7f1599b\n```\n\n```diff\n1:  406c151 = 1:  406c151 Update the Sty checker to bb64d86f\n-:  ------- > 2:  9f4c03d Require the executable used by transitioned_test\n-:  ------- > 3:  48fc488 Validate setting values before deriving output names\n-:  ------- > 4:  b64d536 Check setting values from released Skylib\n```\n"
+  },
+  "refinement": {
+    "before": {
+      "base": "7628aba59fc362d69d1106ac13bcadd6f64b9b1e",
+      "head": "406c151afa58f0819383c5b71a8ffaf917794363"
+    },
+    "after": {
+      "base": "7628aba59fc362d69d1106ac13bcadd6f64b9b1e",
+      "head": "b64d53691e67bcf39aed7367d49628ebf7f1599b"
+    }
+  }
 },
  {
   "name": "rules_runfiles_group",
@@ -2602,8 +2642,8 @@ const reviewedTyWork = [
   {
     "id": "ty-boolean-payload-tuples",
     "title": "Retain Boolean tags alongside tuple payloads",
-    "state": "Python enhancement candidate",
-    "summary": "Keep the relationship between a Boolean tag and its payload when a tuple is formed from local values. Extraction and runtime qualification remain incomplete.",
+    "state": "Paired Python failures reproduced; extraction remains open",
+    "summary": "Upstream 559f2b762 reports two distinct errors: returning (flag,value) when the payload was set by the flag across a join, and reading an unpacked value after if flag. Fork 07a4f30 passes both. Both reject independent flags and reassigned payloads, and accept indexed if item[0] is True: return item[1].",
     "sources": [
       {
         "commit": "dfe98a7daef8d3e8076f20e55ece2f4a98769331",
@@ -2613,11 +2653,19 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Reduce a Python example; verify mutations, loop headers, ownership of the source values and subsequent narrowing.",
+    "nextAction": "Extract the producer-side relationship without broadening unrelated Boolean guards. Historical b1089416 changes the global Boolean guard inventory and relies on assumption-specific reachability absent from 559f; no qualified proposal yet.",
     "evidence": [
       {
         "label": "Reviewed implementation",
         "url": "https://github.com/tamird/ruff/blob/dfe98a7daef8d3e8076f20e55ece2f4a98769331/crates/ty_python_semantic/src/types/infer/builder.rs#L8099"
+      },
+      {
+        "label": "Current upstream:both correlation failures and negative/indexed controls",
+        "url": "https://app.buildbuddy.io/invocation/5fb4ce1f-cf4c-4969-abb8-0c64ba122469"
+      },
+      {
+        "label": "Fork:both correlations pass with the same controls",
+        "url": "https://app.buildbuddy.io/invocation/7cd7ab44-811e-4f36-8eb8-b1a0ce75d68f"
       }
     ]
   },
@@ -2912,7 +2960,7 @@ const reviewedTyWork = [
     "state": "CLI package builtins qualified on review branch",
     "summary": "Review-only d3984734 adds glob/oncall signatures atop the qualified loader. The real no_prelude hello_world BUCK goes from three errors to zero, with two dependencies discovered; six malformed calls are rejected and a valid .bzl macro is clean. Ten repository targets pass, and Standard lacks both names. Sty checks signatures, not evaluator invocation phase. BXL and LSP remain outside this scope.",
     "sources": [],
-    "nextAction": "Finish source review/integration of the CLI candidate; keep evaluator-phase, BXL and editor behavior separate.",
+    "nextAction": "Finish review/integration of the qualified CLI/editor slices. Investigate structured callable information from Buck2’s evaluated-prelude member lookup; defining-module docs lose valid Select alternatives and cannot describe project-specific aliases.",
     "evidence": [
       {
         "label": "Current dialect and annotation-mode owner",
@@ -2949,16 +2997,32 @@ const reviewedTyWork = [
       {
         "label": "Standard dialect excludes glob and oncall",
         "url": "https://app.buildbuddy.io/invocation/21b7f1d2-aef7-4fb1-a97b-0bd578de3196"
+      },
+      {
+        "label": "Qualified editor follow-up; review branch only",
+        "url": "https://github.com/tamird/sty/commit/35c44b0b1c545b7b62cd6b2bfb1764b7f1c56759"
+      },
+      {
+        "label": "Prelude example:native target configures, Sty misses python_binary",
+        "url": "https://app.buildbuddy.io/invocation/4251d79d-225f-4cda-b1bb-e22d2b2a27ed"
+      },
+      {
+        "label": "Evaluated native members and aliases have project-specific signatures",
+        "url": "https://app.buildbuddy.io/invocation/710c33ad-8fec-4ff4-9c67-ad2612cac7f7"
+      },
+      {
+        "label": "Defining-module docs omit valid Select alternatives",
+        "url": "https://app.buildbuddy.io/invocation/430159fb-782d-49d1-b7dc-969b1382826e"
       }
     ]
   },
   {
     "id": "host-buck2-loads",
     "title": "Buck2 cell and data-module loading",
-    "state": "Qualified CLI review candidate; not on main",
-    "summary": "Review-only Sty 1e84a805 passes ten repository test targets plus native/CLI controls for active packages, cell aliases, canonical cross-cell rejection, JSON edits/retargeting, typed TOML and one diagnostic per error. Both no-prelude imports are verified. The follow-up d3984734 package-builtin review clears the three no_prelude BUCK diagnostics. The candidate is CLI-only and does not support configured parent-relative imports.",
+    "state": "CLI and editor loading qualified on review branches; not main",
+    "summary": "Review-only 35c44b0 extends 1e84/d398 with stdio editor loading. Both no_prelude load jumps resolve; an unsaved glob(42) is typed. The watcher tracks project .buckconfig above the opened folder: cell remapping retargets navigation, invalid config suppresses stale resolution, and repair restores it. A native configured TARGETS.fixture navigates when the client marks it Starlark. BXL, workspace references and rename remain outside this scope; VS Code custom names need files.associations.",
     "sources": [],
-    "nextAction": "Finish review/integration of the qualified loader and package-builtin follow-up; retain the CLI-only and parent-relative limits.",
+    "nextAction": "Finish review/integration of the qualified CLI and editor candidates; retain configured parent-relative and editor feature limits.",
     "evidence": [
       {
         "label": "Existing module-loader interface",
@@ -3003,6 +3067,22 @@ const reviewedTyWork = [
       {
         "label": "Qualified package-builtin follow-up clears the three diagnostics",
         "url": "https://app.buildbuddy.io/invocation/e6511973-a063-4b19-bb25-701183fcbebc"
+      },
+      {
+        "label": "Exact editor review commit; not main",
+        "url": "https://github.com/tamird/sty/commit/35c44b0b1c545b7b62cd6b2bfb1764b7f1c56759"
+      },
+      {
+        "label": "Native/stdio editor loads, unsaved text, configuration watcher and repair",
+        "url": "https://app.buildbuddy.io/invocation/2af6ec49-c169-4737-838c-e123e29066db"
+      },
+      {
+        "label": "Editor candidate:ten repository test targets pass",
+        "url": "https://app.buildbuddy.io/invocation/80c362a3-036e-4547-8213-2430b43bb392"
+      },
+      {
+        "label": "Parent editor baseline",
+        "url": "https://app.buildbuddy.io/invocation/d5eae7cd-6fc1-4390-8088-6235bd9b3bf1"
       }
     ]
   },
