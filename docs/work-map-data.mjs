@@ -4073,9 +4073,9 @@ const reviewedTyWork = [
     "id": "host-buck2-rule-context",
     "title": "Buck2 rule callback types",
     "state": "Qualified locally",
-    "summary": "Sty prototypes recover a closed attribute map from frozen Buck2 records and check loaded callbacks against the attributes that reach native rule(). A wrapper that removes a field triggers a diagnostic at the registration and identifies the field access in the callback.",
+    "summary": "Sty prototypes recover closed attribute maps from frozen Buck2 records, including dictionaries stored by name and first read after import. Ty tracks updates to a fresh dictionary copy while checking a wrapper. Direct registrations check loaded callbacks against the attributes that reach native rule().",
     "sources": [],
-    "nextAction": "Check the bundled prelude’s make_rules and make_rule together. Carry the frozen record fields through the wrapper, including its empty default, dictionary copy and overrides. Verify the original alias and a misspelled field against native Buck2.",
+    "nextAction": "Carry each record from make_rules into make_rule in the bundled prelude, including the omitted empty default. Verify the original alias and a misspelled field against native Buck2.",
     "evidence": [
       {
         "label": "Earlier Sty misses the mismatch that Buck2 rejects",
@@ -4124,6 +4124,14 @@ const reviewedTyWork = [
       {
         "label": "Wrapper arguments and defaults survive a finite tuple loop",
         "url": "https://app.buildbuddy.io/invocation/5548ea38-f3a2-42e5-aa18-2fb5fea0381f"
+      },
+      {
+        "label": "Wrapper dictionary update preserves an overwritten field’s type",
+        "url": "https://app.buildbuddy.io/invocation/3f41366a-adbd-4abd-8c76-763e88b2d86c"
+      },
+      {
+        "label": "Integrated Sty IDE suite with frozen record and wrapper inference",
+        "url": "https://app.buildbuddy.io/invocation/500e0bd1-3a26-4fe0-a086-9a37662b279b"
       }
     ]
   },
