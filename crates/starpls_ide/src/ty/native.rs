@@ -46,9 +46,24 @@ const IMMUTABLE_ATOMS: [&str; 4] = ["Label", "File", "DottedVersion", "depset"];
 
 const STANDARD_PATH: &str = "starpls-native:standard.pyi";
 const BAZEL_PATH: &str = "starpls-native:bazel.pyi";
-pub(super) const BUCK2_FUNCTIONS: &[&str] = &["glob", "oncall", "record", "field", "enum", "rule"];
-pub(super) const BUCK2_VALUES: &[&str] =
-    &["attrs", "AnalysisContext", "Artifact", "Attr", "Dependency"];
+pub(super) const BUCK2_FUNCTIONS: &[&str] = &[
+    "glob",
+    "oncall",
+    "record",
+    "field",
+    "enum",
+    "rule",
+    "provider",
+    "provider_field",
+];
+pub(super) const BUCK2_VALUES: &[&str] = &[
+    "attrs",
+    "AnalysisContext",
+    "Artifact",
+    "Attr",
+    "Dependency",
+    "Provider",
+];
 const STORED_GLOB: &str = "_starpls_native_stored_glob";
 const GROUP_TARGET_PROVIDER_BOUND_NAME: &str = "_starpls_group_target_provider_bound";
 const GROUP_TARGET_PROVIDER_BOUND: &str = "_starpls_types.DefaultInfo[_starpls_types.depset[_starpls_types.File], None] | _starpls_types.PackageSpecificationInfo";
@@ -2435,19 +2450,27 @@ _starpls_annotation_Attr = Attr
 class _Buck2Open:
     def __getattr__(self, name: _builtins.str) -> _starpls_unknown: ...
 
-class _Buck2Artifact(_Buck2Open):
+class _Buck2TypeSymbol(_builtins.type):
+    # These type objects participate in type expressions and have no constructor.
+    def __call__(self, unavailable: _typing.Never, /) -> _typing.Never: ...
+
+class _Buck2Artifact(_Buck2Open, metaclass=_Buck2TypeSymbol):
     @property
     def short_path(self) -> _builtins.str: ...
 
-# Buck2 exposes Artifact as a type symbol without a constructor.
-Artifact: _builtins.object
+Artifact = _Buck2Artifact
 _starpls_annotation_Artifact = _Buck2Artifact
 
-class _Buck2Dependency(_Buck2Open):
-    def __getitem__(self, provider: _builtins.object, /) -> _starpls_unknown: ...
+class _Buck2Provider: ...
+Provider: _buck2_typing.TypeForm[_Buck2Provider]
+_starpls_annotation_Provider = _Buck2Provider
+
+class _Buck2Dependency(_Buck2Open, metaclass=_Buck2TypeSymbol):
+    def __getitem__[P: _Buck2Provider](self, provider: _builtins.type[P], /) -> P: ...
+    def get[P: _Buck2Provider](self, provider: _builtins.type[P], /) -> P | None: ...
     def sub_target(self, subtarget: _builtins.str, /) -> _Buck2Dependency: ...
 
-Dependency: _builtins.object
+Dependency = _Buck2Dependency
 _starpls_annotation_Dependency = _Buck2Dependency
 
 class _Buck2Attrs(_Buck2Open):
@@ -2500,6 +2523,18 @@ def field(typ: _Buck2SequenceForm, /, default: _builtins.object) -> _Buck2Field[
 def field[T](typ: _buck2_typing.TypeForm[T], /) -> _Buck2Field[T, _typing.Literal[False]]: ...
 @_typing.overload
 def field[T](typ: _buck2_typing.TypeForm[T], /, default: _builtins.object) -> _Buck2Field[T, _typing.Literal[True]]: ...
+
+class _Buck2ProviderField[T, HasDefault]: ...
+@_typing.overload
+def provider_field(typ: _Buck2SequenceForm, /) -> _Buck2ProviderField[_starpls_unknown, _typing.Literal[False]]: ...
+@_typing.overload
+def provider_field(typ: _Buck2SequenceForm, /, *, default: _builtins.object) -> _Buck2ProviderField[_starpls_unknown, _typing.Literal[True]]: ...
+@_typing.overload
+def provider_field[T](typ: _buck2_typing.TypeForm[T], /) -> _Buck2ProviderField[T, _typing.Literal[False]]: ...
+@_typing.overload
+def provider_field[T](typ: _buck2_typing.TypeForm[T], /, *, default: _builtins.object) -> _Buck2ProviderField[T, _typing.Literal[True]]: ...
+
+def provider(*, fields: _typing.Mapping[_builtins.str, _buck2_typing.TypeForm[_typing.Any] | _Buck2ProviderField[_typing.Any, _typing.Any] | _Buck2SequenceForm] | _Buck2SequenceForm, doc: _builtins.str = ...) -> _starpls_unknown: ...
 "#,
         );
     }

@@ -19,6 +19,7 @@ use ruff_python_ast::Stmt;
 use ruff_text_size::Ranged;
 use ruff_text_size::TextRange;
 use rustc_hash::FxHashMap;
+use rustc_hash::FxHashSet;
 use starpls_bazel::attr::AttributeKind;
 use starpls_hir::Db as _;
 use ty_python_core::definition::Definition;
@@ -859,6 +860,8 @@ pub(super) enum BuiltinFunction {
     UseExtension,
     UseRepositoryRule,
     Buck2Field,
+    Buck2Provider,
+    Buck2ProviderField,
     Buck2Rule,
     Buck2Enum,
     Buck2Record,
@@ -967,6 +970,12 @@ pub(super) fn declaration<'db>(
         "rule" if path.as_str() == "starpls-native:standard.pyi" => BuiltinFunction::Buck2Rule,
         "enum" if path.as_str() == "starpls-native:standard.pyi" => BuiltinFunction::Buck2Enum,
         "field" if path.as_str() == "starpls-native:standard.pyi" => BuiltinFunction::Buck2Field,
+        "provider" if path.as_str() == "starpls-native:standard.pyi" => {
+            BuiltinFunction::Buck2Provider
+        }
+        "provider_field" if path.as_str() == "starpls-native:standard.pyi" => {
+            BuiltinFunction::Buck2ProviderField
+        }
         "record" if path.as_str() == "starpls-native:standard.pyi" => BuiltinFunction::Buck2Record,
         "existing_rules" => BuiltinFunction::ExistingRules,
         "rule" => BuiltinFunction::Rule { repository: false },
@@ -1045,7 +1054,7 @@ pub(super) fn result<'db>(
         BuiltinFunction::ModuleExtension => super::module_extension::extension(db, call),
         BuiltinFunction::UseExtension => super::module_extension::proxy(db, call),
         BuiltinFunction::UseRepositoryRule => super::repository_rule::proxy(db, call),
-        BuiltinFunction::Buck2Field => {
+        BuiltinFunction::Buck2Field | BuiltinFunction::Buck2ProviderField => {
             let refined = buck2_sequence_field(db, call);
             if let Some(diagnostic) =
                 buck2_field_diagnostic(db, call, refined.unwrap_or(call.return_type()))
@@ -1054,6 +1063,7 @@ pub(super) fn result<'db>(
             }
             refined
         }
+        BuiltinFunction::Buck2Provider => buck2_provider(db, call),
         BuiltinFunction::Buck2Rule => None,
         BuiltinFunction::Buck2Enum => buck2_enum(db, call),
         BuiltinFunction::Buck2Record => buck2_record(db, call, diagnostics),
@@ -3467,7 +3477,6 @@ fn buck2_record<'db>(
         name: Name::new("_Buck2Field"),
     }
     .resolve_type(db)?;
-    let mut parameters = vec![Parameter::positional_only(Some(Name::new("self")))];
     let mut fields = Vec::new();
     for keyword in &call.call().arguments.keywords {
         let name = keyword.arg.as_ref()?;
@@ -3492,28 +3501,120 @@ fn buck2_record<'db>(
             }
         };
         let source = FileRange::new(call.file().file(db), name.range());
-        let parameter = Parameter::keyword_only(name.id.clone())
-            .with_annotated_type(ty)
-            .with_source_range(source);
-        parameters.push(if has_default {
-            parameter.with_default_type(ty)
-        } else {
-            parameter
-        });
         fields.push(ProvidedField {
             name: name.id.clone(),
             ty,
-            is_required: true,
+            is_required: !has_default,
             source: Some(source),
         });
+    }
+    buck2_keyword_class(db, call, "record", Box::default(), fields)
+}
+
+fn buck2_provider<'db>(db: &'db Database, call: &CheckedCall<'_, 'db>) -> Option<Type<'db>> {
+    if call.has_binding_errors() {
+        return None;
+    }
+    let declarations = call.declaration()?.program_file(db);
+    let base = native_class(db, declarations, "Provider")?;
+    let descriptor = ProvidedBindingValue::Export {
+        value: None,
+        file: declarations,
+        name: Name::new("_Buck2ProviderField"),
+    }
+    .resolve_type(db)?;
+    let file = call.file().file(db);
+    let environment = ProgramEnvironment::from_file(call.file());
+    let fields = if let Some(mapping) = call.dictionary_argument(db, "fields") {
+        if !mapping.is_complete() || !mapping.items.iter().all(DictionaryItem::is_required) {
+            return None;
+        }
+        mapping
+            .items
+            .into_vec()
+            .into_iter()
+            .map(|item| {
+                let (ty, has_default) = match item.ty.class_specialization(db, &environment) {
+                    Some((class, specialization)) if Type::from(class) == descriptor => {
+                        let [ty, has_default] = specialization.types(db) else {
+                            return None;
+                        };
+                        (*ty, has_default.as_bool_literal()?)
+                    }
+                    _ => {
+                        let ty = item.ty.project_type_form(db, &environment);
+                        // Legacy sequence forms describe types by their elements.
+                        // A value-context list type cannot recover that declaration.
+                        let ty = if ty == item.ty && !ty.is_none(db) {
+                            Type::unknown()
+                        } else {
+                            ty
+                        };
+                        (ty, false)
+                    }
+                };
+                Some(ProvidedField {
+                    name: item.name,
+                    ty,
+                    is_required: !has_default,
+                    source: Some(FileRange::new(file, item.source)),
+                })
+            })
+            .collect::<Option<Vec<_>>>()?
+    } else {
+        let CheckedArgument::Value {
+            expression: Some(expression),
+            ..
+        } = call.argument("fields")
+        else {
+            return None;
+        };
+        let mut names = FxHashSet::default();
+        literal_sequence_elements(expression)?
+            .iter()
+            .map(|element| {
+                let name = call.expression_type(element)?.string_literal_value(db)?;
+                names.insert(name).then(|| ProvidedField {
+                    name: Name::new(name),
+                    ty: Type::unknown(),
+                    is_required: false,
+                    source: Some(FileRange::new(file, element.range())),
+                })
+            })
+            .collect::<Option<Vec<_>>>()?
+    };
+    buck2_keyword_class(db, call, "provider", Box::from([base]), fields)
+}
+
+fn buck2_keyword_class<'db>(
+    db: &'db Database,
+    call: &CheckedCall<'_, 'db>,
+    default_name: &str,
+    bases: Box<[Type<'db>]>,
+    mut fields: Vec<ProvidedField<'db>>,
+) -> Option<Type<'db>> {
+    let environment = ProgramEnvironment::from_file(call.file());
+    let mut parameters = vec![Parameter::positional_only(Some(Name::new("self")))];
+    for field in &mut fields {
+        let mut parameter =
+            Parameter::keyword_only(field.name.clone()).with_annotated_type(field.ty);
+        if let Some(source) = field.source {
+            parameter = parameter.with_source_range(source);
+        }
+        if !field.is_required {
+            parameter = parameter.with_default_type(field.ty);
+        }
+        parameters.push(parameter);
+        // Defaulted fields are present on every constructed instance.
+        field.is_required = true;
     }
     let init = Signature::new(
         Parameters::standard(parameters),
         Type::none(db, &environment),
     );
     ProvidedClass {
-        name: provider_name(db, call, false).unwrap_or_else(|| Name::new("record")),
-        bases: Box::default(),
+        name: provider_name(db, call, false).unwrap_or_else(|| Name::new(default_name)),
+        bases,
         class_members: Box::from([(
             Name::new("__init__"),
             Type::function_like_callable(db, init),

@@ -829,6 +829,8 @@ fn registration_parameter_type<'db>(
         BuiltinFunction::UseRepositoryRule => return None,
         BuiltinFunction::Buck2Enum
         | BuiltinFunction::Buck2Field
+        | BuiltinFunction::Buck2Provider
+        | BuiltinFunction::Buck2ProviderField
         | BuiltinFunction::Buck2Record
         | BuiltinFunction::KeywordRecord(_) => return None,
         BuiltinFunction::KeywordRecordGetattr(_) => return None,
@@ -1905,7 +1907,7 @@ mod tests {
     }
 
     #[test]
-    fn buck2_rule_context_preserves_collection_attribute_types() {
+    fn buck2_rule_context_preserves_attribute_and_provider_types() {
         let source = r#"def profiles(value: dict[str, int | None]) -> None: pass
 def sources(value: dict[str, Artifact] | list[Artifact]) -> None: pass
 def strings(value: dict[str, str]) -> None: pass
@@ -1913,6 +1915,12 @@ def list_only(value: list[Artifact]) -> None: pass
 def path(value: str) -> None: pass
 def count(value: int) -> None: pass
 def dependency(value: Dependency) -> None: pass
+def provider_value(value: Provider) -> None: pass
+
+AndroidInfo = provider(fields = {
+    "manifest": Artifact,
+    "values_file": provider_field(Artifact | None, default = None),
+})
 
 def impl(ctx):
     profiles(ctx.attrs.profiles)
@@ -1925,6 +1933,11 @@ def impl(ctx):
     dependency(ctx.attrs.tool)
     dependency(ctx.attrs.toolchain)
     path(ctx.attrs.dep)
+    provider_value(AndroidInfo(manifest = ctx.attrs.source))
+    AndroidInfo(manifest = "not an artifact")
+    path(ctx.attrs.dep[AndroidInfo].manifest.short_path)
+    count(ctx.attrs.dep[AndroidInfo].manifest.short_path)
+    provider_value(ctx.attrs.dep.get(AndroidInfo))
     return []
 
 example = rule(
@@ -1938,6 +1951,7 @@ example = rule(
         "toolchain": attrs.toolchain_dep(),
     },
 )
+Artifact()
 "#;
         let (mut analysis, loader) = Analysis::new_for_test();
         let mut fixture = starpls_hir::Fixture::new(&mut analysis.db);
@@ -1955,21 +1969,30 @@ example = rule(
         let mut spans: Vec<_> = diagnostics
             .iter()
             .map(|diagnostic| {
-                assert_eq!(diagnostic.id().as_str(), "invalid-argument-type");
-                diagnostic.primary_span().unwrap().range().unwrap()
+                (
+                    diagnostic.primary_span().unwrap().range().unwrap(),
+                    diagnostic.id().as_str(),
+                )
             })
             .collect();
-        spans.sort_unstable_by_key(|range| range.start());
+        spans.sort_unstable_by_key(|(range, _)| range.start());
         assert_eq!(
             spans
                 .into_iter()
-                .map(|range| &source[range])
+                .map(|(range, id)| (&source[range], id))
                 .collect::<Vec<_>>(),
             [
-                "ctx.attrs.profiles",
-                "ctx.attrs.members",
-                "ctx.attrs.source.short_path",
-                "ctx.attrs.dep",
+                ("ctx.attrs.profiles", "invalid-argument-type"),
+                ("ctx.attrs.members", "invalid-argument-type"),
+                ("ctx.attrs.source.short_path", "invalid-argument-type"),
+                ("ctx.attrs.dep", "invalid-argument-type"),
+                ("manifest = \"not an artifact\"", "invalid-argument-type"),
+                (
+                    "ctx.attrs.dep[AndroidInfo].manifest.short_path",
+                    "invalid-argument-type",
+                ),
+                ("ctx.attrs.dep.get(AndroidInfo)", "invalid-argument-type"),
+                ("Artifact()", "missing-argument"),
             ],
         );
     }
