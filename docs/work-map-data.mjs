@@ -4184,9 +4184,9 @@ const reviewedTyWork = [
     "id": "host-buck2-rule-context",
     "title": "Buck2 rule callback types",
     "state": "Qualified locally",
-    "summary": "Sty diagnoses callback attribute errors through a simple imported Buck2 wrapper. The real prelude returns a dictionary comprehension from make_rules, so the staged direct-call check never sees its inner registration. Native Buck2 rejects the alias typo.",
+    "summary": "Sty checks the untouched bundled alias with no diagnostics using the schema emitted by Buck2. The typo control reports exactly one missing field. The plugin probe accepts plugins.PluginKind annotations and rejects plugins.All for pulls_plugins.",
     "sources": [],
-    "nextAction": "Resolve the Sty CLI failure against the real alias. The native audit returns alias_impl and actual: Dependency | None, and the signature bytes match the prelude source. The new CLI revision reports which callback check fails. The in-memory fixture already accepts actual and diagnoses a misspelling.",
+    "nextAction": "The same CLI and IDE checks and alias and plugin probes pass with one Sty commit and two Ruff commits on the direct-rule checker bases. For editor integration, verify that Buck2's tracked evaluation refreshes the attributes after a saved edit to a transitive load while the callback signature stays unchanged. The CLI's signature check alone cannot detect that change.",
     "evidence": [
       {
         "label": "Earlier Sty misses the mismatch that Buck2 rejects",
@@ -4275,6 +4275,26 @@ const reviewedTyWork = [
       {
         "label": "Native bundled alias audit finds alias_impl and actual: Dependency | None",
         "url": "https://app.buildbuddy.io/invocation/bb16ee1f-2f60-4760-bb58-b40413479a15"
+      },
+      {
+        "label": "Changing only DefaultInfo() enables the real alias body check and typo diagnostic",
+        "url": "https://app.buildbuddy.io/invocation/fe448d02-ed37-4fe7-8e70-530c043d1ef7"
+      },
+      {
+        "label": "Sty checks the original alias and locates the misspelled field using the native schema",
+        "url": "https://app.buildbuddy.io/invocation/7857f3a6-93cb-4f0c-92ad-caec5eb2c834"
+      },
+      {
+        "label": "Sty IDE and CLI suites with the qualified plugin annotation projection",
+        "url": "https://app.buildbuddy.io/invocation/1bc91930-84d4-47c3-a673-6d2c85bc691d"
+      },
+      {
+        "label": "Reduced Sty integration",
+        "url": "https://github.com/tamird/sty/commit/a8d4eb07b2eb851810ee041770bed47222363fb9"
+      },
+      {
+        "label": "Reduced integration passes CLI, IDE, real alias, typo, and plugin checks",
+        "url": "https://app.buildbuddy.io/invocation/134940b0-cb20-48b2-a448-f4a832f12540"
       },
       {
         "label": "Sty CLI and IDE tests pass, including the evaluated-schema typo control",
