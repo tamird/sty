@@ -1005,9 +1005,13 @@ fn buck2_wrapper_diagnostics<'db>(
         .arguments
         .find_keyword(parameter.as_str())?
         .value;
-    let function = view.expression_type(callback)?.as_function_literal()?;
+    let callback_ty = view.expression_type(callback);
+    eprintln!("wrapper inputs {inputs:?}, callback {callback_ty:?}");
+    let function = callback_ty?.as_function_literal()?;
     let attrs = &registration.arguments.find_keyword("attrs")?.value;
-    let mapping = view.dictionary_argument(registration, attrs)?;
+    let mapping = view.dictionary_argument(registration, attrs);
+    eprintln!("wrapper mapping {mapping:?}");
+    let mapping = mapping?;
     let context = buck2_registration_context(
         db,
         &wrapper_model,
@@ -1015,7 +1019,10 @@ fn buck2_wrapper_diagnostics<'db>(
         mapping,
         declaration.program_file(db),
     )?;
-    buck2_callback_diagnostics(db, model.program_file(), call.range(), function, context)
+    let result =
+        buck2_callback_diagnostics(db, model.program_file(), call.range(), function, context);
+    eprintln!("wrapper result {result:?}");
+    result
 }
 
 fn buck2_callback_diagnostics<'db>(
