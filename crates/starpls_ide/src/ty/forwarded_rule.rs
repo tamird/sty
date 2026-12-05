@@ -26,6 +26,7 @@ use ty_python_semantic::types::Parameter;
 use ty_python_semantic::types::Parameters;
 use ty_python_semantic::types::Signature;
 use ty_python_semantic::types::Type;
+use ty_python_semantic::HasDefinition;
 use ty_python_semantic::HasType;
 use ty_python_semantic::ProgramEnvironment;
 use ty_python_semantic::SemanticModel;
