@@ -4186,7 +4186,7 @@ const reviewedTyWork = [
     "state": "Qualified locally",
     "summary": "Sty checks the untouched bundled alias with no diagnostics using the schema emitted by Buck2. The typo control reports exactly one missing field. The plugin probe accepts plugins.PluginKind annotations and rejects plugins.All for pulls_plugins.",
     "sources": [],
-    "nextAction": "The same CLI and IDE checks and alias and plugin probes pass with one Sty commit and two Ruff commits on the direct-rule checker bases. For editor integration, verify that Buck2's tracked evaluation refreshes the attributes after a saved edit to a transitive load while the callback signature stays unchanged. The CLI's signature check alone cannot detect that change.",
+    "nextAction": "Prototype editor refresh using the qualified direct audit for an explicit Buck2 module and exported rule. Run the audit and callback check on saved files, then publish through Sty's existing diagnostic tickets if the buffer and saved inputs still match. The callback signature alone cannot detect recent changes to loaded files.",
     "evidence": [
       {
         "label": "Earlier Sty misses the mismatch that Buck2 rejects",
@@ -4295,6 +4295,22 @@ const reviewedTyWork = [
       {
         "label": "Reduced integration passes CLI, IDE, real alias, typo, and plugin checks",
         "url": "https://app.buildbuddy.io/invocation/134940b0-cb20-48b2-a448-f4a832f12540"
+      },
+      {
+        "label": "Same Buck2 daemon refreshes a rule attribute after a transitive load changes",
+        "url": "https://app.buildbuddy.io/invocation/4c65dd5e-fa61-4450-a2cc-2b5b734babcb"
+      },
+      {
+        "label": "Direct Buck2 rule audit integration passes the Sty CLI and IDE suites",
+        "url": "https://app.buildbuddy.io/invocation/6717dcfc-11e1-4c5e-be62-1394fc6109bb"
+      },
+      {
+        "label": "Sty reads the evaluated rule directly from Buck2",
+        "url": "https://github.com/tamird/sty/commit/a2d290f114a7e505a4e4efdbba1f291b9fddc130"
+      },
+      {
+        "label": "Live Buck2 audit checks the bundled alias and catches the typo",
+        "url": "https://app.buildbuddy.io/invocation/46b68847-ffd5-48f5-b0a4-4e20ea09cfb9"
       },
       {
         "label": "Sty CLI and IDE tests pass, including the evaluated-schema typo control",
@@ -4880,7 +4896,7 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Finish qualification of the fresh-literal callback fix, including the actual LLVM corpus case, before preparing an upstream proposal. Continue isolating the remaining solver improvements.",
+    "nextAction": "The fork fix passes the LLVM corpus case. The broader upstream port caused a measured inference regression; keep upstream review held while isolating the information needed from sibling arguments to preserve the inferred return type.",
     "evidence": [
       {
         "label": "Pristine upstream literal-callback failure",
@@ -4952,7 +4968,7 @@ const reviewedTyWork = [
         "url": "https://github.com/astral-sh/ruff/pull/30561"
       }
     ],
-    "nextAction": "Repair with_cfg dictionary-union admission and the fork-only generic callback rejection; compare the remaining body-domain APIs with upstream."
+    "nextAction": "Keep the experimental overload domains in the fork. A smaller host interface still needs registration-specific binding inference: regular place resolution gets its binding types from definition queries that do not have the function-body context. Check whether those queries can carry a narrower input for the affected body while sharing the annotation and signature. Include a local alias of the parameter in the probe so a change limited to direct parameter reads cannot appear to work."
   },
   {
     "id": "ty-saved-tag-narrowing",
