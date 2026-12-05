@@ -2679,10 +2679,14 @@ export const upstream = [
         {
           "label": "Scoped upstream range fix passes all 535 selected Markdown and unit targets",
           "url": "https://app.buildbuddy.io/invocation/0a2fb6b6-183b-450f-8b7a-152cc3875f0e"
+        },
+        {
+          "label": "Removing the broader fork rule passes the Sty CLI, IDE, and real Bazel workspace checks",
+          "url": "https://app.buildbuddy.io/invocation/ba71c1d6-eff6-4a09-b06a-8280a0fc844e"
         }
       ]
     },
-    "nextAction": "Keep global guard removal held. The scoped saved-range fix is ready for review. Compare it with the broader rule in the current Sty pin before removing fork behavior."
+    "nextAction": "Keep global guard removal held. The scoped saved-range fix is ready for review. The experimental replacement of the broader fork rule passes Sty's CLI and IDE suites and the saved-range check in a Bazel workspace. Revisit the fork pin after upstream integrates the scoped fix."
   },
   {
     "id": "range-short-circuit-truthiness",
@@ -2725,6 +2729,49 @@ export const upstream = [
       "title": "Review the saved-range truthiness fix for ty",
       "summary": "Keep the truth value of a range that short-circuits a boolean expression.",
       "body": "In `saved = mask and payload`, the result can be the range only if the range was empty. A subsequent `if saved` can therefore exclude the range. The patch records that fact when the boolean expression returns the range, including a range arm in a union. The open-int control still reports the error because an int subclass can change its truthiness. The existing #30761 proposal concerns string fallback inference and applies cleanly with this commit."
+    }
+  },
+  {
+    "id": "saved-class-comparison",
+    "ref": "review/saved-class-comparison",
+    "title": "[ty] Narrow values through saved class comparisons",
+    "state": "Awaiting Tamir review",
+    "source": "53cc670847c2fe1f598a7ec730e0f41f27235095",
+    "summary": "Make `cls = type(value); if cls is A:` narrow `value` when both locals still refer to the original test.",
+    "qualifiedBase": "123543c43b8b52bbc3737d1ea182c667a4b18811",
+    "qualifiedHead": "53cc670847c2fe1f598a7ec730e0f41f27235095",
+    "qualifiedCommitCount": 1,
+    "qualifiedURL": "https://github.com/tamird/ruff/commit/53cc670847c2fe1f598a7ec730e0f41f27235095",
+    "qualification": {
+      "summary": "The upstream parent leaves A | B unnarrowed. The patch passes 536 Markdown and unit targets, formatting, and strict Clippy. Same-worker medians were 297.263 to 294.509 ms on attrs and 55.280 to 55.986 ms on ordinary saved calls compared with None, with overlapping ranges and matching diagnostics across 12 samples per build.",
+      "evidence": [
+        {
+          "label": "Upstream leaves the saved class comparison unnarrowed",
+          "url": "https://app.buildbuddy.io/invocation/6c43f5e6-debd-442b-84b8-d8b62848c03e"
+        },
+        {
+          "label": "536 selected Markdown and unit targets",
+          "url": "https://app.buildbuddy.io/invocation/e53e62fa-a8af-4a5a-aa37-5568e4ad9dbd"
+        },
+        {
+          "label": "Formatting and strict Clippy",
+          "url": "https://app.buildbuddy.io/invocation/3ad8dde8-cdb7-4432-8043-6ca0cdf10876"
+        },
+        {
+          "label": "Matched optimized benchmarks",
+          "url": "https://app.buildbuddy.io/invocation/344a958d-55bc-4906-8ce9-ee03695c36e9"
+        }
+      ]
+    },
+    "contributorReview": {
+      "kind": "proposal",
+      "status": "pending",
+      "head": "53cc670847c2fe1f598a7ec730e0f41f27235095",
+      "baseHead": "123543c43b8b52bbc3737d1ea182c667a4b18811",
+      "url": "https://github.com/tamird/ruff/commit/53cc670847c2fe1f598a7ec730e0f41f27235095",
+      "title": "Review saved class comparisons for ty",
+      "summary": "Narrow a local when a saved type() result is compared with a class by identity.",
+      "body": "The comparison reuses the same exact-class logic as `type(value) is A`. The alias index checks reassignments and loop backedges, and the comparison requires the recorded call on every live path. A nested function that can rebind either local prevents narrowing. Literal comparisons such as `result is None` skip the saved-class lookup."
     }
   },
   {
@@ -5116,9 +5163,25 @@ const reviewedTyWork = [
       {
         "label": "Composition check reproduces range | str false positive",
         "url": "https://app.buildbuddy.io/invocation/a35b07c9-e754-4b32-a922-9afd35d10364"
+      },
+      {
+        "label": "Current upstream leaves both saved class and dictionary-tag unions unnarrowed",
+        "url": "https://app.buildbuddy.io/invocation/6c43f5e6-debd-442b-84b8-d8b62848c03e"
+      },
+      {
+        "label": "Saved-class prototype passes the type and alias fixtures with rebinding and loop controls",
+        "url": "https://app.buildbuddy.io/invocation/272b0e32-5253-4dd6-be53-34baa914f5b4"
+      },
+      {
+        "label": "Current Sty narrows a saved Bazel type() result and rejects the rebound value",
+        "url": "https://app.buildbuddy.io/invocation/15641550-7b77-4afa-a47e-6bc7b76804c6"
+      },
+      {
+        "label": "Saved class comparisons pass 536 tests but add 6.5 ms on ordinary saved-call identity comparisons",
+        "url": "https://app.buildbuddy.io/invocation/10a3509b-ecb7-406b-9d57-db59191b929c"
       }
     ],
-    "nextAction": "Reject global guard removal: full upstream Markdown has 24 new failing fixtures and current project checks add diagnostics. Ruff #30761 separately handles the string-splitting case. Saved runtime type tests and tagged-union mechanisms still need separate reconciliation."
+    "nextAction": "Check whether the qualified saved class comparison can replace the fork's dedicated binding snapshots while preserving Bazel's string-valued type() comparisons. For saved dictionary tags, upstream tracks writes to the same place and receiver rebinding. The fork separately proves that writes through aliases or calls could not change the key after it was read."
   },
   {
     "id": "ty-contextual-empty",
