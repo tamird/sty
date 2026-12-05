@@ -1992,6 +1992,42 @@
       }
     },
     {
+      "id": "branch:semantic-stub-classification",
+      "type": "branch",
+      "repo": "tamird/ruff",
+      "title": "[ty] Allow embedders to identify stub files",
+      "group": "ty",
+      "status": "Awaiting Tamir review",
+      "ref": "review/semantic-stub-classification",
+      "url": "https://github.com/tamird/ruff/commit/164bf47dc76ef37036adcd726bb5d33a560652a6",
+      "evidence": [
+        {
+          "label": "Ruff qualification",
+          "url": "https://app.buildbuddy.io/invocation/0021267d-4941-43a6-91fe-7a8bbc9d9b1f"
+        },
+        {
+          "label": "Sty import fails with ordinary source semantics",
+          "url": "https://app.buildbuddy.io/invocation/99cad72b-b53b-4514-9b5f-9776c94ed1e2"
+        },
+        {
+          "label": "The same Sty import passes with stub semantics",
+          "url": "https://app.buildbuddy.io/invocation/c61b5864-c9d4-46e9-80e9-a3a75ab4e50c"
+        }
+      ],
+      "head": "164bf47dc76ef37036adcd726bb5d33a560652a6",
+      "summary": "Let embedders identify files whose annotations declare exports without assigning values.\n\nCore, semantic and IDE tests, the Markdown harness, formatting and strict Clippy passed on Bazel RBE.\n\nThis proposal is not approved for upstream submission.",
+      "contributorReview": {
+        "kind": "proposal",
+        "status": "pending",
+        "head": "164bf47dc76ef37036adcd726bb5d33a560652a6",
+        "baseHead": "66dcf72161d28e48e95e5d0106364d449231d265",
+        "url": "https://github.com/tamird/ruff/commit/164bf47dc76ef37036adcd726bb5d33a560652a6",
+        "title": "Review the ty stub classification interface",
+        "summary": "Review the exact commit before proposing it upstream.",
+        "body": "In a stub file, `value: int` introduces an importable binding. An embedder can use that kind of interface under a different extension, where ty currently treats the annotation as an unbound declaration. This commit lets the semantic database supply the stub classification for a ProgramFile. Python retains its filename-based default. Parser grammar and Python stub discovery keep their existing rules.\n\n[Micha invited a separate PR](https://github.com/astral-sh/ruff/pull/31322#issuecomment-7406304548). [Review the exact commit](https://github.com/tamird/ruff/commit/164bf47dc76ef37036adcd726bb5d33a560652a6) · [Open the GitHub PR form](https://github.com/astral-sh/ruff/compare/main...tamird:review/semantic-stub-classification?expand=1&title=%5Bty%5D%20Allow%20embedders%20to%20identify%20stub%20files)"
+      }
+    },
+    {
       "id": "branch:shared-overload-argument-context",
       "type": "branch",
       "repo": "tamird/ruff",
@@ -4816,8 +4852,8 @@
       "task": true,
       "status": "active",
       "updatedAt": "2026-12-04T13:26:41.174751+00:00",
-      "summary": "Notebook-only upstream fix; host stub question open. At f640dffe, Ruff #31322 delivers IPython grammar for notebook cells and an E2E regression only. Ordinary text retains path-based file.source_type(db); the earlier System override was removed, so .bzli host stub support was not delivered. Tamir posted the separate host-classification question to Micha.",
-      "nextStep": "Await Micha’s response on the separate host stub-classification boundary; keep Sty fork behavior distinct from the notebook-only upstream change.",
+      "summary": "Notebook fix landed; semantic classification qualified. Ruff #31322 supplies IPython grammar for notebooks. Micha invited a separate, clearly motivated change for host stub classification. In Sty, an interface file can export an annotated name without assigning it a value. The loader rejects direct interface imports from executable Starlark.",
+      "nextStep": "Review the qualified semantic stub classification proposal.",
       "findings": [
         {
           "text": "Allow explicit grammar in cached Python parses — crates/ruff_db/src/lib.rs, crates/ruff_db/src/parsed.rs, crates/ruff_python_ast/src/lib.rs",
@@ -4887,8 +4923,16 @@
       ],
       "evidence": [
         {
-          "label": "Published notebook/host-boundary clarification",
-          "url": "https://github.com/astral-sh/ruff/pull/31322#issuecomment-7392524541"
+          "label": "Micha invites a separate, motivated PR",
+          "url": "https://github.com/astral-sh/ruff/pull/31322#issuecomment-7406304548"
+        },
+        {
+          "label": "Loader controls for interface and executable imports",
+          "url": "https://github.com/tamird/sty/blob/35197cf55d83e5880b5abb4d39d73a56dc438810/crates/starpls/src/document.rs#L2565-L2582"
+        },
+        {
+          "label": "Qualified semantic stub classification commit",
+          "url": "https://github.com/tamird/ruff/commit/164bf47dc76ef37036adcd726bb5d33a560652a6"
         },
         {
           "label": "Submitted RuffPR #31322",
