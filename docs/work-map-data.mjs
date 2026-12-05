@@ -4184,9 +4184,9 @@ const reviewedTyWork = [
     "id": "host-buck2-rule-context",
     "title": "Buck2 rule callback types",
     "state": "Qualified locally",
-    "summary": "Sty diagnoses callback attribute errors through a simple imported Buck2 wrapper. The real prelude still misses an alias typo that native Buck2 reports, even when Sty checks both the registration and callback files.",
+    "summary": "Sty diagnoses callback attribute errors through a simple imported Buck2 wrapper. The real prelude returns a dictionary comprehension from make_rules, so the staged direct-call check never sees its inner registration. Native Buck2 rejects the alias typo.",
     "sources": [],
-    "nextAction": "Carry each record from make_rules into make_rule in the bundled prelude, including the omitted empty default. Verify the original alias and a misspelled field against native Buck2.",
+    "nextAction": "Resolve the Sty CLI failure against the real alias. The native audit returns alias_impl and actual: Dependency | None, and the signature bytes match the prelude source. The new CLI revision reports which callback check fails. The in-memory fixture already accepts actual and diagnoses a misspelling.",
     "evidence": [
       {
         "label": "Earlier Sty misses the mismatch that Buck2 rejects",
@@ -4251,8 +4251,78 @@ const reviewedTyWork = [
       {
         "label": "Native versus Sty alias comparison with both source files selected",
         "url": "https://app.buildbuddy.io/invocation/61e93a54-7139-4903-babe-81b072de0723"
+      },
+      {
+        "label": "Frozen rule callback and final attribute descriptors",
+        "url": "https://github.com/meta/buck2/blob/bd4020c1ee686a65241abeffff69714990aff7c2/app/buck2_interpreter_for_build/src/rule.rs#L937-L966"
+      },
+      {
+        "label": "Starlark function signature span on the qualification branch",
+        "url": "https://github.com/tamird/starlark-rust/tree/qualification/function-signature-span"
+      },
+      {
+        "label": "Standalone Starlark library: 1,208 tests pass with the accessor",
+        "url": "https://app.buildbuddy.io/invocation/c193c7d3-5951-43f1-b02c-c6221e83394d"
+      },
+      {
+        "label": "Evaluated-rule audit crate check on pinned Buck2",
+        "url": "https://app.buildbuddy.io/invocation/9b6b3f04-d4cb-4a9f-adc5-4ad99697a9f6"
+      },
+      {
+        "label": "Typed analysis projection passes the Buck2 audit crate check",
+        "url": "https://app.buildbuddy.io/invocation/fdf2a105-a5b2-4304-9f30-741ce124c170"
+      },
+      {
+        "label": "Native bundled alias audit finds alias_impl and actual: Dependency | None",
+        "url": "https://app.buildbuddy.io/invocation/bb16ee1f-2f60-4760-bb58-b40413479a15"
+      },
+      {
+        "label": "Sty CLI and IDE tests pass, including the evaluated-schema typo control",
+        "url": "https://app.buildbuddy.io/invocation/33d247fb-db50-4cad-be3d-d095d376aa96"
+      },
+      {
+        "label": "Source attributes resolve to artifacts during analysis",
+        "url": "https://github.com/meta/buck2/blob/bd4020c1ee686a65241abeffff69714990aff7c2/app/buck2_analysis/src/attrs/resolve/attr_type/source.rs#L20-L34"
+      },
+      {
+        "label": "Buck2 resolves every configured attribute when constructing ctx.attrs",
+        "url": "https://github.com/meta/buck2/blob/bd4020c1ee686a65241abeffff69714990aff7c2/app/buck2_analysis/src/attrs/resolve/node_to_attrs_struct.rs#L21-L31"
       }
     ]
+  },
+  {
+    "id": "host-starlark-function-signature-span",
+    "group": "community",
+    "repo": "meta/starlark-rust",
+    "title": "Expose the source span of a Starlark function signature",
+    "state": "Awaiting Tamir review",
+    "summary": "An embedding application can read a callable’s name and parameters. It needs the source span to identify which declaration supplied a callback passed through another module.",
+    "sources": [],
+    "nextAction": "Review the standalone Starlark Rust accessor for upstream submission.",
+    "evidence": [
+      {
+        "label": "Precedent for exposing callable metadata",
+        "url": "https://github.com/meta/starlark-rust/pull/183"
+      },
+      {
+        "label": "Standalone Starlark library tests",
+        "url": "https://app.buildbuddy.io/invocation/c193c7d3-5951-43f1-b02c-c6221e83394d"
+      },
+      {
+        "label": "Buck2’s real bundled alias resolves to its original callback signature",
+        "url": "https://app.buildbuddy.io/invocation/bb16ee1f-2f60-4760-bb58-b40413479a15"
+      }
+    ],
+    "contributorReview": {
+      "kind": "proposal",
+      "status": "pending",
+      "head": "d6e51c2162adfe889c838d2a84bf2b8910e730b8",
+      "baseHead": "6481e0342a74c795f49886ccec4b5852f9d103f9",
+      "url": "https://github.com/tamird/starlark-rust/commit/d6e51c2162adfe889c838d2a84bf2b8910e730b8",
+      "title": "Submit the Starlark callback source-span accessor?",
+      "summary": "Expose the signature location already stored for an evaluated Starlark def or lambda.",
+      "body": "An embedding application inspecting an evaluated callback can get its name and parameters, but cannot identify the declaration from that information alone. This accessor returns the signature span that the compiler already stores for a def or lambda. Other callables return None.\n\nAll 1,208 standalone Starlark library tests pass. A Buck2 audit prototype uses the accessor on the final frozen rule and locates alias_impl in the bundled prelude, even though another module registers the rule. [Open the GitHub PR form](https://github.com/meta/starlark-rust/compare/main...tamird:qualification/function-signature-span?expand=1)"
+    }
   },
   {
     "id": "host-buck2-type-constructors",
