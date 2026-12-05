@@ -3734,7 +3734,7 @@ example(name="ok", args=["flag"], output_licenses=["notice"])
     fn forwarded_rule_checks_the_caller_and_registered_implementation() {
         let factory = r#"EXTRA = {"_tool": attr.label(default="//:tool")}
 def make(callback, attrs={}, **kwargs):
-    return rule(implementation=callback, attrs=attrs | EXTRA, **kwargs)
+    return rule(callback, attrs=attrs | EXTRA, **kwargs)
 "#;
         let source = r#"load("facade.bzl", wrap="make")
 def text(value: str) -> None: pass
