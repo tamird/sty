@@ -352,11 +352,12 @@ for (const item of upstream) {
       console.log('RENDERED_AMENDMENT_ACTION_URL', node.contributorReview.url);
     } else if (item.state !== 'Awaiting Tamir review') {
       assert.equal((await tracker.renderDecisionLinks(node)).length, 0, 'Current approved or held heads must not ask for approval again');
-      assert.ok(!tracker.attentionReasons(node, 'tamird').some(reason => reason.owner === 'user'));
+      const humanReasons = tracker.attentionReasons(node, 'tamird').filter(reason => reason.owner === 'user');
+      assert.deepEqual(Array.from(humanReasons, reason => reason.id), item.humanAction ? ['human-submission'] : []);
     } else assert.deepEqual(Array.from(await tracker.renderDecisionLinks(node), anchor => anchor.url), [item.qualifiedURL]);
     const preview = { ...node, id: `branch:${item.id}`, type: 'branch', repo: 'tamird/ruff',
       url: item.qualifiedURL, head: item.qualifiedHead, ref: item.ref, github: undefined,
-      settledReviews: undefined, followup: undefined, refinement: undefined,
+      settledReviews: undefined, followup: undefined, refinement: undefined, humanAction: undefined,
       contributorReview: { kind: 'proposal', status: 'pending', head: item.qualifiedHead,
         baseHead: item.qualifiedBase, url: item.qualifiedURL } };
     const links = await tracker.renderDecisionLinks(preview);
@@ -380,7 +381,8 @@ for (const item of upstream) {
           settledReviews: node.settledReviews,
         })).length, 0, 'An exact settled approval must suppress a repeated branch request');
       assert.deepEqual(node.contributorReview, item.contributorReview, 'Old approval only settles its exact proposal head');
-      assert.equal(node.humanAction, undefined, 'Submission is already authorized, not a new human task');
+      assert.deepEqual(node.humanAction, item.humanAction);
+      if (item.humanAction) assert.equal(approval?.outcome, 'approved', 'A submission handoff requires source approval');
       assert.ok(node.summary.includes((delivery || approval).summary), 'Describe exact approval or authorized delivery without conflating them');
       const approved = node.settledReviews.find(review => review.outcome === 'approved' && review.body);
       if (approved) {

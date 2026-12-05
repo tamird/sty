@@ -959,7 +959,7 @@
       "followup": {
         "owner": "Agent",
         "sourceHead": "a81a02d0b3dd5b1d7c28c1ba66cb6760104ece0a",
-        "nextAction": "Verify the released root on the callback fix before refreshing the Sty promotion decision."
+        "nextAction": "The released-root workflow passed on the exact candidate tree. The eight-commit Sty promotion is awaiting Tamir’s review. The public #835 draft remains at a81a02d."
       }
     },
     {
@@ -2806,6 +2806,10 @@
       "url": "https://github.com/tamird/ruff/compare/aacccdff29525ed04398d400f4444a478f15d6aa...4c5d13f9281547b1d41fc3acaff35a410f56e2b5",
       "evidence": [
         {
+          "label": "TypeGuard fixture and semantic and IDE suites pass on upstream 123543c",
+          "url": "https://app.buildbuddy.io/invocation/869980fc-b159-4f5c-a490-4f22bd5d5965"
+        },
+        {
           "label": "Test-only commit records the existing wrong result",
           "url": "https://app.buildbuddy.io/invocation/f5f86f2b-a328-4132-a85b-9f65720a08b1"
         },
@@ -2823,7 +2827,7 @@
         }
       ],
       "head": "4c5d13f9281547b1d41fc3acaff35a410f56e2b5",
-      "summary": "Narrow an argument only when every successful expansion and matching overload identifies the same source expression.\n\nThe test-only commit passes on the upstream parent and records the order-dependent narrowing. The split tip has the identical tree as the one-commit revision, which passed 532 mdtests, native suites, hooks, formatting, and strict Clippy.\n\nTamir approved the fix and requested the split. The two-commit series has the same final tree.",
+      "summary": "Narrow an argument only when every successful expansion and matching overload identifies the same source expression.\n\nThe test-only commit passes on the upstream parent and records the order-dependent narrowing. The split tip has the identical tree as the one-commit revision, which passed 532 mdtests, native suites, hooks, formatting, and strict Clippy. The combined tree on upstream 123543c passes the TypeGuard fixture and the semantic and IDE unit suites.\n\nTamir approved the fix and requested the split. The two-commit series has the same final tree.",
       "settledReviews": [
         {
           "kind": "amendment",
@@ -2837,6 +2841,16 @@
           "outcome": "approved"
         }
       ],
+      "humanAction": {
+        "kind": "submission",
+        "status": "pending",
+        "head": "4c5d13f9281547b1d41fc3acaff35a410f56e2b5",
+        "title": "Open the approved TypeGuard PR",
+        "summary": "The two commits are approved. Write the upstream PR in your own words and submit it from the prepared GitHub form.",
+        "body": "The first commit records how the order of a starred tuple union changes narrowing. The second keeps narrowing only when each successful expansion and matching overload identifies the same source argument.",
+        "url": "https://github.com/astral-sh/ruff/compare/main...tamird:review/typeguard-expansion-targets-split?expand=1&title=%5Bty%5D%20Keep%20TypeGuard%20targets%20stable%20on%20expansion",
+        "policyURL": "https://github.com/astral-sh/.github/blob/main/AI_POLICY.md"
+      },
       "refinement": {
         "before": {
           "head": "f082af91c9131f48c1189ae2c6572b007cce11ae"

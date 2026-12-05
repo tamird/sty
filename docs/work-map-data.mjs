@@ -221,7 +221,7 @@ export const projects = [
  },
  {
    "name": "hermetic-llvm",
-   "nextAction": "Verify the released root on the callback fix before refreshing the Sty promotion decision.",
+   "nextAction": "The released-root workflow passed on the exact candidate tree. The eight-commit Sty promotion is awaiting Tamir’s review. The public #835 draft remains at a81a02d.",
    "repo": "hermeticbuild/hermetic-llvm",
    "number": 835,
    "head": "a81a02d0b3dd5b1d7c28c1ba66cb6760104ece0a",
@@ -1811,9 +1811,23 @@ export const upstream = [
     "qualifiedHead": "4c5d13f9281547b1d41fc3acaff35a410f56e2b5",
     "qualifiedCommitCount": 2,
     "qualifiedURL": "https://github.com/tamird/ruff/compare/aacccdff29525ed04398d400f4444a478f15d6aa...4c5d13f9281547b1d41fc3acaff35a410f56e2b5",
+    "humanAction": {
+      "kind": "submission",
+      "status": "pending",
+      "head": "4c5d13f9281547b1d41fc3acaff35a410f56e2b5",
+      "title": "Open the approved TypeGuard PR",
+      "summary": "The two commits are approved. Write the upstream PR in your own words and submit it from the prepared GitHub form.",
+      "body": "The first commit records how the order of a starred tuple union changes narrowing. The second keeps narrowing only when each successful expansion and matching overload identifies the same source argument.",
+      "url": "https://github.com/astral-sh/ruff/compare/main...tamird:review/typeguard-expansion-targets-split?expand=1&title=%5Bty%5D%20Keep%20TypeGuard%20targets%20stable%20on%20expansion",
+      "policyURL": "https://github.com/astral-sh/.github/blob/main/AI_POLICY.md"
+    },
     "qualification": {
-      "summary": "The test-only commit passes on the upstream parent and records the order-dependent narrowing. The split tip has the identical tree as the one-commit revision, which passed 532 mdtests, native suites, hooks, formatting, and strict Clippy.",
+      "summary": "The test-only commit passes on the upstream parent and records the order-dependent narrowing. The split tip has the identical tree as the one-commit revision, which passed 532 mdtests, native suites, hooks, formatting, and strict Clippy. The combined tree on upstream 123543c passes the TypeGuard fixture and the semantic and IDE unit suites.",
       "evidence": [
+        {
+          "label": "TypeGuard fixture and semantic and IDE suites pass on upstream 123543c",
+          "url": "https://app.buildbuddy.io/invocation/869980fc-b159-4f5c-a490-4f22bd5d5965"
+        },
         {
           "label": "Test-only commit records the existing wrong result",
           "url": "https://app.buildbuddy.io/invocation/f5f86f2b-a328-4132-a85b-9f65720a08b1"

@@ -88,6 +88,7 @@ export function buildRegistry({ projects, additionalProjects, upstream, goals, b
       };
     }
     if (item.contributorReview) node.contributorReview = item.contributorReview;
+    if (item.humanAction) node.humanAction = item.humanAction;
     if (item.refinement) node.refinement = item.refinement;
     nodes.push(node);
   }
