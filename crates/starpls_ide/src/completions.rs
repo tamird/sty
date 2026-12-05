@@ -581,7 +581,7 @@ impl<'a> CompletionContext<'a> {
         if matches!(trigger_character.as_deref(), Some("/" | ":" | "@")) {
             return None;
         }
-        let cursor = CompletionCursor::new(&parsed, &source, offset)?;
+        let cursor = CompletionCursor::new(db, &parsed, &source, offset)?;
         if cursor.is_in_string()
             || cursor
                 .ancestors()

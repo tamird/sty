@@ -846,14 +846,16 @@ mod tests {
             ("@decorator\ndef f(value: int): pass", false),
             ("@property\ndef f(value: int): pass", false),
         ] {
-            let parsed = ruff_python_parser::parse_unchecked_source(
+            let (parsed, tokens) = ruff_python_parser::parse_unchecked_source(
                 source,
                 ruff_python_ast::PySourceType::Python,
-            );
+            )
+            .into_parts();
             let mut errors = Vec::new();
             let excluded = super::validate(
                 source,
                 &parsed,
+                &tokens,
                 super::AnnotationMode::Source,
                 crate::StringMode::Standard,
                 &mut |error| errors.push(error),
@@ -884,14 +886,16 @@ mod tests {
             ("type Name[*Ts] = tuple[*Ts]", AnnotationMode::Source, false),
             ("type Name = str", AnnotationMode::Disabled, false),
         ] {
-            let parsed = ruff_python_parser::parse_unchecked_source(
+            let (parsed, tokens) = ruff_python_parser::parse_unchecked_source(
                 source,
                 ruff_python_ast::PySourceType::Python,
-            );
+            )
+            .into_parts();
             let mut errors = Vec::new();
             let excluded = super::validate(
                 source,
                 &parsed,
+                &tokens,
                 mode,
                 crate::StringMode::Standard,
                 &mut |error| errors.push(error),
@@ -1000,14 +1004,15 @@ mod tests {
             ("value += 1", false),
             ("if True: pass", false),
         ] {
-            let parsed = ruff_python_parser::parse_unchecked_source(
+            let (parsed, tokens) = ruff_python_parser::parse_unchecked_source(
                 source,
                 ruff_python_ast::PySourceType::Python,
-            );
+            ).into_parts();
             let mut errors = Vec::new();
             let excluded = super::validate(
                 source,
                 &parsed,
+                &tokens,
                 super::AnnotationMode::Interface,
                 crate::StringMode::Standard,
                 &mut |error| errors.push(error),
@@ -1020,16 +1025,18 @@ mod tests {
     #[test]
     fn recovered_suites_are_validated_without_a_colon() {
         let source = "if x\n    obj.load\n    load(\":defs.bzl\", alias=\"first\", \"second\")\n";
-        let parsed = ruff_python_parser::parse_unchecked_source(
+        let (parsed, tokens) = ruff_python_parser::parse_unchecked_source(
             source,
             ruff_python_ast::PySourceType::Python,
-        );
+        )
+        .into_parts();
         assert!(parsed.errors().iter().any(|error| error.error
             == ruff_python_parser::ParseErrorType::PositionalAfterKeywordArgument));
         let mut errors = Vec::new();
         super::validate(
             source,
             &parsed,
+            &tokens,
             super::AnnotationMode::Disabled,
             crate::StringMode::Standard,
             &mut |error| errors.push(error.message),
@@ -1051,14 +1058,16 @@ mod tests {
     #[test]
     fn clause_diagnostics_follow_source_order() {
         let source = "if x: pass\nelif y: obj.load\nelif z: other.load\nelse: more.load\n";
-        let parsed = ruff_python_parser::parse_unchecked_source(
+        let (parsed, tokens) = ruff_python_parser::parse_unchecked_source(
             source,
             ruff_python_ast::PySourceType::Python,
-        );
+        )
+        .into_parts();
         let mut errors = Vec::new();
         super::validate(
             source,
             &parsed,
+            &tokens,
             super::AnnotationMode::Disabled,
             crate::StringMode::Standard,
             &mut |error| errors.push(error),
@@ -1101,14 +1110,16 @@ mod tests {
                 vec!["This syntax is not supported in Starlark"],
             ),
         ] {
-            let parsed = ruff_python_parser::parse_unchecked_source(
+            let (parsed, tokens) = ruff_python_parser::parse_unchecked_source(
                 source,
                 ruff_python_ast::PySourceType::Python,
-            );
+            )
+            .into_parts();
             let mut errors = Vec::new();
             super::validate(
                 source,
                 &parsed,
+                &tokens,
                 super::AnnotationMode::Disabled,
                 crate::StringMode::Standard,
                 &mut |error| errors.push(error.message),
@@ -1129,13 +1140,15 @@ mod dialect_tests {
         mode: crate::StringMode,
         errors: &mut dyn FnMut(crate::SyntaxError),
     ) {
-        let parsed = ruff_python_parser::parse_unchecked_source(
+        let (parsed, tokens) = ruff_python_parser::parse_unchecked_source(
             source,
             ruff_python_ast::PySourceType::Python,
-        );
+        )
+        .into_parts();
         super::validate(
             source,
             &parsed,
+            &tokens,
             super::AnnotationMode::Disabled,
             mode,
             errors,
