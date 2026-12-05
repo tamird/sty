@@ -30,7 +30,6 @@ use ty_python_semantic::provided::BuiltinUsage;
 use ty_python_semantic::provided::ProvidedBindingValue;
 use ty_python_semantic::types::IntersectionType;
 use ty_python_semantic::types::Type as SemanticType;
-use ty_python_semantic::types::TypeDefinition;
 use ty_python_semantic::types::TypedDictFieldBuilder;
 use ty_python_semantic::types::TypedDictOpenness;
 use ty_python_semantic::types::TypedDictSchema;
