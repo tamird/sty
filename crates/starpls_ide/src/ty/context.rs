@@ -928,8 +928,7 @@ fn buck2_registered_body_diagnostics<'db>(
     };
     let mut overloads = function.iter_overloads_and_implementation(db);
     let overload = overloads.next()?;
-    if overloads.next().is_some() || overload.definition(db).program_file(db) != model.program_file()
-    {
+    if overloads.next().is_some() {
         return None;
     }
     let callback_signature = overload.signature(db);
@@ -940,16 +939,42 @@ fn buck2_registered_body_diagnostics<'db>(
     let DefinitionKind::Function(node) = definition.kind(db) else {
         return None;
     };
-    let parsed = ruff_db::parsed::parsed_module(db, definition.program_file(db).python_file(db)).load(db);
-    let source_parameter = node.node(&parsed).parameters.iter_non_variadic_params().next()?;
+    let callback_file = definition.program_file(db);
+    let parsed = ruff_db::parsed::parsed_module(db, callback_file.python_file(db)).load(db);
+    let source_parameter = node
+        .node(&parsed)
+        .parameters
+        .iter_non_variadic_params()
+        .next()?;
+    let callback_model = SemanticModel::new(db, callback_file);
     // The ordinary body check already has the schema for a locally inferred callback.
-    if model.definition_type(source_parameter.parameter.definition(model)) != parameter.annotated_type() {
+    if callback_model.definition_type(source_parameter.parameter.definition(&callback_model))
+        != parameter.annotated_type()
+    {
         return None;
     }
     let context =
         buck2_registration_context(db, model, call, &signature, declaration.program_file(db))?;
-    let diagnostics = ty_python_semantic::types::check_fixed_function_body(db, function, context).ok()?;
-    Some(diagnostics.into_iter().collect())
+    let diagnostics =
+        ty_python_semantic::types::check_fixed_function_body(db, function, context).ok()?;
+    Some(
+        diagnostics
+            .into_iter()
+            .map(|mut diagnostic| {
+                if callback_file == model.program_file() {
+                    return diagnostic;
+                }
+                if let Some(primary) = diagnostic.primary_annotation_mut() {
+                    let original = primary.get_span().clone();
+                    primary.set_span(
+                        Span::from(model.program_file().file(db)).with_range(callback.range()),
+                    );
+                    diagnostic.annotate(Annotation::secondary(original).message("In this callback"));
+                }
+                diagnostic
+            })
+            .collect(),
+    )
 }
 
 fn registration_parameter_type<'db>(
@@ -2092,7 +2117,9 @@ mod tests {
 
     #[test]
     fn buck2_rule_context_preserves_attribute_and_provider_types() {
-        let source = r#"def profiles(value: dict[str, int | None]) -> None: pass
+        let source = r#"load("callbacks.bzl", "shared")
+
+def profiles(value: dict[str, int | None]) -> None: pass
 def sources(value: dict[str, Artifact] | list[Artifact]) -> None: pass
 def strings(value: dict[str, str]) -> None: pass
 def list_only(value: list[Artifact]) -> None: pass
@@ -2152,16 +2179,24 @@ def _other_context(ctx: AnalysisContext) -> list[DefaultInfo]:
 rule(impl = _other_context, attrs = {"source": attrs.source()})
 escaped = _other_context
 
-def shared(ctx: AnalysisContext) -> list[DefaultInfo]:
-    ctx.attrs.actual
-    return []
-
 rule(impl = shared, attrs = {"actual": attrs.dep()})
 rule(impl = shared, attrs = {})
 Artifact()
 "#;
         let (mut analysis, loader) = Analysis::new_for_test();
         let mut fixture = starpls_hir::Fixture::new(&mut analysis.db);
+        let callback_source = r#"def shared(ctx: AnalysisContext) -> list[DefaultInfo]:
+    ctx.attrs.actual
+    undefined_name
+    return []
+"#;
+        let callbacks = fixture.add_file_with_options(
+            &mut analysis.db,
+            "callbacks.bzl",
+            callback_source,
+            starpls_common::Dialect::Buck2,
+            None,
+        );
         let file = fixture.add_file_with_options(
             &mut analysis.db,
             "defs.bzl",
@@ -2173,6 +2208,18 @@ Artifact()
         enable_context_inference(&mut analysis);
 
         let diagnostics = analysis.snapshot().diagnostics(file).unwrap();
+        let registered = diagnostics
+            .iter()
+            .find(|diagnostic| diagnostic.secondary_annotations().any(|annotation| {
+                annotation.get_message() == Some("In this callback")
+            }))
+            .expect("registration reports the missing attribute in its loaded callback");
+        assert!(registered.secondary_annotations().any(|annotation| {
+            annotation.get_span().range().is_some_and(|range| &callback_source[range] == "ctx.attrs.actual")
+        }));
+        let source_diagnostics = analysis.snapshot().diagnostics(callbacks).unwrap();
+        assert_eq!(source_diagnostics.len(), 1);
+        assert_eq!(source_diagnostics[0].id().as_str(), "unresolved-reference");
         let mut spans: Vec<_> = diagnostics
             .iter()
             .map(|diagnostic| {
@@ -2203,7 +2250,7 @@ Artifact()
                 ("ctx.attrs.source.short_path", "invalid-argument-type"),
                 ("ctx.attrs.soruce", "missing-attribute"),
                 ("ctx.attrs.source.short_path", "invalid-argument-type"),
-                ("ctx.attrs.actual", "missing-attribute"),
+                ("shared", "missing-attribute"),
                 ("Artifact()", "missing-argument"),
             ],
         );
