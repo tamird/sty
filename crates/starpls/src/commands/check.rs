@@ -6374,9 +6374,9 @@ impl Checker {
                         for schema in schemas {
                             let evaluated =
                                 snapshot.evaluated_buck2_rule_diagnostics(file, schema)?;
-                            let evaluated = evaluated.with_context(|| {
-                                format!(
-                                    "Cannot match evaluated Buck2 schema to a callback in {}",
+                            let evaluated = evaluated.map_err(|reason| {
+                                anyhow::anyhow!(
+                                    "Cannot check the evaluated Buck2 callback in {}: {reason}",
                                     snapshot.path(file).display()
                                 )
                             })?;

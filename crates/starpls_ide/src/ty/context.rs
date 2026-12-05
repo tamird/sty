@@ -1022,45 +1022,62 @@ pub(crate) fn evaluated_buck2_rule_diagnostics(
     db: &Database,
     file: starpls_common::File,
     rule: &serde_json::Value,
-) -> Option<Vec<Diagnostic>> {
+) -> Result<Vec<Diagnostic>, &'static str> {
     if file.dialect != Dialect::Buck2 {
-        return None;
+        return Err("source is not Buck2 Starlark");
     }
-    let location = rule.get("implementation")?;
-    let start = u32::try_from(location.get("start")?.as_u64()?).ok()?;
-    let end = u32::try_from(location.get("end")?.as_u64()?).ok()?;
-    let signature = location.get("signature")?.as_str()?;
+    let location = rule.get("implementation").ok_or("missing callback location")?;
+    let offset = |key| {
+        location
+            .get(key)
+            .and_then(serde_json::Value::as_u64)
+            .and_then(|offset| u32::try_from(offset).ok())
+            .ok_or("invalid callback offset")
+    };
+    let start = offset("start")?;
+    let end = offset("end")?;
+    let signature = location
+        .get("signature")
+        .and_then(serde_json::Value::as_str)
+        .ok_or("missing callback signature")?;
     let source = ruff_db::source::source_text(db, file.source);
-    if start >= end || source.get(start as usize..end as usize)? != signature {
-        return None;
+    if start >= end || source.get(start as usize..end as usize) != Some(signature) {
+        return Err("callback signature differs from selected source");
     }
     let range = TextRange::new(start.into(), end.into());
     let program = db.starlark_program_file(file);
     let parsed = ruff_db::parsed::parsed_module(db, program.python_file(db)).load(db);
     if range.end() > parsed.syntax().range().end() {
-        return None;
+        return Err("callback span is outside the parsed module");
     }
     let node = covering_node(parsed.syntax().into(), range)
         .ancestors()
         .find_map(|node| match node {
             AnyNodeRef::StmtFunctionDef(function) => Some(function),
             _ => None,
-        })?;
-    if range.end() > node.body.first()?.start() {
-        return None;
+        })
+        .ok_or("callback span does not identify a function definition")?;
+    let first_statement = node.body.first().ok_or("callback has no body")?;
+    if range.end() > first_statement.start() {
+        return Err("callback span extends into the function body");
     }
 
     let model = SemanticModel::new(db, program);
     let env = model.program_environment();
     let definition = node.definition(&model);
-    let function = model.definition_type(definition).as_function_literal()?;
+    let function = model
+        .definition_type(definition)
+        .as_function_literal()
+        .ok_or("callback does not resolve to one function")?;
     let native = db
         .files
-        .try_virtual_file(&super::native::path(Dialect::Buck2))?;
+        .try_virtual_file(&super::native::path(Dialect::Buck2))
+        .ok_or("Buck2 native declarations are unavailable")?;
     let declarations = ty_python_semantic::Db::program_file(db, native.file());
     let fields = rule
-        .get("attributes")?
-        .as_array()?
+        .get("attributes")
+        .and_then(serde_json::Value::as_array)
+        .ok_or("missing evaluated attributes")?
         .iter()
         .map(|attribute| {
             Some(ProvidedField {
@@ -1070,7 +1087,8 @@ pub(crate) fn evaluated_buck2_rule_diagnostics(
                 source: None,
             })
         })
-        .collect::<Option<Box<_>>>()?;
+        .collect::<Option<Box<_>>>()
+        .ok_or("invalid evaluated attribute type")?;
     let attributes = ProvidedClass {
         name: Name::new("attrs"),
         bases: Box::default(),
@@ -1081,16 +1099,20 @@ pub(crate) fn evaluated_buck2_rule_diagnostics(
         }
         .into(),
     }
-    .into_type_at_definition(db, definition)?
-    .to_instance_approximation(db, &env)?;
+    .into_type_at_definition(db, definition)
+    .ok_or("cannot anchor the evaluated attributes to the callback")?
+    .to_instance_approximation(db, &env)
+    .ok_or("cannot construct the evaluated attributes")?;
     let context = factory::specialized_native_instance(
         db,
         &env,
         declarations,
         "AnalysisContext",
         vec![attributes],
-    )?;
-    buck2_callback_diagnostics(db, program, range, function, context)
+    )
+    .ok_or("cannot specialize AnalysisContext")?;
+    ty_python_semantic::types::check_fixed_function_body(db, function, &[context])
+        .map_err(|_| "the callback body cannot be checked with the evaluated schema")
 }
 
 fn evaluated_buck2_type<'db>(
@@ -2538,7 +2560,7 @@ Artifact()
             .snapshot()
             .evaluated_buck2_rule_diagnostics(callbacks, &evaluated_rule)
             .unwrap();
-        assert!(mismatched.is_none());
+        assert!(mismatched.is_err());
     }
 
     #[test]

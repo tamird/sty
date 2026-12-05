@@ -751,7 +751,7 @@ impl AnalysisSnapshot {
         &self,
         file: File,
         rule: &serde_json::Value,
-    ) -> Cancellable<Option<Vec<Diagnostic>>> {
+    ) -> Cancellable<Result<Vec<Diagnostic>, &'static str>> {
         self.query(|db| ty::context::evaluated_buck2_rule_diagnostics(db, file, rule))
     }
 
