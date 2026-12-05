@@ -197,8 +197,7 @@ pub(super) fn key_value<'db>(
     // those binders while the callable above retains them for ordinary construction.
     let result = UnionType::from_elements(db, environment, results);
     let base = base.as_class_literal()?;
-    let base =
-        Type::from(base.apply_specialization(db, |context| context.specialize(db, vec![result])));
+    let base = Type::from(base.specialize(db, vec![result])?);
     let class = ProvidedClass {
         name,
         bases: Box::from([base]),

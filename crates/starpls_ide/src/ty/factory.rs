@@ -3171,8 +3171,7 @@ pub(super) fn specialized_native_class<'db>(
 ) -> Option<Type<'db>> {
     let class = native_class(db, declarations, name)?;
     let class = class.as_class_literal()?;
-    let specialized = class.apply_specialization(db, |context| context.specialize(db, arguments));
-    Some(Type::from(specialized))
+    class.specialize(db, arguments).map(Type::from)
 }
 
 pub(super) enum AttributeUse<'db> {
