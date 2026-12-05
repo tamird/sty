@@ -952,7 +952,10 @@ fn buck2_wrapper_diagnostics<'db>(
         return None;
     }
     let wrapper = call.func.inferred_type(model)?.as_function_literal()?;
-    let definition = wrapper.definition(db);
+    let definition = wrapper
+        .iter_overloads_and_implementation(db)
+        .next()?
+        .definition(db);
     let index = ty_python_core::semantic_index(db, model.program_file());
     let scope = index.try_expression_scope_id(&ruff_python_ast::ExprRef::Call(call))?;
     super::load::loaded_function_at_call(db, index.scope_id(scope), &call.func, definition)?;
@@ -982,7 +985,13 @@ fn buck2_wrapper_diagnostics<'db>(
     let callee = view
         .expression_type(&registration.func)?
         .as_function_literal()?;
-    if callee.definition(db) != declaration || !view.is_reachable(registration.range()) {
+    if callee
+        .iter_overloads_and_implementation(db)
+        .next()?
+        .definition(db)
+        != declaration
+        || !view.is_reachable(registration.range())
+    {
         return None;
     }
     view.call_input_types(registration).ok()?;
@@ -1081,7 +1090,11 @@ fn registration_parameter_type<'db>(
             {
                 return None;
             }
-            return buck2_registration_context(db, model, call, signature, declarations);
+            let Argument::Expression(attrs) = argument(call, signature, "attrs").ok()?? else {
+                return None;
+            };
+            let mapping = model.dictionary_items(attrs)?;
+            return buck2_registration_context(db, model, call, mapping, declarations);
         }
         BuiltinFunction::Macro => {
             let result = call.inferred_type(model)?;
