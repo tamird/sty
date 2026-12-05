@@ -2504,7 +2504,7 @@ export const upstream = [
     "title": "[ty] Preserve literals in loop unpacking",
     "state": "Submitted",
     "source": "fb36c268c0b3aecb09073ef9abbaf2db4cd0fb40",
-    "summary": "PR #30848 is mergeable after rebasing onto a99c871. The conflict resolution keeps the alias-free cache optimization on the original inference path and preserves upstream’s recursive union mapping. Public CI is running on the rebased head.",
+    "summary": "PR #30848 is mergeable on fb36c268c0. GitHub CI and CodSpeed passed. The conflict resolution keeps the alias-free cache optimization on the original inference path and preserves upstream’s recursive union mapping.",
     "qualifiedBase": "a99c87125c84166b5abdefc3929bc0fd62f7f95b",
     "qualifiedHead": "fb36c268c0b3aecb09073ef9abbaf2db4cd0fb40",
     "qualifiedCommitCount": 1,
@@ -2515,6 +2515,10 @@ export const upstream = [
         {
           "label": "Delivered conflict rebase",
           "url": "https://github.com/tamird/ruff/commit/fb36c268c0b3aecb09073ef9abbaf2db4cd0fb40"
+        },
+        {
+          "label": "Rebased head: upstream CI passed",
+          "url": "https://github.com/astral-sh/ruff/actions/runs/47487659570"
         },
         {
           "label": "Rebased head: full semantic and IDE suites",
@@ -2740,7 +2744,7 @@ export const upstream = [
         "postedURL": "https://github.com/astral-sh/ruff/pull/30848"
       }
     ],
-    "nextAction": "Verify GitHub CI and CodSpeed on the rebased head, then follow maintainer review."
+    "nextAction": "Follow maintainer review."
   },
   {
     "id": "related-upstream-29027",
@@ -3007,16 +3011,20 @@ export const bazelFeedback = [
   {
     "number": 32207,
     "title": "Allow Starlark provider declarations to specify field types",
-    "summary": "Both native versions load a function declared -> int that returns a string through a provider field. The literal str negative is rejected.",
+    "summary": "Bazel’s Dec 4 green build rejects the wrong provider and the wrong return from an imported typed function. It still accepts returning a provider’s string field from a function declared to return int.",
     "state": "open",
     "updatedAt": "2026-10-28T18:14:45Z",
-    "nextAction": "Check provider identity and field contracts across load boundaries, retaining the field-return and literal-return controls.",
+    "nextAction": "Keep #32207 scoped to declaring and checking provider field types. Retain the cross-module and direct-return cases as controls.",
     "retest": {
-      "label": "Official RC4 and 11 prerelease annotation controls",
-      "summary": "The two-version run loads a function declared -> int whose provider field returns a string, while rejecting the literal str negative. Separate cross-module probes reject wrong-provider and wrong-value calls dynamically but accept both statically, including with typed exports.",
-      "url": "https://app.buildbuddy.io/invocation/a65bd5b4-7f95-4c9f-836b-8bbba069f04b"
+      "label": "Dec 4 green Bazel build c02f8f798",
+      "summary": "Static checking rejects both forms of wrong-provider return and the return of an imported -> str result from -> int. The good provider return passes. The field-return case still passes while the direct string return fails.",
+      "url": "https://app.buildbuddy.io/invocation/c9c12571-5c11-4dc0-9180-3d7f7da3bdd4"
     },
     "evidence": [
+      {
+        "label": "Earlier Bazel 10 RC4 and Bazel 11 prerelease field-return controls",
+        "url": "https://app.buildbuddy.io/invocation/a65bd5b4-7f95-4c9f-836b-8bbba069f04b"
+      },
       {
         "label": "Cross-module wrong provider/value: dynamic versus static checks",
         "url": "https://app.buildbuddy.io/invocation/dbd82413-6be0-4efe-893d-f86a67843036"
