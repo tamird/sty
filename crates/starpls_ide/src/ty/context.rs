@@ -2534,13 +2534,11 @@ Artifact()
         assert!(missing_typo, "{diagnostics:?}");
 
         analysis.update_file(callbacks, changed.replace("def shared", "def shored"));
-        assert!(
-            analysis
-                .snapshot()
-                .evaluated_buck2_rule_diagnostics(callbacks, &evaluated_rule)
-                .unwrap()
-                .is_none()
-        );
+        let mismatched = analysis
+            .snapshot()
+            .evaluated_buck2_rule_diagnostics(callbacks, &evaluated_rule)
+            .unwrap();
+        assert!(mismatched.is_none());
     }
 
     #[test]
