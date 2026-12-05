@@ -184,12 +184,14 @@ pub(super) fn argument_context<'db>(
             return None;
         }
     }
-    registration_invocation(db, call)
+    let result = factory::result(db, call, &mut Vec::new()).unwrap_or_else(|| call.return_type());
+    registration_invocation(db, call, result)
 }
 
 fn registration_invocation<'db>(
     db: &'db Database,
     call: &CheckedCall<'_, 'db>,
+    result: Type<'db>,
 ) -> Option<Type<'db>> {
     if !db.environment().options(db).infer_ctx_attributes {
         return None;
@@ -212,8 +214,7 @@ fn registration_invocation<'db>(
         Registration {
             file: call.file(),
             declaration,
-            result: factory::result(db, call, &mut Vec::new())
-                .unwrap_or_else(|| call.return_type()),
+            result,
             kind,
             aspect_fragments: if kind == ContextKind::Aspect {
                 fragments_for_call(db, call)
@@ -264,6 +265,7 @@ fn callback_invocation<'db>(
 pub(super) fn call_diagnostics<'db>(
     db: &'db Database,
     call: &CheckedCall<'_, 'db>,
+    result: Option<Type<'db>>,
 ) -> Vec<Diagnostic> {
     if call.has_binding_errors() {
         return Vec::new();
@@ -284,7 +286,8 @@ pub(super) fn call_diagnostics<'db>(
     let CheckedArgument::Value { ty, expression } = call.argument(parameter.as_str()) else {
         return Vec::new();
     };
-    let Some(invocation) = registration_invocation(db, call) else {
+    let result = result.unwrap_or_else(|| call.return_type());
+    let Some(invocation) = registration_invocation(db, call, result) else {
         return Vec::new();
     };
     let environment = ProgramEnvironment::from_file(call.file());
