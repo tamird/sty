@@ -1938,7 +1938,7 @@ def impl(ctx):
     path(ctx.attrs.dep[AndroidInfo].manifest.short_path)
     count(ctx.attrs.dep[AndroidInfo].manifest.short_path)
     provider_value(ctx.attrs.dep.get(AndroidInfo))
-    return []
+    return [DefaultInfo(default_outputs = [ctx.attrs.source])]
 
 example = rule(
     impl = impl,

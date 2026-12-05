@@ -61,6 +61,7 @@ pub(super) const BUCK2_VALUES: &[&str] = &[
     "AnalysisContext",
     "Artifact",
     "Attr",
+    "DefaultInfo",
     "Dependency",
     "Provider",
 ];
@@ -2464,6 +2465,18 @@ _starpls_annotation_Artifact = _Buck2Artifact
 class _Buck2Provider: ...
 Provider: _buck2_typing.TypeForm[_Buck2Provider]
 _starpls_annotation_Provider = _Buck2Provider
+
+class DefaultInfo(_Buck2Provider, _Buck2Open):
+    @_typing.overload
+    def __init__(self, default_output: _Buck2Artifact | None = ..., default_outputs: None = ..., other_outputs: _builtins.list[_starpls_unknown] = ..., sub_targets: _builtins.dict[_builtins.str, _starpls_unknown] = ...) -> None: ...
+    @_typing.overload
+    def __init__(self, default_output: None, default_outputs: _builtins.list[_Buck2Artifact], other_outputs: _builtins.list[_starpls_unknown] = ..., sub_targets: _builtins.dict[_builtins.str, _starpls_unknown] = ...) -> None: ...
+    @_typing.overload
+    def __init__(self, *, default_outputs: _builtins.list[_Buck2Artifact], other_outputs: _builtins.list[_starpls_unknown] = ..., sub_targets: _builtins.dict[_builtins.str, _starpls_unknown] = ...) -> None: ...
+    @property
+    def default_outputs(self) -> _builtins.list[_Buck2Artifact]: ...
+
+_starpls_annotation_DefaultInfo = DefaultInfo
 
 class _Buck2Dependency(_Buck2Open, metaclass=_Buck2TypeSymbol):
     def __getitem__[P: _Buck2Provider](self, provider: _builtins.type[P], /) -> P: ...
