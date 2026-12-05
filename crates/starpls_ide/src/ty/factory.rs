@@ -3642,19 +3642,12 @@ fn buck2_keyword_class<'db>(
 #[derive(Debug, PartialEq, Eq, Hash, get_size2::GetSize)]
 struct Buck2RecordClass;
 
-pub(super) fn is_buck2_record(
-    db: &Database,
-    env: &ProgramEnvironment<'_>,
-    ty: Type<'_>,
-) -> bool {
+pub(super) fn is_buck2_record(db: &Database, env: &ProgramEnvironment<'_>, ty: Type<'_>) -> bool {
     ty.provided_data(db, env)
         .is_some_and(|data| data.downcast_ref::<Buck2RecordClass>().is_some())
 }
 
-fn buck2_record_instance<'db>(
-    db: &'db Database,
-    call: &CheckedCall<'_, 'db>,
-) -> Option<Type<'db>> {
+fn buck2_record_instance<'db>(db: &'db Database, call: &CheckedCall<'_, 'db>) -> Option<Type<'db>> {
     if call.has_binding_errors() {
         return None;
     }
@@ -3685,7 +3678,11 @@ fn buck2_record_instance<'db>(
         return None;
     }
     // Record slots cannot be reassigned. A function stored in a slot retains its identity.
-    instance.with_provided_instance_fields(db, fields.into_boxed_slice(), ProvidedInstanceDisplay::ClassName)
+    instance.with_provided_instance_fields(
+        db,
+        fields.into_boxed_slice(),
+        ProvidedInstanceDisplay::ClassName,
+    )
 }
 
 fn keyword_record<'db>(

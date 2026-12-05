@@ -919,7 +919,8 @@ fn buck2_registered_body_diagnostics<'db>(
     else {
         return None;
     };
-    let Argument::Expression(callback) = argument(call, &signature, parameter_name.as_str()).ok()??
+    let Argument::Expression(callback) =
+        argument(call, &signature, parameter_name.as_str()).ok()??
     else {
         return None;
     };
@@ -969,7 +970,8 @@ fn buck2_registered_body_diagnostics<'db>(
                     primary.set_span(
                         Span::from(model.program_file().file(db)).with_range(callback.range()),
                     );
-                    diagnostic.annotate(Annotation::secondary(original).message("In this callback"));
+                    diagnostic
+                        .annotate(Annotation::secondary(original).message("In this callback"));
                 }
                 diagnostic
             })
@@ -2210,12 +2212,17 @@ Artifact()
         let diagnostics = analysis.snapshot().diagnostics(file).unwrap();
         let registered = diagnostics
             .iter()
-            .find(|diagnostic| diagnostic.secondary_annotations().any(|annotation| {
-                annotation.get_message() == Some("In this callback")
-            }))
+            .find(|diagnostic| {
+                diagnostic
+                    .secondary_annotations()
+                    .any(|annotation| annotation.get_message() == Some("In this callback"))
+            })
             .expect("registration reports the missing attribute in its loaded callback");
         assert!(registered.secondary_annotations().any(|annotation| {
-            annotation.get_span().range().is_some_and(|range| &callback_source[range] == "ctx.attrs.actual")
+            annotation
+                .get_span()
+                .range()
+                .is_some_and(|range| &callback_source[range] == "ctx.attrs.actual")
         }));
         let source_diagnostics = analysis.snapshot().diagnostics(callbacks).unwrap();
         assert_eq!(source_diagnostics.len(), 1);
