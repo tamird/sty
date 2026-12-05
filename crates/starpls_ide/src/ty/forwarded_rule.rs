@@ -137,6 +137,11 @@ fn copied_attributes<'a, 'db>(
         return None;
     };
     let builtin = model.builtin_type("dict", BuiltinUsage::Runtime)?;
+    #[cfg(test)]
+    eprintln!(
+        "PROOF copy identity {:?}",
+        expression_type(&copy.func).map(|actual| actual == builtin)
+    );
     if !copy.arguments.keywords.is_empty()
         || expression_type(&copy.func)? != builtin
         || any_over_expr(returned, |expr| {
@@ -166,7 +171,18 @@ fn copied_attributes<'a, 'db>(
         let key = target.slice.as_string_literal_expr()?;
         written.insert(Name::new(key.value.to_str()));
     }
-    let observed = dictionary_items(attrs)?;
+    let observed = dictionary_items(attrs);
+    #[cfg(test)]
+    eprintln!(
+        "PROOF keys expected {:?}, observed {:?}",
+        written,
+        observed.as_ref().map(|items| items
+            .items
+            .iter()
+            .map(|item| item.name.as_str())
+            .collect::<Vec<_>>())
+    );
+    let observed = observed?;
     let mut fixed = super::context::empty_mapping();
     fixed.items = observed
         .items
@@ -200,6 +216,8 @@ pub(super) fn forwards_registration_callback<'db>(
 ) -> Option<()> {
     let file = call.file();
     let model = SemanticModel::new(db, file);
+    #[cfg(test)]
+    eprintln!("PROOF scope {:?}", model.scope(call.call().into()));
     let scope = model.scope(call.call().into())?.to_scope_id(db, file);
     let function = scope.node(db).as_function()?;
     let parsed = ruff_db::parsed::parsed_module(db, file.python_file(db)).load(db);
@@ -210,7 +228,15 @@ pub(super) fn forwards_registration_callback<'db>(
     if returned.value.as_deref()?.as_call_expr()?.range() != call.call().range() {
         return None;
     }
-    let summary = summarize(db, function.definition(&model), Some(call))?;
+    let summary = summarize(db, function.definition(&model), Some(call));
+    #[cfg(test)]
+    eprintln!(
+        "PROOF summary {:?}",
+        summary
+            .as_ref()
+            .map(|value| (value.native == native, value.implementation.is_some()))
+    );
+    let summary = summary?;
     (summary.native == native && summary.implementation.is_some()).then_some(())
 }
 
