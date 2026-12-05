@@ -4026,7 +4026,7 @@ const reviewedTyWork = [
     "id": "ty-host-contracts",
     "title": "Host-supplied semantic contracts",
     "state": "Host-extension design",
-    "summary": "Keep reusable extension points separate from Bazel providers, contexts and rule reflection. sty consumes the provided_* database contract; accepting the entire Bazel model into ty is not assumed.",
+    "summary": "Sty's loaded names already enter ty's semantic index as lexical bindings. Host-supplied builtins take a separate path at builtin fallback, where Sty distinguishes annotation lookup from runtime lookup.",
     "sources": [
       {
         "commit": "e7b5ba34b42483c4774dab0f3865592a6d5501cc",
@@ -4108,11 +4108,19 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Migrate supplied bindings into the current PlaceLoadResolver owning mechanism introduced by upstream #29791; agree a maintainable host API before proposing it.",
+    "nextAction": "Find the smallest builtin-lookup seam shared by inference and editor queries. Preserve lexical precedence and trace annotation-only names through a real host caller before proposing the interface.",
     "evidence": [
       {
         "label": "Upstream PlaceLoadResolver refactor #29791",
         "url": "https://github.com/astral-sh/ruff/pull/29791"
+      },
+      {
+        "label": "Sty supplies loaded statements to ty's semantic index",
+        "url": "https://github.com/tamird/sty/blob/5558465783dfa9db0f331ac619da84d5b2107e76/crates/starpls_ide/src/ty.rs#L567"
+      },
+      {
+        "label": "Pinned ty resolves supplied builtins at builtin fallback",
+        "url": "https://github.com/tamird/ruff/blob/9ab4b289940b0aedc64711cfbbc68b897d13e4e3/crates/ty_python_semantic/src/place.rs#L730"
       }
     ]
   },
@@ -4968,7 +4976,7 @@ const reviewedTyWork = [
   "id": "ty-fork-reconciliation",
   "title": "Reconcile the entire pinned Ruff fork",
   "state": "Reconciliation in progress",
-  "summary": "Published checker source 2a68ef8 retains Ruff 0f49c308. Ten native Sty test targets and all 148 existing corpus cases against eight observed community PR heads pass. The earlier 37 builds and frozen-module corpus run on 68fff58 remain separate. Ruff’s pinned fixture qualification still has 28 known failures; the new upstream review proposals are not part of the integrated checker.",
+  "summary": "Published checker source 64f76648 pins Ruff 9ab4b289. Six Sty crate targets and all 148 cases in the frozen eight-project corpus passed at this pin. The earlier live-PR corpus run used checker 2a68ef8.",
   "sources": [
     {
       "commit": "352ce32f76a8416551cb72d66dfa4f6d75a7c7e9",
@@ -4987,11 +4995,19 @@ const reviewedTyWork = [
       "url": "https://app.buildbuddy.io/invocation/a98cee85-8b90-44c0-99ea-1919072d6f35"
     },
     {
-      "label": "Current Sty pin and qualification",
+      "label": "Published checker pin",
+      "url": "https://github.com/tamird/sty/commit/64f76648cf5e2c13eb2888900ca616cf982e8ece"
+    },
+    {
+      "label": "Pinned checker: 148 frozen corpus cases and six crate targets",
+      "url": "https://app.buildbuddy.io/invocation/dbc32733-538f-430b-9f93-bb8cd81a41a6"
+    },
+    {
+      "label": "Earlier Sty pin and qualification",
       "url": "https://github.com/tamird/sty/commit/68fff58b08bf78156ee46835cdd824975973869c"
     },
     {
-      "label": "Current Sty: 37 builds, ten tests and real callback CLI controls",
+      "label": "Earlier Sty: 37 builds, ten tests and real callback CLI controls",
       "url": "https://app.buildbuddy.io/invocation/925d227d-b960-4b0f-9c23-ef541b85c661"
     },
     {
