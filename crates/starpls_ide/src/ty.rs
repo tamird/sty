@@ -667,11 +667,12 @@ impl ty_python_semantic::Db for Database {
         call: &ty_python_semantic::types::CheckedCall<'_, 'db>,
     ) -> ty_python_semantic::provided::ProvidedCallResult<'db> {
         let mut diagnostics = Vec::new();
-        let return_type = factory::result(self, call, &mut diagnostics)
+        let factory_result = factory::result(self, call, &mut diagnostics);
+        let return_type = factory_result
             .or_else(|| providers::call_result(self, call))
             .or_else(|| native::configured_hasattr(self, call));
         diagnostics.extend(providers::call_diagnostics(self, call));
-        diagnostics.extend(context::call_diagnostics(self, call));
+        diagnostics.extend(context::call_diagnostics(self, call, factory_result));
         ty_python_semantic::provided::ProvidedCallResult {
             return_type,
             diagnostics,
