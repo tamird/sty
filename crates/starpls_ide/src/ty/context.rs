@@ -1905,6 +1905,58 @@ mod tests {
     }
 
     #[test]
+    fn buck2_rule_context_preserves_collection_attribute_types() {
+        let source = r#"def profiles(value: dict[str, int | None]) -> None: pass
+def names(value: dict[str, str] | list[str]) -> None: pass
+def strings(value: dict[str, str]) -> None: pass
+def list_only(value: list[str]) -> None: pass
+
+def impl(ctx):
+    profiles(ctx.attrs.profiles)
+    names(ctx.attrs.members)
+    strings(ctx.attrs.profiles)
+    list_only(ctx.attrs.members)
+    return []
+
+example = rule(
+    impl = impl,
+    attrs = {
+        "profiles": attrs.dict(key = attrs.string(), value = attrs.option(attrs.int()), default = {}),
+        "members": attrs.named_set(attrs.string(), sorted = False, default = []),
+    },
+)
+"#;
+        let (mut analysis, loader) = Analysis::new_for_test();
+        let mut fixture = starpls_hir::Fixture::new(&mut analysis.db);
+        let file = fixture.add_file_with_options(
+            &mut analysis.db,
+            "defs.bzl",
+            source,
+            starpls_common::Dialect::Buck2,
+            None,
+        );
+        loader.add_files_from_fixture(&fixture);
+        enable_context_inference(&mut analysis);
+
+        let diagnostics = analysis.snapshot().diagnostics(file).unwrap();
+        let mut spans: Vec<_> = diagnostics
+            .iter()
+            .map(|diagnostic| {
+                assert_eq!(diagnostic.id().as_str(), "invalid-argument-type");
+                diagnostic.primary_span().unwrap().range().unwrap()
+            })
+            .collect();
+        spans.sort_unstable_by_key(|range| range.start());
+        assert_eq!(
+            spans
+                .into_iter()
+                .map(|range| &source[range])
+                .collect::<Vec<_>>(),
+            ["ctx.attrs.profiles", "ctx.attrs.members"],
+        );
+    }
+
+    #[test]
     fn subrule_implementations_receive_context_and_injected_attributes() {
         let source = r#"def takes_file(value: File) -> None: pass
 def takes_target(value: Target) -> None: pass
