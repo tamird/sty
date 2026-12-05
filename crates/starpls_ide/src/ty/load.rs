@@ -1159,5 +1159,48 @@ def unrelated():
             analysis.db.starlark_program_file(owner),
         ));
         assert_eq!(*loader.requests.lock().unwrap(), ["defs.bzl"]);
+
+        let (mut analysis, loader) = Analysis::new_for_test();
+        let mut fixture = starpls_hir::Fixture::new(&mut analysis.db);
+        let dialect = starpls_common::Dialect::Buck2;
+        fixture.add_file_with_options(
+            &mut analysis.db,
+            "defs.bzl",
+            r#"def _labels():
+    return {"labels": attrs.list(attrs.string())}
+
+buck = struct(labels = _labels)
+"#,
+            dialect,
+            None,
+        );
+        let caller = fixture.add_file_with_options(
+            &mut analysis.db,
+            "caller.bzl",
+            r#"load("defs.bzl", "buck")
+attributes = {"actual": attrs.dep()} | buck.labels()
+"#,
+            dialect,
+            None,
+        );
+        loader.add_files_from_fixture(&fixture);
+        let program = analysis.db.starlark_program_file(caller);
+        let parsed =
+            ruff_db::parsed::parsed_module(&analysis.db, program.python_file(&analysis.db))
+                .load(&analysis.db);
+        let Stmt::Assign(assignment) = parsed.suite().last().unwrap() else {
+            panic!("fixture ends in an assignment")
+        };
+        let model = ty_python_semantic::SemanticModel::new(&analysis.db, program);
+        let items = model.dictionary_items(&assignment.value).unwrap();
+        assert!(items.is_complete(), "{items:?}");
+        assert_eq!(
+            items
+                .items
+                .iter()
+                .map(|item| item.name.as_str())
+                .collect::<Vec<_>>(),
+            ["actual", "labels"],
+        );
     }
 }
