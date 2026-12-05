@@ -1,11 +1,13 @@
 //! Source functions that return a single native rule registration.
 
 use ruff_python_ast::helpers::any_over_expr;
+use ruff_python_ast::helpers::any_over_stmt;
 use ruff_python_ast::name::Name;
 use ruff_python_ast::Expr;
 use ruff_python_ast::Operator;
 use ruff_python_ast::Stmt;
 use ruff_text_size::Ranged;
+use rustc_hash::FxHashSet;
 use ty_python_core::definition::Definition;
 use ty_python_core::definition::DefinitionKind;
 use ty_python_core::global_scope;
@@ -81,6 +83,96 @@ enum ExtraAttributes<'db> {
     Keywords(DictionaryItems<'db>),
 }
 
+fn uses_name(expr: &Expr, name: &Name) -> bool {
+    expr.as_name_expr().is_some_and(|expr| expr.id == *name)
+}
+
+fn unrelated_setup(statement: &Stmt, mapping: &Name) -> bool {
+    match statement {
+        Stmt::Assign(_) => !any_over_stmt(statement, |expr| uses_name(expr, mapping)),
+        Stmt::If(branch) => {
+            !any_over_expr(&branch.test, |expr| uses_name(expr, mapping))
+                && branch
+                    .body
+                    .iter()
+                    .all(|stmt| unrelated_setup(stmt, mapping))
+                && branch.elif_else_clauses.iter().all(|clause| {
+                    clause
+                        .test
+                        .as_ref()
+                        .is_none_or(|test| !any_over_expr(test, |expr| uses_name(expr, mapping)))
+                        && clause
+                            .body
+                            .iter()
+                            .all(|stmt| unrelated_setup(stmt, mapping))
+                })
+        }
+        _ => false,
+    }
+}
+
+fn copied_attributes<'a, 'db>(
+    model: &SemanticModel<'db>,
+    prefix: &'a [Stmt],
+    returned: &Expr,
+    attrs: &Expr,
+) -> Option<(&'a Expr, DictionaryItems<'db>)> {
+    let mapping = &attrs.as_name_expr()?.id;
+    let (allocation, setup) = prefix.split_first()?;
+    let Stmt::Assign(allocation) = allocation else {
+        return None;
+    };
+    let [target] = allocation.targets.as_slice() else {
+        return None;
+    };
+    if !uses_name(target, mapping) {
+        return None;
+    }
+    let copy = allocation.value.as_call_expr()?;
+    let [original] = copy.arguments.args.as_ref() else {
+        return None;
+    };
+    let builtin = model.builtin_type("dict", BuiltinUsage::Runtime)?;
+    if !copy.arguments.keywords.is_empty()
+        || copy.func.inferred_type(model)? != builtin
+        || any_over_expr(returned, |expr| {
+            expr.range() != attrs.range() && uses_name(expr, mapping)
+        })
+    {
+        return None;
+    }
+    // Copy before any setup. Keep the copy local so every key that the wrapper
+    // does not assign still comes from the caller.
+    let mut written = FxHashSet::default();
+    for statement in setup {
+        if unrelated_setup(statement, mapping) {
+            continue;
+        }
+        let Stmt::Assign(write) = statement else {
+            return None;
+        };
+        let [Expr::Subscript(target)] = write.targets.as_slice() else {
+            return None;
+        };
+        if !uses_name(&target.value, mapping)
+            || any_over_expr(&write.value, |expr| uses_name(expr, mapping))
+        {
+            return None;
+        }
+        let key = target.slice.as_string_literal_expr()?;
+        written.insert(Name::new(key.value.to_str()));
+    }
+    let observed = model.dictionary_items(attrs)?;
+    let mut fixed = super::context::empty_mapping();
+    fixed.items = observed
+        .items
+        .into_vec()
+        .into_iter()
+        .filter(|item| item.is_required() && written.remove(&item.name))
+        .collect();
+    written.is_empty().then_some((original, fixed))
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, salsa::SalsaValue)]
 pub(super) struct ForwardedRule<'db> {
     pub(super) native: Definition<'db>,
@@ -121,15 +213,10 @@ pub(super) fn definition<'db>(
     let Stmt::Return(result) = last else {
         return None;
     };
-    match prefix {
-        [] => {}
-        [Stmt::Expr(doc)] => {
-            if !doc.value.is_string_literal_expr() {
-                return None;
-            }
-        }
-        _ => return None,
-    }
+    let prefix = match prefix {
+        [Stmt::Expr(doc), rest @ ..] if doc.value.is_string_literal_expr() => rest,
+        _ => prefix,
+    };
     let returned = result.value.as_deref()?;
     let call = returned.as_call_expr()?;
     let keyword_implementation = call.arguments.find_keyword("implementation");
@@ -148,6 +235,13 @@ pub(super) fn definition<'db>(
     let implementation = parameter(implementation_argument)?;
     let model = SemanticModel::new(db, file);
     let scope = model.scope(call.into())?.to_scope_id(db, file);
+    if !prefix.is_empty()
+        && place_table(db, scope)
+            .symbol_by_name(&implementation.parameter.name.id)
+            .is_some_and(|symbol| symbol.is_reassigned())
+    {
+        return None;
+    }
     let name = &call.func.as_name_expr()?.id;
     if [scope, global_scope(db, file)].into_iter().any(|scope| {
         place_table(db, scope)
@@ -167,8 +261,12 @@ pub(super) fn definition<'db>(
         return None;
     }
     let attrs = &call.arguments.find_keyword("attrs")?.value;
-    let (attrs, extra) = match attrs {
-        Expr::BinOp(union) => {
+    let (attrs, extra) = match (prefix, attrs) {
+        (prefix @ [_, ..], attrs) => {
+            let (original, fixed) = copied_attributes(&model, prefix, returned, attrs)?;
+            (parameter(original)?, Some(ExtraAttributes::Keywords(fixed)))
+        }
+        ([], Expr::BinOp(union)) => {
             if union.op != Operator::BitOr {
                 return None;
             }
@@ -182,7 +280,7 @@ pub(super) fn definition<'db>(
             }
             (left, Some(ExtraAttributes::Frozen(name.clone())))
         }
-        Expr::Call(copy) => {
+        ([], Expr::Call(copy)) => {
             let [original] = copy.arguments.args.as_ref() else {
                 return None;
             };
@@ -215,7 +313,7 @@ pub(super) fn definition<'db>(
                 .collect::<Option<_>>()?;
             (attrs, Some(ExtraAttributes::Keywords(fixed)))
         }
-        expr => (parameter(expr)?, None),
+        ([], expr) => (parameter(expr)?, None),
     };
     if attrs.parameter.name == implementation.parameter.name {
         return None;
