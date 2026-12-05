@@ -969,10 +969,15 @@ fn buck2_wrapper_diagnostics<'db>(
     };
     let registration = returned.value.as_deref()?.as_call_expr()?;
     let wrapper_model = SemanticModel::new(db, file);
-    let signature = resolved_call_signature(&wrapper_model, registration)?;
-    let (declaration, BuiltinFunction::Buck2Rule, parameter) =
-        constructor(db, signature.definition?)?
-    else {
+    let native = registration
+        .func
+        .inferred_type(&wrapper_model)?
+        .as_function_literal()?;
+    let native = native
+        .iter_overloads_and_implementation(db)
+        .next()?
+        .definition(db);
+    let (declaration, BuiltinFunction::Buck2Rule, parameter) = constructor(db, native)? else {
         return None;
     };
     let inputs = call
@@ -995,15 +1000,13 @@ fn buck2_wrapper_diagnostics<'db>(
         return None;
     }
     view.call_input_types(registration).ok()?;
-    let Argument::Expression(callback) =
-        argument(registration, &signature, parameter.as_str()).ok()??
-    else {
-        return None;
-    };
+    // The contextual call bound the native rule. Both arguments are keyword-only.
+    let callback = &registration
+        .arguments
+        .find_keyword(parameter.as_str())?
+        .value;
     let function = view.expression_type(callback)?.as_function_literal()?;
-    let Argument::Expression(attrs) = argument(registration, &signature, "attrs").ok()?? else {
-        return None;
-    };
+    let attrs = &registration.arguments.find_keyword("attrs")?.value;
     let mapping = view.dictionary_argument(registration, attrs)?;
     let context = buck2_registration_context(
         db,
