@@ -6372,13 +6372,15 @@ impl Checker {
                     let mut diagnostics = snapshot.diagnostics(file)?;
                     if let Some(schemas) = buck2_rule_schemas.get(snapshot.path(file)) {
                         for schema in schemas {
-                            diagnostics.extend(
-                                snapshot.evaluated_buck2_rule_diagnostics(file, schema)?
-                                    .with_context(|| format!(
-                                        "Cannot match evaluated Buck2 schema to a callback in {}",
-                                        snapshot.path(file).display()
-                                    ))?,
-                            );
+                            let evaluated =
+                                snapshot.evaluated_buck2_rule_diagnostics(file, schema)?;
+                            let evaluated = evaluated.with_context(|| {
+                                format!(
+                                    "Cannot match evaluated Buck2 schema to a callback in {}",
+                                    snapshot.path(file).display()
+                                )
+                            })?;
+                            diagnostics.extend(evaluated);
                         }
                     }
                     if *progress {
