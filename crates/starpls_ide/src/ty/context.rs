@@ -3791,9 +3791,14 @@ def nested():
     }
 
     #[test]
-    fn rule_factory_merges_keyword_attributes_into_a_fresh_caller_mapping() {
+    fn rule_factory_merges_attributes_into_a_fresh_caller_mapping() {
         let factory = r#"def make(cb, attrs={}):
-    return rule(implementation=cb, attrs=dict(attrs, subject=attr.label(mandatory=True)), test=True)
+    attrs = dict(attrs)
+    options = {}
+    if cb:
+        options["mandatory"] = True
+    attrs["subject"] = attr.label(mandatory=True)
+    return rule(cb, attrs=attrs, test=True)
 def leaking(cb, attrs, clear):
     return rule(implementation=cb, attrs=dict(attrs, fixed=clear(attrs)))
 def aliases(cb, attrs, clear):
