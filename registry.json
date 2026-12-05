@@ -1692,10 +1692,14 @@
       "group": "bazel",
       "status": "Feedback filed",
       "url": "https://github.com/bazelbuild/bazel/issues/32207",
-      "summary": "Both native versions load a function declared -> int that returns a string through a provider field. The literal str negative is rejected.\n\nCheck provider identity and field contracts across load boundaries, retaining the field-return and literal-return controls.\n\nThe two-version run loads a function declared -> int whose provider field returns a string, while rejecting the literal str negative. Separate cross-module probes reject wrong-provider and wrong-value calls dynamically but accept both statically, including with typed exports.",
+      "summary": "Bazel’s Dec 4 green build rejects the wrong provider and the wrong return from an imported typed function. It still accepts returning a provider’s string field from a function declared to return int.\n\nKeep #32207 scoped to declaring and checking provider field types. Retain the cross-module and direct-return cases as controls.\n\nStatic checking rejects both forms of wrong-provider return and the return of an imported -> str result from -> int. The good provider return passes. The field-return case still passes while the direct string return fails.",
       "evidence": [
         {
-          "label": "Official RC4 and 11 prerelease annotation controls",
+          "label": "Dec 4 green Bazel build c02f8f798",
+          "url": "https://app.buildbuddy.io/invocation/c9c12571-5c11-4dc0-9180-3d7f7da3bdd4"
+        },
+        {
+          "label": "Earlier Bazel 10 RC4 and Bazel 11 prerelease field-return controls",
           "url": "https://app.buildbuddy.io/invocation/a65bd5b4-7f95-4c9f-836b-8bbba069f04b"
         },
         {
@@ -3472,11 +3476,15 @@
       "group": "ty",
       "status": "open",
       "url": "https://github.com/astral-sh/ruff/pull/30848",
-      "summary": "PR #30848 is mergeable after rebasing onto a99c871. The conflict resolution keeps the alias-free cache optimization on the original inference path and preserves upstream’s recursive union mapping. Public CI is running on the rebased head.\n\nExact fb36c268c0 passed the semantic, IDE and Markdown suites on RBE. The prior 12ba8f4 revision passed Clippy and formatting, and its same-worker upstream comparison measured 38.034→37.999 ms on inherited_method_union_256. Those measurements belong to the previous head.\n\nDelivered under standing rebase authorization to clear the verified conflict. The prior exact approval remains recorded at 12ba8f4.",
+      "summary": "PR #30848 is mergeable on fb36c268c0. GitHub CI and CodSpeed passed. The conflict resolution keeps the alias-free cache optimization on the original inference path and preserves upstream’s recursive union mapping.\n\nExact fb36c268c0 passed the semantic, IDE and Markdown suites on RBE. The prior 12ba8f4 revision passed Clippy and formatting, and its same-worker upstream comparison measured 38.034→37.999 ms on inherited_method_union_256. Those measurements belong to the previous head.\n\nDelivered under standing rebase authorization to clear the verified conflict. The prior exact approval remains recorded at 12ba8f4.",
       "evidence": [
         {
           "label": "Delivered conflict rebase",
           "url": "https://github.com/tamird/ruff/commit/fb36c268c0b3aecb09073ef9abbaf2db4cd0fb40"
+        },
+        {
+          "label": "Rebased head: upstream CI passed",
+          "url": "https://github.com/astral-sh/ruff/actions/runs/47487659570"
         },
         {
           "label": "Rebased head: full semantic and IDE suites",
@@ -3694,7 +3702,7 @@
       "followup": {
         "owner": "Agent",
         "sourceHead": "fb36c268c0b3aecb09073ef9abbaf2db4cd0fb40",
-        "nextAction": "Verify GitHub CI and CodSpeed on the rebased head, then follow maintainer review."
+        "nextAction": "Follow maintainer review."
       },
       "refinement": {
         "before": {
