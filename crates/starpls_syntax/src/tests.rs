@@ -10,17 +10,18 @@ use runfiles::find_runfiles_dir;
 
 fn check(input: &str, expected: ExpectFile) {
     let mut errors = Vec::new();
-    let parsed =
-        ruff_python_parser::parse_unchecked_source(input, ruff_python_ast::PySourceType::Python);
+    let (parsed, tokens) =
+        ruff_python_parser::parse_unchecked_source(input, ruff_python_ast::PySourceType::Python)
+            .into_parts();
     crate::validate(
         input,
         &parsed,
+        &tokens,
         crate::AnnotationMode::Disabled,
         crate::StringMode::Standard,
         &mut |error| errors.push(error),
     );
-    let comments =
-        crate::parse_type_comments(input, parsed.tokens(), &mut |error| errors.push(error));
+    let comments = crate::parse_type_comments(input, &tokens, &mut |error| errors.push(error));
     let mut buf = String::new();
     for comment in comments {
         assert_eq!(

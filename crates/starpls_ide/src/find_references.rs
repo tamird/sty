@@ -95,7 +95,7 @@ fn select(db: &Database, FilePosition { file_id: file, pos }: FilePosition) -> O
         let (annotation, model) = model.enter_provided_annotation(owner)?;
         return select_annotation(db, &model, &annotation, &source, offset);
     }
-    let token = navigation_token(&source, parsed.tokens(), offset)?;
+    let token = navigation_token(&source, parsed.tokens(db), offset)?;
     let node = covering_node(parsed.syntax().into(), token.range());
     let (name, range, definitions) = match crate::selection::classify(&node, token.range())? {
         Selection::Reference(name) => {
@@ -518,12 +518,14 @@ pub(crate) fn rename(
         return Ok(None);
     };
     if let Some(name) = new_name {
-        let parsed = ruff_python_parser::parse_module(name)
-            .map_err(|_| anyhow::anyhow!("`{name}` is not a Starlark identifier"))?;
+        let (parsed, tokens) = ruff_python_parser::parse_module(name)
+            .map_err(|_| anyhow::anyhow!("`{name}` is not a Starlark identifier"))?
+            .into_parts();
         let mut errors = Vec::new();
         starpls_syntax::validate(
             name,
             &parsed,
+            &tokens,
             starpls_syntax::AnnotationMode::Source,
             file.source_mode(db).string_mode(),
             &mut |error| errors.push(error),
@@ -617,7 +619,7 @@ fn check_binding_collision(
         let parsed = parsed_module(db, file).load(db);
         let model = SemanticModel::new(db, definition.program_file(db));
         for token in parsed
-            .tokens()
+            .tokens(db)
             .iter()
             .filter(|token| token.kind() == ruff_python_ast::token::TokenKind::String)
         {

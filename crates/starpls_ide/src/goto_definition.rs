@@ -242,12 +242,12 @@ impl<'db> GotoDefinitionHandler<'db> {
                 let source = build_file.contents(sema.db);
                 let parsed = starpls_common::parsed_module(sema.db, build_file).load(sema.db);
                 let (range, selection) =
-                    crate::build_targets::calls(parsed.syntax(), parsed.tokens())
+                    crate::build_targets::calls(parsed.syntax(), parsed.tokens(sema.db))
                         .find_map(|call| {
                             crate::build_targets::names(
                                 call,
                                 &source,
-                                parsed.tokens(),
+                                parsed.tokens(sema.db),
                                 build_file.source_mode(sema.db).string_mode(),
                             )
                             .find(|(name, _)| **name == target)
@@ -273,7 +273,7 @@ pub(crate) fn goto_definition(
     let sema = Source::new(db);
     let source = file.contents(db);
     let parsed = starpls_common::parsed_module(db, file).load(db);
-    let token = navigation_token(&source, parsed.tokens(), u32::from(pos).into())?;
+    let token = navigation_token(&source, parsed.tokens(db), u32::from(pos).into())?;
     let mut handler = GotoDefinitionHandler {
         db,
         sema,
