@@ -266,17 +266,31 @@ fn summarize<'db>(
             .find(|p| p.parameter.name.id == *name)
     };
     let model = SemanticModel::new(db, file);
+    let scope = model.scope(call.into())?.to_scope_id(db, file);
+    let unshadowed_builtin = |expression: &Expr| {
+        let name = &expression.as_name_expr()?.id;
+        if [scope, global_scope(db, file)].into_iter().any(|scope| {
+            place_table(db, scope)
+                .symbol_by_name(name)
+                .is_some_and(|symbol| symbol.is_bound() || symbol.is_declared())
+        }) {
+            return None;
+        }
+        model.builtin_type(name, BuiltinUsage::Runtime)
+    };
     // During call checking, asking the semantic model for a type from this
-    // function would re-enter its inference. Use the results available so far.
+    // function would re-enter its inference. An earlier statement can only
+    // supply a type here if its name resolves directly to a builtin.
     let expression_type = |expression: &Expr| match current_call {
-        Some(call) => call.expression_type(expression),
+        Some(call) => call
+            .expression_type(expression)
+            .or_else(|| unshadowed_builtin(expression)),
         None => expression.inferred_type(&model),
     };
     let dictionary_items = |expression: &Expr| match current_call {
         Some(call) => call.dictionary_items(db, expression),
         None => model.dictionary_items(expression),
     };
-    let scope = model.scope(call.into())?.to_scope_id(db, file);
     if !prefix.is_empty()
         && place_table(db, scope)
             .symbol_by_name(&implementation_argument.as_name_expr()?.id)
@@ -284,15 +298,7 @@ fn summarize<'db>(
     {
         return None;
     }
-    let name = &call.func.as_name_expr()?.id;
-    if [scope, global_scope(db, file)].into_iter().any(|scope| {
-        place_table(db, scope)
-            .symbol_by_name(name)
-            .is_some_and(|symbol| symbol.is_bound() || symbol.is_declared())
-    }) {
-        return None;
-    }
-    let native_type = model.builtin_type(name, BuiltinUsage::Runtime)?;
+    let native_type = unshadowed_builtin(&call.func)?;
     let native = native_type
         .definition(db, &model.program_environment())?
         .definition()?;
