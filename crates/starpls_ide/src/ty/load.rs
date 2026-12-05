@@ -267,6 +267,46 @@ fn binding_at_name<'db>(
     bindings.next().is_none().then_some(binding)
 }
 
+fn imported_callee_binding<'db>(
+    db: &'db Database,
+    scope: ScopeId<'db>,
+    name: &ruff_python_ast::ExprName,
+) -> Option<Definition<'db>> {
+    if scope.file_scope_id(db).is_global() {
+        return binding_at_name(db, scope, name);
+    }
+    let file = scope.program_file(db);
+    let index = ty_python_core::semantic_index(db, file);
+    let global = global_scope(db, file);
+    for (id, _) in index.visible_ancestor_scopes(scope.file_scope_id(db)) {
+        if id.is_global() {
+            break;
+        }
+        if index
+            .place_table(id)
+            .symbol_by_name(&name.id)
+            .is_some_and(|symbol| symbol.is_bound() || symbol.is_declared())
+        {
+            return None;
+        }
+    }
+    // A function can run before the caller module finishes. Its global name must
+    // come directly from a load, with no other assignments during initialization.
+    let table = place_table(db, global);
+    let symbol = table.symbol_id(&name.id)?;
+    if table.symbol(symbol).is_reassigned() {
+        return None;
+    }
+    let map = use_def_map(db, global);
+    let mut bindings = map.end_of_scope_symbol_bindings(symbol);
+    let binding = bindings.next()?.binding.definition()?;
+    if bindings.next().is_some() || !matches!(binding.kind(db), DefinitionKind::ProvidedBinding(_))
+    {
+        return None;
+    }
+    Some(binding)
+}
+
 /// A source module has finished before an imported function is called. Follow only the
 /// assignments that re-exported that exact function, using the value at each assignment.
 /// Lookups use the installed source even when a companion supplies a different contract.
@@ -277,17 +317,14 @@ pub(super) fn loaded_function_at_call<'db>(
     target: Definition<'db>,
 ) -> Option<()> {
     let caller = scope.program_file(db);
-    if !scope.file_scope_id(db).is_global()
-        || caller == target.program_file(db)
-        || !db.provided_exports_are_frozen(caller)
-    {
+    if caller == target.program_file(db) || !db.provided_exports_are_frozen(caller) {
         return None;
     }
     let (callee, mut member) = match callee {
         Expr::Attribute(attr) => (attr.value.as_ref(), Some(&attr.attr.id)),
         other => (other, None),
     };
-    let mut binding = binding_at_name(db, scope, callee.as_name_expr()?)?;
+    let mut binding = imported_callee_binding(db, scope, callee.as_name_expr()?)?;
     let mut seen = Vec::new();
     loop {
         if member.is_none() && binding == target {

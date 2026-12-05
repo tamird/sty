@@ -3749,6 +3749,9 @@ example_test(name="good", message="yes", timeout="short", generator_name="explic
 example_test(name="wrong", message=42)
 example_test(name="typo", message="yes", mesage="yes")
 example_test(name="missing")
+def nested():
+    local = wrap(lambda ctx: None, {"message": attr.string(mandatory=True)})
+    local(name="nested", message=False)
 "#;
         let (mut analysis, loader) = Analysis::new_for_test();
         let mut fixture = starpls_hir::Fixture::new(&mut analysis.db);
@@ -3782,6 +3785,7 @@ example_test(name="missing")
                 ("invalid-argument-type", "message=42"),
                 ("unknown-argument", "mesage=\"yes\""),
                 ("missing-argument", "example_test(name=\"missing\")"),
+                ("invalid-argument-type", "message=False"),
             ]
         );
     }
