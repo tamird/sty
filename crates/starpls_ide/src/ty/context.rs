@@ -1026,7 +1026,9 @@ pub(crate) fn evaluated_buck2_rule_diagnostics(
     if file.dialect != Dialect::Buck2 {
         return Err("source is not Buck2 Starlark");
     }
-    let location = rule.get("implementation").ok_or("missing callback location")?;
+    let location = rule
+        .get("implementation")
+        .ok_or("missing callback location")?;
     let offset = |key| {
         location
             .get(key)
