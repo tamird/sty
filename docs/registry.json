@@ -22,13 +22,13 @@
       "meta/buck2": "none"
     },
     "inventory": {
-      "pinnedFork": "0f49c308066462ef8d97c0f6d9146b8b5a4c4ec9",
-      "forkBase": "75fabee2e0a069b6bf5a1af4226025afa0324fa5",
+      "pinnedFork": "9ab4b289940b0aedc64711cfbbc68b897d13e4e3",
+      "forkBase": "5db523119033be797d5fef4d3bcb99d42d49b54c",
       "upstreamAudited": "75fabee2e0a069b6bf5a1af4226025afa0324fa5",
-      "divergentCommits": 63,
-      "userAuthoredCommits": 63,
+      "divergentCommits": 62,
+      "userAuthoredCommits": 62,
       "upstreamAuthoredPicks": 0,
-      "status": "Published checker source 680abd0 integrates qualified provider storage source 3fee40d. Ten native targets and matched adopter checks pass; the 148-case corpus receipt remains historical on 2a68ef8. Frozen-module qualification on 68fff58 remains separate, as do individual project workflow/CI results. Qualified be2fb68 factory inference is still held for source-promotion approval; Ruff remains pinned to 0f49c308 and separate upstream proposals are not integrated.",
+      "status": "Sty pins Ruff 9ab4b28994. All 148 cases in the eight-project corpus and six Sty crate test targets pass. Ruff semantic units, formatting, and selected mdtests pass. The source review below describes earlier frozen comparisons.",
       "reviewedCandidate": "dfe98a7daef8d3e8076f20e55ece2f4a98769331",
       "reviewedBase": "6b5b5eca948c05261a3909e78133884cd9e61c9e",
       "sourceReviewComplete": false,
@@ -101,15 +101,15 @@
         }
       },
       "currentSty": {
-        "revision": "680abd0c46a7a3352ba5b4da0acecb9ad03942b1",
-        "url": "https://github.com/tamird/sty/commit/680abd0c46a7a3352ba5b4da0acecb9ad03942b1",
-        "ruffRevision": "0f49c308066462ef8d97c0f6d9146b8b5a4c4ec9",
-        "testScope": "Ten native Sty targets pass on exact qualified source 3fee40d; main 680abd0 has identical product source and preserves current tracker commits. Matched rules_cc/rules_rs strict and advisory comparisons and the released-Skylib with_cfg actions pass. The 148-case corpus receipt belongs to 2a68ef8, not this revision.",
-        "testsURL": "https://app.buildbuddy.io/invocation/33ae64ed-ee6c-4d18-a96f-cba4bfe940f2",
+        "revision": "64f76648cf5e2c13eb2888900ca616cf982e8ece",
+        "url": "https://github.com/tamird/sty/commit/64f76648cf5e2c13eb2888900ca616cf982e8ece",
+        "ruffRevision": "9ab4b289940b0aedc64711cfbbc68b897d13e4e3",
+        "testScope": "Six Sty crate test targets and all 148 cases on the eight published corpus pins pass. The separate community PR workflow refresh remains pending. Ruff semantic units, formatting, and selected protocol, built-in, callable, and TypeGuard fixtures pass.",
+        "testsURL": "https://app.buildbuddy.io/invocation/0bc067d0-3407-4590-8489-2030b280076a",
         "frozenBuildURL": "https://app.buildbuddy.io/invocation/925d227d-b960-4b0f-9c23-ef541b85c661",
         "communityWorkflowExecutionsPlanned": 20,
         "communityRefreshPublished": false,
-        "runtimeCorpusQualified": false,
+        "runtimeCorpusQualified": true,
         "fullRuffMarkdownQualified": false,
         "communityQualification": {
           "revision": "14d05b98238e2c0bf7773c81bbeb209861a7145b",
@@ -214,58 +214,58 @@
             }
           ],
           "historicalForCurrentSty": true,
-          "currentRevisionPending": true,
+          "currentRevisionPending": false,
           "currentReceipt": {
-            "revision": "2a68ef824732311b8d58862939e8343a6b698034",
+            "revision": "64f76648cf5e2c13eb2888900ca616cf982e8ece",
             "passed": 148,
             "failed": 0,
-            "elapsedSeconds": 509.404,
+            "elapsedSeconds": 1696.768,
             "fixtureChanges": 0,
-            "inputKind": "eight-observed-pr-heads",
+            "inputKind": "eight-published-corpus-pins",
             "modules": [
               {
-                "repo": "bazelbuild/bazel-skylib",
-                "number": 641,
-                "sourceCommit": "72653c47516d08d74c05df23288b0d478b7e55d5"
+                "directory": "with_cfg.bzl",
+                "sourceCommit": "cace8639b445a96301d6f010d628fb862504665e",
+                "casesPassed": 81
               },
               {
-                "repo": "bazelbuild/rules_cc",
-                "number": 940,
-                "sourceCommit": "370815600228a45d71ee2509222ad24b298a45cb"
+                "directory": "bazel_features",
+                "sourceCommit": "657a891ce2224a999dcc766c4acaa0ed328c9dcc",
+                "casesPassed": 3
               },
               {
-                "repo": "hermeticbuild/hermetic-llvm",
-                "number": 835,
-                "sourceCommit": "cfe15581d127f92e1bcd5582c6b62497217915cd"
+                "directory": "bazel-skylib",
+                "sourceCommit": "903bcc4b5175b7dff751c4ed8f4fecce84634fe4",
+                "casesPassed": 8
               },
               {
-                "repo": "bazelbuild/apple_support",
-                "number": 668,
-                "sourceCommit": "7173262d16db41fe32577f6add2d1826541e7768"
+                "directory": "apple_support",
+                "sourceCommit": "ec0fb009f2e2ddd0199365f6600d28c598d386c9",
+                "casesPassed": 11
               },
               {
-                "repo": "fmeum/with_cfg.bzl",
-                "number": 269,
-                "sourceCommit": "406c151afa58f0819383c5b71a8ffaf917794363"
+                "directory": "hermetic-llvm",
+                "sourceCommit": "dd08026d84b8fc4756d7d682858826ef27702fff",
+                "casesPassed": 18
               },
               {
-                "repo": "bazel-contrib/rules_runfiles_group",
-                "number": 23,
-                "sourceCommit": "29da5d14f03de50f72c0e7323574912bb865b882"
+                "directory": "rules_cc",
+                "sourceCommit": "a8ab72427b395721342468c8d64ab14e44482983",
+                "casesPassed": 7
               },
               {
-                "repo": "hermeticbuild/rules_rs",
-                "number": 306,
-                "sourceCommit": "72266f6c6763c08ec4dca4be602f70e5141fe038"
+                "directory": "rules_rs",
+                "sourceCommit": "fa5b73e2ac1c77470c52e2776034a314803a8029",
+                "casesPassed": 6
               },
               {
-                "repo": "bazel-contrib/bazel_features",
-                "number": 158,
-                "sourceCommit": "3e73d9226aa2989eed66e54ab412b2a2a9991426"
+                "directory": "rules_runfiles_group",
+                "sourceCommit": "0501509db0839f5dff9f743d6fc4f45c9c2656ea",
+                "casesPassed": 14
               }
             ],
-            "url": "https://app.buildbuddy.io/invocation/a98cee85-8b90-44c0-99ea-1919072d6f35",
-            "scope": "All 148 existing cases pass against the eight actual PR heads listed here. Only eight input revisions were substituted in the remote manifest; cases, fixtures and expected lines were unchanged. This is a corpus qualification, not evidence that all project CI workflows pass."
+            "url": "https://app.buildbuddy.io/invocation/dbc32733-538f-430b-9f93-bb8cd81a41a6",
+            "scope": "All 148 cases pass with the published manifest and its eight pinned inputs."
           },
           "frozenModulesReceipt": {
             "revision": "68fff58b08bf78156ee46835cdd824975973869c",
@@ -277,7 +277,8 @@
           }
         },
         "frozenBuildRevision": "68fff58b08bf78156ee46835cdd824975973869c",
-        "sourceRevision": "3fee40ddce614d92a8733c14e50470d190e8290c"
+        "sourceRevision": "64f76648cf5e2c13eb2888900ca616cf982e8ece",
+        "ruffTestsURL": "https://app.buildbuddy.io/invocation/665a9c71-fb8b-4774-af06-7591ddb4d710"
       },
       "latestUpstream": {
         "revision": "75fabee2e0a069b6bf5a1af4226025afa0324fa5",
