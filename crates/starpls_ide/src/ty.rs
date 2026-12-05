@@ -501,7 +501,7 @@ impl Database {
                 file: declarations,
                 name: Name::new(native::NATIVE_WITH_GLOB),
             };
-            if binding.resolve_type(self).is_some() {
+            if binding.clone().resolve_type(self).is_some() {
                 return Some(binding);
             }
         }
