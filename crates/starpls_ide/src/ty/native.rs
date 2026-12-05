@@ -47,7 +47,8 @@ const IMMUTABLE_ATOMS: [&str; 4] = ["Label", "File", "DottedVersion", "depset"];
 const STANDARD_PATH: &str = "starpls-native:standard.pyi";
 const BAZEL_PATH: &str = "starpls-native:bazel.pyi";
 pub(super) const BUCK2_FUNCTIONS: &[&str] = &["glob", "oncall", "record", "field", "enum", "rule"];
-pub(super) const BUCK2_VALUES: &[&str] = &["attrs", "AnalysisContext", "Artifact", "Attr"];
+pub(super) const BUCK2_VALUES: &[&str] =
+    &["attrs", "AnalysisContext", "Artifact", "Attr", "Dependency"];
 const STORED_GLOB: &str = "_starpls_native_stored_glob";
 const GROUP_TARGET_PROVIDER_BOUND_NAME: &str = "_starpls_group_target_provider_bound";
 const GROUP_TARGET_PROVIDER_BOUND: &str = "_starpls_types.DefaultInfo[_starpls_types.depset[_starpls_types.File], None] | _starpls_types.PackageSpecificationInfo";
@@ -2442,6 +2443,13 @@ class _Buck2Artifact(_Buck2Open):
 Artifact: _builtins.object
 _starpls_annotation_Artifact = _Buck2Artifact
 
+class _Buck2Dependency(_Buck2Open):
+    def __getitem__(self, provider: _builtins.object, /) -> _starpls_unknown: ...
+    def sub_target(self, subtarget: _builtins.str, /) -> _Buck2Dependency: ...
+
+Dependency: _builtins.object
+_starpls_annotation_Dependency = _Buck2Dependency
+
 class _Buck2Attrs(_Buck2Open):
     def bool(self, *, default: _builtins.object = ..., doc: _builtins.str = ...) -> Attr[_builtins.bool]: ...
     def int(self, *, default: _builtins.object = ..., doc: _builtins.str = ...) -> Attr[_builtins.int]: ...
@@ -2452,6 +2460,9 @@ class _Buck2Attrs(_Buck2Open):
     def named_set[V](self, value_type: Attr[V], /, *, sorted: _builtins.bool = ..., default: _builtins.object = ..., doc: _builtins.str = ...) -> Attr[_builtins.dict[_builtins.str, V] | _builtins.list[V]]: ...
     def option[V](self, inner: Attr[V], /, *, default: _builtins.object = ..., doc: _builtins.str = ...) -> Attr[V | None]: ...
     def source(self, *, allow_directory: _builtins.bool = ..., default: _builtins.object = ..., doc: _builtins.str = ...) -> Attr[_Buck2Artifact]: ...
+    def dep(self, *, providers: _Buck2SequenceForm = ..., pulls_plugins: _Buck2SequenceForm = ..., pulls_and_pushes_plugins: _builtins.object = ..., default: _builtins.object = ..., doc: _builtins.str = ...) -> Attr[_Buck2Dependency]: ...
+    def exec_dep(self, *, providers: _Buck2SequenceForm = ..., default: _builtins.object = ..., doc: _builtins.str = ..., exec_group: _builtins.object = ...) -> Attr[_Buck2Dependency]: ...
+    def toolchain_dep(self, *, providers: _Buck2SequenceForm = ..., default: _builtins.object = ..., doc: _builtins.str = ..., exec_group: _builtins.object = ...) -> Attr[_Buck2Dependency]: ...
 attrs: _Buck2Attrs
 
 class AnalysisContext[_Attrs = _starpls_unknown](_Buck2Open):

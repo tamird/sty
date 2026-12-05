@@ -1912,6 +1912,7 @@ def strings(value: dict[str, str]) -> None: pass
 def list_only(value: list[Artifact]) -> None: pass
 def path(value: str) -> None: pass
 def count(value: int) -> None: pass
+def dependency(value: Dependency) -> None: pass
 
 def impl(ctx):
     profiles(ctx.attrs.profiles)
@@ -1920,6 +1921,10 @@ def impl(ctx):
     strings(ctx.attrs.profiles)
     list_only(ctx.attrs.members)
     count(ctx.attrs.source.short_path)
+    dependency(ctx.attrs.dep.sub_target("headers"))
+    dependency(ctx.attrs.tool)
+    dependency(ctx.attrs.toolchain)
+    path(ctx.attrs.dep)
     return []
 
 example = rule(
@@ -1928,6 +1933,9 @@ example = rule(
         "profiles": attrs.dict(key = attrs.string(), value = attrs.option(attrs.int()), default = {}),
         "members": attrs.named_set(attrs.source(allow_directory = True), sorted = False, default = []),
         "source": attrs.source(),
+        "dep": attrs.dep(),
+        "tool": attrs.exec_dep(),
+        "toolchain": attrs.toolchain_dep(),
     },
 )
 "#;
@@ -1961,6 +1969,7 @@ example = rule(
                 "ctx.attrs.profiles",
                 "ctx.attrs.members",
                 "ctx.attrs.source.short_path",
+                "ctx.attrs.dep",
             ],
         );
     }
