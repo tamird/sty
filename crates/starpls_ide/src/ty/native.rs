@@ -53,6 +53,7 @@ pub(super) const BUCK2_FUNCTIONS: &[&str] = &[
     "field",
     "enum",
     "rule",
+    "struct",
     "provider",
     "provider_field",
 ];
@@ -2445,6 +2446,11 @@ def glob(include: _Buck2Patterns, *, exclude: _Buck2Patterns = ...) -> _builtins
 def oncall(name: _builtins.str, /) -> None: ...
 def enum(*values: _builtins.str) -> _starpls_unknown: ...
 def record(**fields: _builtins.object) -> _starpls_unknown: ...
+
+@_starpls_typing.final
+class _Buck2Struct[_Value, _Shape = _StructUnknownShape]: ...
+_starpls_annotation__StructInfo = _Buck2Struct
+def struct(**fields: _StructField) -> _Buck2Struct[_StructField]: ...
 
 class Attr[_Value = _starpls_unknown]: ...
 _starpls_annotation_Attr = Attr

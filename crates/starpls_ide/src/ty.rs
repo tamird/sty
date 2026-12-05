@@ -844,11 +844,11 @@ impl ty_python_semantic::Db for Database {
     }
 
     fn provided_exports_are_frozen(&self, file: ProgramFile<'_>) -> bool {
-        // BzlLoadFunction executes the complete module in a Mutability scope; closing
-        // it freezes every value before another module can load its exports.
+        // Both Bazel and Buck2 freeze an evaluated .bzl module before exposing its exports.
         self.starlark_file(file).is_some_and(|source| {
-            source.dialect == Dialect::Bazel
-                && source.api_context() == Some(APIContext::Bzl)
+            (source.dialect == Dialect::Buck2
+                || (source.dialect == Dialect::Bazel
+                    && source.api_context() == Some(APIContext::Bzl)))
                 && !source.is_type_interface(self)
                 && source
                     .path(self)
