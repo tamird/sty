@@ -47,7 +47,7 @@ const IMMUTABLE_ATOMS: [&str; 4] = ["Label", "File", "DottedVersion", "depset"];
 const STANDARD_PATH: &str = "starpls-native:standard.pyi";
 const BAZEL_PATH: &str = "starpls-native:bazel.pyi";
 pub(super) const BUCK2_FUNCTIONS: &[&str] = &["glob", "oncall", "record", "field", "enum", "rule"];
-pub(super) const BUCK2_VALUES: &[&str] = &["attrs", "AnalysisContext", "Attr"];
+pub(super) const BUCK2_VALUES: &[&str] = &["attrs", "AnalysisContext", "Artifact", "Attr"];
 const STORED_GLOB: &str = "_starpls_native_stored_glob";
 const GROUP_TARGET_PROVIDER_BOUND_NAME: &str = "_starpls_group_target_provider_bound";
 const GROUP_TARGET_PROVIDER_BOUND: &str = "_starpls_types.DefaultInfo[_starpls_types.depset[_starpls_types.File], None] | _starpls_types.PackageSpecificationInfo";
@@ -2434,6 +2434,14 @@ _starpls_annotation_Attr = Attr
 class _Buck2Open:
     def __getattr__(self, name: _builtins.str) -> _starpls_unknown: ...
 
+class _Buck2Artifact(_Buck2Open):
+    @property
+    def short_path(self) -> _builtins.str: ...
+
+# Buck2 exposes Artifact as a type symbol without a constructor.
+Artifact: _builtins.object
+_starpls_annotation_Artifact = _Buck2Artifact
+
 class _Buck2Attrs(_Buck2Open):
     def bool(self, *, default: _builtins.object = ..., doc: _builtins.str = ...) -> Attr[_builtins.bool]: ...
     def int(self, *, default: _builtins.object = ..., doc: _builtins.str = ...) -> Attr[_builtins.int]: ...
@@ -2443,6 +2451,7 @@ class _Buck2Attrs(_Buck2Open):
     def dict[K, V](self, key: Attr[K], value: Attr[V], *, sorted: _builtins.bool = ..., default: _builtins.object = ..., doc: _builtins.str = ...) -> Attr[_builtins.dict[K, V]]: ...
     def named_set[V](self, value_type: Attr[V], /, *, sorted: _builtins.bool = ..., default: _builtins.object = ..., doc: _builtins.str = ...) -> Attr[_builtins.dict[_builtins.str, V] | _builtins.list[V]]: ...
     def option[V](self, inner: Attr[V], /, *, default: _builtins.object = ..., doc: _builtins.str = ...) -> Attr[V | None]: ...
+    def source(self, *, allow_directory: _builtins.bool = ..., default: _builtins.object = ..., doc: _builtins.str = ...) -> Attr[_Buck2Artifact]: ...
 attrs: _Buck2Attrs
 
 class AnalysisContext[_Attrs = _starpls_unknown](_Buck2Open):

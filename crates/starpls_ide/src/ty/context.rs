@@ -1907,22 +1907,27 @@ mod tests {
     #[test]
     fn buck2_rule_context_preserves_collection_attribute_types() {
         let source = r#"def profiles(value: dict[str, int | None]) -> None: pass
-def names(value: dict[str, str] | list[str]) -> None: pass
+def sources(value: dict[str, Artifact] | list[Artifact]) -> None: pass
 def strings(value: dict[str, str]) -> None: pass
-def list_only(value: list[str]) -> None: pass
+def list_only(value: list[Artifact]) -> None: pass
+def path(value: str) -> None: pass
+def count(value: int) -> None: pass
 
 def impl(ctx):
     profiles(ctx.attrs.profiles)
-    names(ctx.attrs.members)
+    sources(ctx.attrs.members)
+    path(ctx.attrs.source.short_path)
     strings(ctx.attrs.profiles)
     list_only(ctx.attrs.members)
+    count(ctx.attrs.source.short_path)
     return []
 
 example = rule(
     impl = impl,
     attrs = {
         "profiles": attrs.dict(key = attrs.string(), value = attrs.option(attrs.int()), default = {}),
-        "members": attrs.named_set(attrs.string(), sorted = False, default = []),
+        "members": attrs.named_set(attrs.source(allow_directory = True), sorted = False, default = []),
+        "source": attrs.source(),
     },
 )
 "#;
@@ -1952,7 +1957,11 @@ example = rule(
                 .into_iter()
                 .map(|range| &source[range])
                 .collect::<Vec<_>>(),
-            ["ctx.attrs.profiles", "ctx.attrs.members"],
+            [
+                "ctx.attrs.profiles",
+                "ctx.attrs.members",
+                "ctx.attrs.source.short_path",
+            ],
         );
     }
 
