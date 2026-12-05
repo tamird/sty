@@ -963,6 +963,10 @@ pub struct FilePosition {
 
 /// A trait for loading a path and listing its exported symbols.
 pub trait FileLoader: Send + Sync + 'static {
+    fn external_build_prelude(&self, _db: &dyn Db, _file: File) -> anyhow::Result<Option<File>> {
+        Ok(None)
+    }
+
     /// Validate the logical path before using an implicit interface or its source.
     fn prepare_adjacent_file(&self, _path: &std::path::Path) -> anyhow::Result<()> {
         Ok(())

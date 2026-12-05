@@ -867,6 +867,47 @@ mod tests {
         response.result.unwrap()
     }
 
+    #[test]
+    fn imported_build_uses_its_own_prelude() {
+        let TestServer {
+            mut server,
+            client,
+            disk,
+            ..
+        } = server();
+        let main = Path::new("/workspace/BUILD");
+        let imported = Path::new("/external/rules+/BUILD");
+        let prelude = SystemPath::new("/external/rules+/tools/build_rules/prelude_bazel");
+        for directory in [
+            "/workspace/tools/build_rules",
+            "/external/rules+/tools/build_rules",
+        ] {
+            disk.create_directory_all(SystemPath::new(directory))
+                .unwrap();
+        }
+        disk.write_file(prelude, "VALUE = 2\n").unwrap();
+        server
+            .open_document(
+                Path::new("/workspace/tools/build_rules/prelude_bazel"),
+                "VALUE = 1\n".into(),
+                1,
+            )
+            .unwrap();
+        for path in [main, imported] {
+            server.open_document(path, "VALUE\n".into(), 1).unwrap();
+        }
+
+        let initial = hover(&mut server, &client, imported, 0, 10);
+        assert!(initial.to_string().contains("Literal[2]"), "{initial}");
+        server
+            .open_document(prelude.as_std_path(), "VALUE = 3\n".into(), 1)
+            .unwrap();
+        let edited = hover(&mut server, &client, imported, 0, 11);
+        assert!(edited.to_string().contains("Literal[3]"), "{edited}");
+        let local = hover(&mut server, &client, main, 0, 12);
+        assert!(local.to_string().contains("Literal[1]"), "{local}");
+    }
+
     fn change(server: &mut Server, path: &Path, text: &str) {
         server
             .handle_event(

@@ -53,6 +53,8 @@ pub(crate) fn visit_source_entry(entry: &walkdir::DirEntry, ignore_patterns: &[S
         && !is_ignored_name(name, ignore_patterns)
 }
 
+pub(crate) const BAZEL_PRELUDE_PATH: &str = "tools/build_rules/prelude_bazel";
+
 pub(crate) fn is_repository_root(path: &Path) -> bool {
     ["MODULE.bazel", "REPO.bazel", "WORKSPACE", "WORKSPACE.bazel"]
         .iter()
@@ -1243,6 +1245,29 @@ impl DefaultFileLoader {
 }
 
 impl FileLoader for DefaultFileLoader {
+    fn external_build_prelude(&self, db: &dyn Db, file: File) -> anyhow::Result<Option<File>> {
+        let Some(repository) = self
+            .repository_for_path(file.path(db))?
+            .filter(|repository| !repository.name.is_empty())
+        else {
+            return Ok(None);
+        };
+        let path = repository.root.join(BAZEL_PRELUDE_PATH);
+        // Probing for an optional prelude must not fetch an external repository.
+        self.record_repository(&path, Some(repository))?;
+        File::from_path(
+            db,
+            &path,
+            Dialect::Bazel,
+            Some(FileInfo::Bazel {
+                api_context: starpls_bazel::APIContext::Prelude,
+                is_external: true,
+                bundled_cc_common: false,
+            }),
+        )
+        .map(Some)
+    }
+
     fn prepare_adjacent_file(&self, path: &Path) -> anyhow::Result<()> {
         self.ensure_repository_for_path(path)
     }
@@ -1719,7 +1744,7 @@ pub(crate) fn dialect_and_api_context_for_workspace_path(
         _ => match path.extension().and_then(|ext| ext.to_str()) {
             Some("bzl" | "bzli") => (Dialect::Bazel, Some(APIContext::Bzl)),
             _ => {
-                if path == workspace.as_ref().join("tools/build_rules/prelude_bazel") {
+                if path == workspace.as_ref().join(BAZEL_PRELUDE_PATH) {
                     (Dialect::Bazel, Some(APIContext::Prelude))
                 } else {
                     (Dialect::Standard, None)

@@ -55,6 +55,7 @@ pub(crate) trait Db: ty_python_semantic::Db + starpls_hir::Db {
     fn program_settings(&self) -> &ty_python_core::program::ProgramSettings;
     fn starlark_program_file(&self, file: File) -> ProgramFile<'_>;
     fn starlark_file(&self, file: ProgramFile<'_>) -> Option<File>;
+    fn load_external_build_prelude(&self, file: File) -> Option<File>;
     fn adjacent_file(
         &self,
         path: &std::path::Path,
@@ -73,6 +74,19 @@ impl Db for Database {
     }
     fn starlark_file(&self, file: ProgramFile<'_>) -> Option<File> {
         Database::starlark_file(self, file)
+    }
+
+    fn load_external_build_prelude(&self, file: File) -> Option<File> {
+        self.environment().load_revision(self);
+        let prelude = self
+            .loader
+            .external_build_prelude(self, file)
+            .ok()
+            .flatten();
+        if prelude.is_none() {
+            starpls_common::Db::depend_on_load_settlement(self);
+        }
+        prelude
     }
     fn adjacent_file(
         &self,

@@ -187,7 +187,7 @@ impl Server {
             },
         )?;
         analysis.set_builtin_defs(load_bazel_builtins(None), Default::default())?;
-        let prelude = workspace.join("tools/build_rules/prelude_bazel");
+        let prelude = workspace.join(crate::document::BAZEL_PRELUDE_PATH);
         if let Ok(file) = analysis.file(
             &prelude,
             Dialect::Bazel,
@@ -276,8 +276,16 @@ impl Server {
         contents: String,
         version: i32,
     ) -> anyhow::Result<()> {
+        let repository = if path.ends_with(crate::document::BAZEL_PRELUDE_PATH) {
+            self.loader.repository_for_path(path)?
+        } else {
+            None
+        };
+        let root = repository
+            .as_ref()
+            .map_or(self.workspace.as_path(), |repo| repo.root.as_path());
         let Some((dialect, api_context)) =
-            crate::document::dialect_and_api_context_for_workspace_path(&self.workspace, path)
+            crate::document::dialect_and_api_context_for_workspace_path(root, path)
         else {
             return Ok(());
         };
@@ -297,7 +305,7 @@ impl Server {
             );
             self.refresh_editor_semantics();
         }
-        if api_context == Some(APIContext::Prelude) {
+        if api_context == Some(APIContext::Prelude) && file.is_external() == Some(false) {
             self.analysis.set_bazel_prelude_file(file);
         }
         self.invalidate_diagnostics();

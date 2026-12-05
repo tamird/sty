@@ -160,6 +160,14 @@ fn starlark_program_file(
     ProgramFile::from_python_file_with_kind(db, python_file, program, kind)
 }
 
+#[salsa::tracked(returns(copy))]
+fn external_build_prelude(
+    db: &dyn interface::Db,
+    file: ProgramFile<'_>,
+) -> Option<starpls_common::File> {
+    db.load_external_build_prelude(db.starlark_file(file)?)
+}
+
 fn starlark_program_dialect(db: &Database, program: Program<'_>) -> Option<Dialect> {
     let namespace = program.semantic_namespace(db).as_ref()?;
     let mut parts = namespace.as_str().split(':');
@@ -294,10 +302,13 @@ impl Database {
     ) -> Option<starpls_common::File> {
         use starpls_hir::Db;
 
-        if file.api_context() == Some(APIContext::Build) && file.is_external() == Some(false) {
-            self.get_bazel_prelude_file()
-        } else {
-            None
+        if file.api_context() != Some(APIContext::Build) {
+            return None;
+        }
+        match file.is_external() {
+            Some(false) => self.get_bazel_prelude_file(),
+            Some(true) => external_build_prelude(self, self.starlark_program_file(file)),
+            None => None,
         }
     }
 
