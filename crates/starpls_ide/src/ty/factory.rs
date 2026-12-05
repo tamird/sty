@@ -3542,14 +3542,13 @@ fn buck2_provider<'db>(db: &'db Database, call: &CheckedCall<'_, 'db>) -> Option
                         (*ty, has_default.as_bool_literal()?)
                     }
                     _ => {
-                        let ty = item.ty.project_type_form(db, &environment);
                         // Legacy sequence forms describe types by their elements.
                         // A value-context list type cannot recover that declaration.
-                        let ty = if ty == item.ty && !ty.is_none(db) {
-                            Type::unknown()
-                        } else {
-                            ty
-                        };
+                        let ty = item
+                            .ty
+                            .try_project_type_form(db, &environment)
+                            .or_else(|| item.ty.is_none(db).then_some(item.ty))
+                            .unwrap_or_else(Type::unknown);
                         (ty, false)
                     }
                 };
