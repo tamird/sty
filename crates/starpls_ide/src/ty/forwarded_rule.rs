@@ -26,6 +26,7 @@ use ty_python_semantic::types::Parameter;
 use ty_python_semantic::types::Parameters;
 use ty_python_semantic::types::Signature;
 use ty_python_semantic::types::Type;
+use ty_python_semantic::HasDefinition;
 use ty_python_semantic::HasType;
 use ty_python_semantic::ProgramEnvironment;
 use ty_python_semantic::SemanticModel;
@@ -117,6 +118,8 @@ fn copied_attributes<'a, 'db>(
     prefix: &'a [Stmt],
     returned: &Expr,
     attrs: &Expr,
+    expression_type: &impl Fn(&Expr) -> Option<Type<'db>>,
+    dictionary_items: &impl Fn(&Expr) -> Option<DictionaryItems<'db>>,
 ) -> Option<(&'a Expr, DictionaryItems<'db>)> {
     let mapping = &attrs.as_name_expr()?.id;
     let (allocation, setup) = prefix.split_first()?;
@@ -135,7 +138,7 @@ fn copied_attributes<'a, 'db>(
     };
     let builtin = model.builtin_type("dict", BuiltinUsage::Runtime)?;
     if !copy.arguments.keywords.is_empty()
-        || copy.func.inferred_type(model)? != builtin
+        || expression_type(&copy.func)? != builtin
         || any_over_expr(returned, |expr| {
             expr.range() != attrs.range() && uses_name(expr, mapping)
         })
@@ -163,7 +166,7 @@ fn copied_attributes<'a, 'db>(
         let key = target.slice.as_string_literal_expr()?;
         written.insert(Name::new(key.value.to_str()));
     }
-    let observed = model.dictionary_items(attrs)?;
+    let observed = dictionary_items(attrs)?;
     let mut fixed = super::context::empty_mapping();
     fixed.items = observed
         .items
@@ -190,10 +193,39 @@ pub(super) struct ForwardedRule<'db> {
     requires_load: bool,
 }
 
+pub(super) fn forwards_registration_callback<'db>(
+    db: &'db Database,
+    call: &CheckedCall<'_, 'db>,
+    native: Definition<'db>,
+) -> Option<()> {
+    let file = call.file();
+    let model = SemanticModel::new(db, file);
+    let scope = model.scope(call.call().into())?.to_scope_id(db, file);
+    let function = scope.node(db).as_function()?;
+    let parsed = ruff_db::parsed::parsed_module(db, file.python_file(db)).load(db);
+    let function = function.node(&parsed);
+    let Stmt::Return(returned) = function.body.last()? else {
+        return None;
+    };
+    if returned.value.as_deref()?.as_call_expr()?.range() != call.call().range() {
+        return None;
+    }
+    let summary = summarize(db, function.definition(&model), Some(call))?;
+    (summary.native == native && summary.implementation.is_some()).then_some(())
+}
+
 #[salsa::tracked(returns(ref), cycle_result=|_, _, _| None)]
 pub(super) fn definition<'db>(
     db: &'db dyn Db,
     definition: Definition<'db>,
+) -> Option<ForwardedRule<'db>> {
+    summarize(db, definition, None)
+}
+
+fn summarize<'db>(
+    db: &'db dyn Db,
+    definition: Definition<'db>,
+    current_call: Option<&CheckedCall<'_, 'db>>,
 ) -> Option<ForwardedRule<'db>> {
     if !matches!(definition.scope(db).node(db), NodeWithScopeKind::Module) {
         return None;
@@ -235,6 +267,30 @@ pub(super) fn definition<'db>(
     };
     let model = SemanticModel::new(db, file);
     let scope = model.scope(call.into())?.to_scope_id(db, file);
+    let unshadowed_builtin = |expression: &Expr| {
+        let name = &expression.as_name_expr()?.id;
+        if [scope, global_scope(db, file)].into_iter().any(|scope| {
+            place_table(db, scope)
+                .symbol_by_name(name)
+                .is_some_and(|symbol| symbol.is_bound() || symbol.is_declared())
+        }) {
+            return None;
+        }
+        model.builtin_type(name, BuiltinUsage::Runtime)
+    };
+    // During call checking, asking the semantic model for a type from this
+    // function would re-enter its inference. An earlier statement can only
+    // supply a type here if its name resolves directly to a builtin.
+    let expression_type = |expression: &Expr| match current_call {
+        Some(call) => call
+            .expression_type(expression)
+            .or_else(|| unshadowed_builtin(expression)),
+        None => expression.inferred_type(&model),
+    };
+    let dictionary_items = |expression: &Expr| match current_call {
+        Some(call) => call.dictionary_items(db, expression),
+        None => model.dictionary_items(expression),
+    };
     if !prefix.is_empty()
         && place_table(db, scope)
             .symbol_by_name(&implementation_argument.as_name_expr()?.id)
@@ -242,15 +298,7 @@ pub(super) fn definition<'db>(
     {
         return None;
     }
-    let name = &call.func.as_name_expr()?.id;
-    if [scope, global_scope(db, file)].into_iter().any(|scope| {
-        place_table(db, scope)
-            .symbol_by_name(name)
-            .is_some_and(|symbol| symbol.is_bound() || symbol.is_declared())
-    }) {
-        return None;
-    }
-    let native_type = model.builtin_type(name, BuiltinUsage::Runtime)?;
+    let native_type = unshadowed_builtin(&call.func)?;
     let native = native_type
         .definition(db, &model.program_environment())?
         .definition()?;
@@ -264,7 +312,7 @@ pub(super) fn definition<'db>(
         Some(param.parameter.name.id.clone())
     } else {
         implementation_argument.as_name_expr()?;
-        let Type::FunctionLiteral(_) = implementation_argument.inferred_type(&model)? else {
+        let Type::FunctionLiteral(_) = expression_type(implementation_argument)? else {
             return None;
         };
         None
@@ -272,7 +320,14 @@ pub(super) fn definition<'db>(
     let attrs = &call.arguments.find_keyword("attrs")?.value;
     let (operand, extra) = match (prefix, attrs) {
         (prefix @ [_, ..], attrs) => {
-            let (original, fixed) = copied_attributes(&model, prefix, returned, attrs)?;
+            let (original, fixed) = copied_attributes(
+                &model,
+                prefix,
+                returned,
+                attrs,
+                &expression_type,
+                &dictionary_items,
+            )?;
             (original, Some(ExtraAttributes::Keywords(fixed)))
         }
         ([], Expr::BinOp(union)) => {
@@ -280,7 +335,7 @@ pub(super) fn definition<'db>(
                 return None;
             }
             if union.left.is_dict_expr() {
-                let entries = model.dictionary_items(&union.left)?;
+                let entries = dictionary_items(&union.left)?;
                 (
                     union.right.as_ref(),
                     Some(ExtraAttributes::LiteralLeft(entries)),
@@ -304,7 +359,7 @@ pub(super) fn definition<'db>(
                 return None;
             };
             let builtin = model.builtin_type("dict", BuiltinUsage::Runtime)?;
-            if copy.func.inferred_type(&model)? != builtin {
+            if expression_type(&copy.func)? != builtin {
                 return None;
             }
             let mut fixed = super::context::empty_mapping();
@@ -316,7 +371,7 @@ pub(super) fn definition<'db>(
                     let key = keyword.arg.as_ref()?;
                     Some(DictionaryItem {
                         name: key.id.clone(),
-                        ty: keyword.value.inferred_type(&model)?,
+                        ty: expression_type(&keyword.value)?,
                         kind: DictionaryItemKind::Required,
                         source: key.range(),
                     })
@@ -363,7 +418,7 @@ pub(super) fn definition<'db>(
                     return None;
                 }
                 let name = keyword.arg.as_ref()?;
-                fixed_options.push((name.id.clone(), keyword.value.inferred_type(&model)?));
+                fixed_options.push((name.id.clone(), expression_type(&keyword.value)?));
             }
             None => {
                 if variadic
