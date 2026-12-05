@@ -373,8 +373,11 @@ for (const item of upstream) {
         && review.head === item.qualifiedHead).outcome, delivery ? 'posted' : 'approved');
       assert.deepEqual(node.settledReviews, item.settledReviews, 'The actual node keeps its settled approval');
       if (node.type === 'branch')
-        assert.equal((await tracker.renderDecisionLinks({ ...preview, settledReviews: node.settledReviews })).length, 0,
-          'An exact settled approval must suppress a repeated branch request');
+        assert.equal((await tracker.renderDecisionLinks({
+          ...preview,
+          contributorReview: { ...(delivery || approval), status: 'pending' },
+          settledReviews: node.settledReviews,
+        })).length, 0, 'An exact settled approval must suppress a repeated branch request');
       assert.deepEqual(node.contributorReview, item.contributorReview, 'Old approval only settles its exact proposal head');
       assert.equal(node.humanAction, undefined, 'Submission is already authorized, not a new human task');
       assert.ok(node.summary.includes((delivery || approval).summary), 'Describe exact approval or authorized delivery without conflating them');

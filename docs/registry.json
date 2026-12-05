@@ -2948,8 +2948,12 @@
       "group": "ty",
       "status": "open",
       "url": "https://github.com/astral-sh/ruff/pull/30761",
-      "summary": "The approved LiteralString follow-up is posted. It recommends retaining split overloads given the demonstrated regression and asks whether the inferred-or case warrants an independent ty change. No posting approval remains. The maintainer-only performance rerun remains separate.\n\nThe reduced pytest-autoprofile case and explicit-annotation controls pass on RBE. Native suites, all 532 mdtests, formatting and strict Clippy pass. The two conditional and tuple split probes still produce the invariant-list error.\n\nTamir approved 7b148056cd, now published on Ruff #30761.",
+      "summary": "Carl asked Alex whether to propose removing the typeshed split overloads before advancing this PR. Callers that rely on LiteralString would need a wrapper to preserve it. Sty's recommendation to keep the overloads is posted. The CodSpeed rerun still requires a Ruff maintainer.\n\nThe reduced pytest-autoprofile case and explicit-annotation controls pass on RBE. Native suites, all 532 mdtests, formatting and strict Clippy pass. The two conditional and tuple split probes still produce the invariant-list error.\n\nTamir approved 7b148056cd, now published on Ruff #30761.",
       "evidence": [
+        {
+          "label": "Carl asks Alex whether to propose the typeshed change first",
+          "url": "https://github.com/astral-sh/ruff/pull/30761#issuecomment-7427074886"
+        },
         {
           "label": "Published approved reply",
           "url": "https://github.com/astral-sh/ruff/pull/30761#issuecomment-7392499340"
@@ -3269,11 +3273,6 @@
         "checkId": "CR_kwDOHy0Bzc8AAAAgeiDTVw",
         "jobURL": "https://github.com/astral-sh/ruff/actions/runs/45690571854/job/139478207847",
         "nextAction": "A Ruff maintainer with Actions write access needs to rerun the ty x86_64 walltime job. If CodSpeed repeats the 5.23% regression, decide whether the cost is acceptable. Matched RBE timings were 37.775 → 38.568 ms with overlapping rounds. Checking the fallback literal earlier did not improve timings."
-      },
-      "followup": {
-        "owner": "Agent",
-        "sourceHead": "7b148056cd81a79c3b67ce5afcfdcfba1e6f565a",
-        "nextAction": "Monitor maintainer responses to the published reply on Ruff #30761."
       },
       "refinement": {
         "before": {

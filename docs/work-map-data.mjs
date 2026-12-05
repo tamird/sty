@@ -1985,7 +1985,7 @@ export const upstream = [
     "title": "[ty] Widen builtins with falsy fallbacks",
     "state": "Submitted",
     "source": "7b148056cd81a79c3b67ce5afcfdcfba1e6f565a",
-    "summary": "The approved LiteralString follow-up is posted. It recommends retaining split overloads given the demonstrated regression and asks whether the inferred-or case warrants an independent ty change. No posting approval remains. The maintainer-only performance rerun remains separate.",
+    "summary": "Carl asked Alex whether to propose removing the typeshed split overloads before advancing this PR. Callers that rely on LiteralString would need a wrapper to preserve it. Sty's recommendation to keep the overloads is posted. The CodSpeed rerun still requires a Ruff maintainer.",
     "qualifiedBase": "493fe0d6639f7e437e01814718ef094373a1bab3",
     "qualifiedHead": "7b148056cd81a79c3b67ce5afcfdcfba1e6f565a",
     "qualifiedCommitCount": 1,
@@ -1993,6 +1993,10 @@ export const upstream = [
     "qualification": {
       "summary": "The reduced pytest-autoprofile case and explicit-annotation controls pass on RBE. Native suites, all 532 mdtests, formatting and strict Clippy pass. The two conditional and tuple split probes still produce the invariant-list error.",
       "evidence": [
+        {
+          "label": "Carl asks Alex whether to propose the typeshed change first",
+          "url": "https://github.com/astral-sh/ruff/pull/30761#issuecomment-7427074886"
+        },
         {
           "label": "Published approved reply",
           "url": "https://github.com/astral-sh/ruff/pull/30761#issuecomment-7392499340"
@@ -2317,8 +2321,7 @@ export const upstream = [
       "checkId": "CR_kwDOHy0Bzc8AAAAgeiDTVw",
       "jobURL": "https://github.com/astral-sh/ruff/actions/runs/45690571854/job/139478207847",
       "nextAction": "A Ruff maintainer with Actions write access needs to rerun the ty x86_64 walltime job. If CodSpeed repeats the 5.23% regression, decide whether the cost is acceptable. Matched RBE timings were 37.775 → 38.568 ms with overlapping rounds. Checking the fallback literal earlier did not improve timings."
-    },
-    "nextAction": "Monitor maintainer responses to the published reply on Ruff #30761."
+    }
   },
   {
     "id": "residual-truthiness-guards",
