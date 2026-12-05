@@ -943,6 +943,41 @@ export const goals = [
 
 export const upstream = [
 {
+  "id": "inherited-generic-arguments",
+  "ref": "review/inherited-generic-arguments",
+  "title": "[ty] Expose inherited generic type arguments",
+  "state": "Awaiting Tamir review",
+  "source": "43520b37937f442b4a34c9644b7ac060ba158185",
+  "summary": "Read the arguments of a generic base using the same lookup as Python call inference.",
+  "qualifiedBase": "9d0eadc514e1c006721e1dc5cb0de8349766df30",
+  "qualifiedHead": "43520b37937f442b4a34c9644b7ac060ba158185",
+  "qualifiedCommitCount": 1,
+  "qualifiedURL": "https://github.com/tamird/ruff/commit/43520b37937f442b4a34c9644b7ac060ba158185",
+  "qualification": {
+    "summary": "Ruff semantic tests, Markdown tests, formatting and strict Clippy passed. Sty IDE and CLI tests passed with its struct shape checker calling the public API.",
+    "evidence": [
+      {
+        "label": "Ruff qualification",
+        "url": "https://app.buildbuddy.io/invocation/e01efeda-2a85-43b9-a425-78faa8df9433"
+      },
+      {
+        "label": "Sty IDE and CLI qualification with the public call",
+        "url": "https://app.buildbuddy.io/invocation/bd5748eb-c094-4bb9-a16d-fe5bd238b433"
+      }
+    ]
+  },
+  "contributorReview": {
+    "kind": "proposal",
+    "status": "pending",
+    "head": "43520b37937f442b4a34c9644b7ac060ba158185",
+    "baseHead": "9d0eadc514e1c006721e1dc5cb0de8349766df30",
+    "url": "https://github.com/tamird/ruff/commit/43520b37937f442b4a34c9644b7ac060ba158185",
+    "title": "Review the inherited generic arguments API",
+    "summary": "An instance of Child(Base[int]) exposes int as the type argument of Base.",
+    "body": "Ty already looks up the first specialization of a generic base when matching a parameter against a subclass argument. This exposes the same lookup to callers with an instance and a class object. It returns a slice of types and keeps the specialization representation private."
+  }
+},
+{
   "id": "type-form-projection",
   "ref": "review/type-form-projection",
   "title": "[ty] Expose type-form projection without a fallback",
