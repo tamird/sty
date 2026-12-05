@@ -838,8 +838,13 @@ fn registration_parameter_type<'db>(
             let (descriptor, _) = export("Attr")?
                 .to_instance_approximation(db, &environment)?
                 .class_specialization(db, &environment)?;
+            let closed = matches!(mapping.extra_items, DictionaryExtraItems::Closed);
             let mut fields = Vec::new();
-            for item in mapping.items.iter().filter(|item| item.is_required()) {
+            for item in mapping
+                .items
+                .iter()
+                .filter(|item| closed || item.is_required())
+            {
                 let ty = item
                     .ty
                     .base_class_specialization(db, &environment, descriptor)
@@ -848,16 +853,45 @@ fn registration_parameter_type<'db>(
                 fields.push(ProvidedField {
                     name: item.name.clone(),
                     ty,
-                    is_required: true,
+                    is_required: item.is_required(),
                     source: None,
                 });
+            }
+            if closed {
+                // Buck2 includes its internal attributes when it builds the analysis struct,
+                // even when the user-supplied rule schema is empty.
+                fields.extend(
+                    [
+                        ("name", KnownClass::Str.to_instance(db, &environment)),
+                        ("default_target_platform", Type::unknown()),
+                        ("target_compatible_with", Type::unknown()),
+                        ("compatible_with", Type::unknown()),
+                        ("exec_compatible_with", Type::unknown()),
+                        ("visibility", Type::unknown()),
+                        ("within_view", Type::unknown()),
+                        ("metadata", Type::unknown()),
+                        ("tests", Type::unknown()),
+                        ("modifiers", Type::unknown()),
+                        ("incoming_transition", Type::unknown()),
+                    ]
+                    .map(|(name, ty)| ProvidedField {
+                        name: Name::new(name),
+                        ty,
+                        is_required: name != "incoming_transition",
+                        source: None,
+                    }),
+                );
             }
             let attributes = model
                 .provided_class_at_call(
                     call,
                     ProvidedClass {
                         name: Name::new("attrs"),
-                        bases: Box::from([export("_Buck2Open")?]),
+                        bases: if closed {
+                            Box::default()
+                        } else {
+                            Box::from([export("_Buck2Open")?])
+                        },
                         class_members: Box::default(),
                         instance_fields: ProvidedInstanceFields {
                             fields: fields.into(),
@@ -2040,6 +2074,8 @@ example = rule(
 
 def _registered_context(ctx: AnalysisContext) -> list[DefaultInfo]:
     count(ctx.attrs.source.short_path)
+    path(ctx.attrs.name)
+    ctx.attrs.soruce
     return []
 
 rule(impl = _registered_context, attrs = {"source": attrs.source()})
@@ -2093,6 +2129,7 @@ Artifact()
                 ("ctx.attrs.dep.get(AndroidInfo)", "invalid-argument-type"),
                 ("ctx.attrs.dep.providers[0]", "invalid-argument-type"),
                 ("ctx.attrs.source.short_path", "invalid-argument-type"),
+                ("ctx.attrs.soruce", "missing-attribute"),
                 ("Artifact()", "missing-argument"),
             ],
         );
