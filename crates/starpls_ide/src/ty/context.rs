@@ -576,9 +576,9 @@ pub(super) fn diagnostics(db: &Database, file: starpls_common::File) -> Vec<Diag
     let environment = model.program_environment();
     let mut calls = RegistrationCalls::default();
     calls.visit_body(parsed.suite());
-    calls
+    let mut diagnostics: Vec<_> = calls
         .calls
-        .into_iter()
+        .iter()
         .filter_map(|call| {
             let CallbackContract {
                 argument,
@@ -602,7 +602,17 @@ pub(super) fn diagnostics(db: &Database, file: starpls_common::File) -> Vec<Diag
                 invocation,
             ))
         })
-        .collect()
+        .collect();
+    if file.dialect == Dialect::Buck2 {
+        diagnostics.extend(
+            calls
+                .calls
+                .into_iter()
+                .filter_map(|call| buck2_registered_body_diagnostics(db, &model, call))
+                .flatten(),
+        );
+    }
+    diagnostics
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -803,6 +813,145 @@ impl<'a> Visitor<'a> for CallbackUses<'_> {
     }
 }
 
+fn buck2_registration_context<'db>(
+    db: &'db Database,
+    model: &SemanticModel<'db>,
+    call: &ExprCall,
+    signature: &CallSignatureDetails<'db>,
+    declarations: ProgramFile<'db>,
+) -> Option<Type<'db>> {
+    let environment = model.program_environment();
+    let Argument::Expression(expr) = argument(call, signature, "attrs").ok()?? else {
+        return None;
+    };
+    let mapping = model.dictionary_items(expr)?;
+    let export = |name| {
+        ty_python_semantic::provided::ProvidedBindingValue::Export {
+            value: None,
+            file: declarations,
+            name: Name::new(name),
+        }
+        .resolve_type(db)
+    };
+    let (descriptor, _) = export("Attr")?
+        .to_instance_approximation(db, &environment)?
+        .class_specialization(db, &environment)?;
+    let closed = matches!(mapping.extra_items, DictionaryExtraItems::Closed);
+    let mut fields = Vec::new();
+    for item in mapping
+        .items
+        .iter()
+        .filter(|item| closed || item.is_required())
+    {
+        let ty = item
+            .ty
+            .base_class_specialization(db, &environment, descriptor)
+            .and_then(|spec| spec.types(db).first().copied())
+            .unwrap_or_else(Type::unknown);
+        fields.push(ProvidedField {
+            name: item.name.clone(),
+            ty,
+            is_required: item.is_required(),
+            source: None,
+        });
+    }
+    if closed {
+        // Buck2 includes its internal attributes when it builds the analysis struct,
+        // even when the user-supplied rule schema is empty.
+        fields.extend(
+            [
+                ("name", KnownClass::Str.to_instance(db, &environment)),
+                ("default_target_platform", Type::unknown()),
+                ("target_compatible_with", Type::unknown()),
+                ("compatible_with", Type::unknown()),
+                ("exec_compatible_with", Type::unknown()),
+                ("visibility", Type::unknown()),
+                ("within_view", Type::unknown()),
+                ("metadata", Type::unknown()),
+                ("tests", Type::unknown()),
+                ("modifiers", Type::unknown()),
+                ("incoming_transition", Type::unknown()),
+            ]
+            .map(|(name, ty)| ProvidedField {
+                name: Name::new(name),
+                ty,
+                is_required: name != "incoming_transition",
+                source: None,
+            }),
+        );
+    }
+    let attributes = model
+        .provided_class_at_call(
+            call,
+            ProvidedClass {
+                name: Name::new("attrs"),
+                bases: if closed {
+                    Box::default()
+                } else {
+                    Box::from([export("_Buck2Open")?])
+                },
+                class_members: Box::default(),
+                instance_fields: ProvidedInstanceFields {
+                    fields: fields.into(),
+                    ..Default::default()
+                }
+                .into(),
+            },
+        )?
+        .to_instance_approximation(db, &environment)?;
+    factory::specialized_native_instance(
+        db,
+        &environment,
+        declarations,
+        "AnalysisContext",
+        vec![attributes],
+    )
+}
+
+fn buck2_registered_body_diagnostics<'db>(
+    db: &'db Database,
+    model: &SemanticModel<'db>,
+    call: &ExprCall,
+) -> Option<Vec<Diagnostic>> {
+    let signature = resolved_call_signature(model, call)?;
+    let (declaration, BuiltinFunction::Buck2Rule, parameter_name) =
+        constructor(db, signature.definition?)?
+    else {
+        return None;
+    };
+    let Argument::Expression(callback) = argument(call, &signature, parameter_name.as_str()).ok()??
+    else {
+        return None;
+    };
+    let Type::FunctionLiteral(function) = callback.inferred_type(model)? else {
+        return None;
+    };
+    let mut overloads = function.iter_overloads_and_implementation(db);
+    let overload = overloads.next()?;
+    if overloads.next().is_some() || overload.definition(db).program_file(db) != model.program_file()
+    {
+        return None;
+    }
+    let callback_signature = overload.signature(db);
+    let [parameter] = callback_signature.parameters().iter().as_slice() else {
+        return None;
+    };
+    let definition = overload.definition(db);
+    let DefinitionKind::Function(node) = definition.kind(db) else {
+        return None;
+    };
+    let parsed = ruff_db::parsed::parsed_module(db, definition.program_file(db).python_file(db)).load(db);
+    let source_parameter = node.node(&parsed).parameters.iter_non_variadic_params().next()?;
+    // The ordinary body check already has the schema for a locally inferred callback.
+    if model.definition_type(source_parameter.parameter.definition(model)) != parameter.annotated_type() {
+        return None;
+    }
+    let context =
+        buck2_registration_context(db, model, call, &signature, declaration.program_file(db))?;
+    let diagnostics = ty_python_semantic::types::check_fixed_function_body(db, function, context).ok()?;
+    Some(diagnostics.into_iter().collect())
+}
+
 fn registration_parameter_type<'db>(
     db: &'db Database,
     model: &SemanticModel<'db>,
@@ -823,91 +972,7 @@ fn registration_parameter_type<'db>(
             {
                 return None;
             }
-            let Argument::Expression(expr) = argument(call, signature, "attrs").ok()?? else {
-                return None;
-            };
-            let mapping = model.dictionary_items(expr)?;
-            let export = |name| {
-                ty_python_semantic::provided::ProvidedBindingValue::Export {
-                    value: None,
-                    file: declarations,
-                    name: Name::new(name),
-                }
-                .resolve_type(db)
-            };
-            let (descriptor, _) = export("Attr")?
-                .to_instance_approximation(db, &environment)?
-                .class_specialization(db, &environment)?;
-            let closed = matches!(mapping.extra_items, DictionaryExtraItems::Closed);
-            let mut fields = Vec::new();
-            for item in mapping
-                .items
-                .iter()
-                .filter(|item| closed || item.is_required())
-            {
-                let ty = item
-                    .ty
-                    .base_class_specialization(db, &environment, descriptor)
-                    .and_then(|spec| spec.types(db).first().copied())
-                    .unwrap_or_else(Type::unknown);
-                fields.push(ProvidedField {
-                    name: item.name.clone(),
-                    ty,
-                    is_required: item.is_required(),
-                    source: None,
-                });
-            }
-            if closed {
-                // Buck2 includes its internal attributes when it builds the analysis struct,
-                // even when the user-supplied rule schema is empty.
-                fields.extend(
-                    [
-                        ("name", KnownClass::Str.to_instance(db, &environment)),
-                        ("default_target_platform", Type::unknown()),
-                        ("target_compatible_with", Type::unknown()),
-                        ("compatible_with", Type::unknown()),
-                        ("exec_compatible_with", Type::unknown()),
-                        ("visibility", Type::unknown()),
-                        ("within_view", Type::unknown()),
-                        ("metadata", Type::unknown()),
-                        ("tests", Type::unknown()),
-                        ("modifiers", Type::unknown()),
-                        ("incoming_transition", Type::unknown()),
-                    ]
-                    .map(|(name, ty)| ProvidedField {
-                        name: Name::new(name),
-                        ty,
-                        is_required: name != "incoming_transition",
-                        source: None,
-                    }),
-                );
-            }
-            let attributes = model
-                .provided_class_at_call(
-                    call,
-                    ProvidedClass {
-                        name: Name::new("attrs"),
-                        bases: if closed {
-                            Box::default()
-                        } else {
-                            Box::from([export("_Buck2Open")?])
-                        },
-                        class_members: Box::default(),
-                        instance_fields: ProvidedInstanceFields {
-                            fields: fields.into(),
-                            ..Default::default()
-                        }
-                        .into(),
-                    },
-                )?
-                .to_instance_approximation(db, &environment)?;
-            return factory::specialized_native_instance(
-                db,
-                &environment,
-                declarations,
-                "AnalysisContext",
-                vec![attributes],
-            );
+            return buck2_registration_context(db, model, call, signature, declarations);
         }
         BuiltinFunction::Macro => {
             let result = call.inferred_type(model)?;
@@ -2086,6 +2151,13 @@ def _other_context(ctx: AnalysisContext) -> list[DefaultInfo]:
 
 rule(impl = _other_context, attrs = {"source": attrs.source()})
 escaped = _other_context
+
+def shared(ctx: AnalysisContext) -> list[DefaultInfo]:
+    ctx.attrs.actual
+    return []
+
+rule(impl = shared, attrs = {"actual": attrs.dep()})
+rule(impl = shared, attrs = {})
 Artifact()
 "#;
         let (mut analysis, loader) = Analysis::new_for_test();
@@ -2130,6 +2202,8 @@ Artifact()
                 ("ctx.attrs.dep.providers[0]", "invalid-argument-type"),
                 ("ctx.attrs.source.short_path", "invalid-argument-type"),
                 ("ctx.attrs.soruce", "missing-attribute"),
+                ("ctx.attrs.source.short_path", "invalid-argument-type"),
+                ("ctx.attrs.actual", "missing-attribute"),
                 ("Artifact()", "missing-argument"),
             ],
         );
