@@ -3228,7 +3228,12 @@ export const relatedChanges = [
     "title": "Report duplicate Label conditions",
     "head": "c37db57d4f08817c1cabdb8cd8c9fc0a2cdd56d8",
     "state": "open",
-    "summary": "Extracted from Skylib #641; runtime duplicate-label diagnostic fix.",
+    "summary": "The duplicate-label regression passes on Bazel 7.7.3, 8.9.0, and 9.3.3. Buildkite’s only failing job reports nine Buildifier warnings also present on main. Applying #647 clears all nine. Rebase after that cleanup lands.",
+    "evidence": [
+      { "label": "Failed Buildifier job", "url": "https://buildkite.com/bazel/bazel-skylib/builds/4651#01a19cc2-5659-4628-8eb1-9625819764a3" },
+      { "label": "Native Linux regression matrix", "url": "https://app.buildbuddy.io/invocation/90916627-6209-4720-bd82-ae7b3f9489b3" },
+      { "label": "Verified CI prerequisite: Skylib #647", "url": "https://github.com/bazelbuild/bazel-skylib/pull/647" }
+    ],
     "parent": [
       "bazelbuild/bazel-skylib",
       641
@@ -3241,7 +3246,10 @@ export const relatedChanges = [
     "title": "Recommend execpath in run_binary",
     "head": "f64c8d9fa0898a9041ac6d1b996eca99f0a34ee5",
     "state": "open",
-    "summary": "Buildifier documentation/parser compatibility; recorded inside Skylib #641.",
+    "summary": "Buildifier documentation and parser cleanup. Its own Buildkite check passes. Buildifier 10.2.0 also passes when this change is applied to either #643 or #644.",
+    "evidence": [
+      { "label": "Matched Buildifier checks on main and both dependent heads", "url": "https://app.buildbuddy.io/invocation/436b32fb-8edb-49e8-bf38-51b490a49f3a" }
+    ],
     "parent": [
       "bazelbuild/bazel-skylib",
       641
@@ -3254,7 +3262,12 @@ export const relatedChanges = [
     "title": "Accept native tag inputs in build_test",
     "head": "dc432570bb651ab14df44e33db75877da55ec17e",
     "state": "open",
-    "summary": "Separate runtime tags compatibility fix extracted from #641; not an established landing prerequisite."
+    "summary": "All five native tag tests pass on Bazel 7.7.3, 8.9.0, and 9.3.3. Buildkite’s only failing job reports the same nine Buildifier warnings as main and #643. Applying #647 clears all nine. Rebase after that cleanup lands.",
+    "evidence": [
+      { "label": "Failed Buildifier job", "url": "https://buildkite.com/bazel/bazel-skylib/builds/4652#01a19cc2-69d0-4700-9f3e-1134428fae8e" },
+      { "label": "Native Linux tag-test matrix", "url": "https://app.buildbuddy.io/invocation/90916627-6209-4720-bd82-ae7b3f9489b3" },
+      { "label": "Verified CI prerequisite: Skylib #647", "url": "https://github.com/bazelbuild/bazel-skylib/pull/647" }
+    ]
   },
   {
     "repo": "bazelbuild/rules_cc",
