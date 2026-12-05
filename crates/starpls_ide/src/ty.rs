@@ -749,9 +749,9 @@ impl ty_python_semantic::Db for Database {
     fn provided_keyword_field_constructor<'db>(
         &'db self,
         env: &ty_python_semantic::ProgramEnvironment<'db>,
-        class: ty_python_semantic::types::ClassLiteral<'db>,
+        class: Type<'db>,
     ) -> bool {
-        factory::is_buck2_record(self, env, Type::from(class))
+        factory::is_buck2_record(self, env, class)
     }
 
     fn provided_parameter_preserves_contents(
