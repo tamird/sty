@@ -108,12 +108,12 @@ fn add_target_symbols(db: &Database, file: File, acc: &mut Vec<DocumentSymbol>) 
     let source = file.contents(db);
     let parsed = parsed_module(db, file).load(db);
     let targets =
-        crate::build_targets::calls(parsed.syntax(), parsed.tokens()).filter_map(|call| {
+        crate::build_targets::calls(parsed.syntax(), parsed.tokens(db)).filter_map(|call| {
             let range = crate::util::text_range(call.range());
             let (name, selection_range) = crate::build_targets::names(
                 call,
                 &source,
-                parsed.tokens(),
+                parsed.tokens(db),
                 file.source_mode(db).string_mode(),
             )
             .next()?;

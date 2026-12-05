@@ -62,7 +62,7 @@ pub(crate) fn hover(
     let parsed = parsed_module(db, file).load(db);
     let model = SemanticModel::new(db, db.starlark_program_file(file));
     let offset = u32::from(pos).into();
-    let token = navigation_token(&source, parsed.tokens(), offset)?;
+    let token = navigation_token(&source, parsed.tokens(db), offset)?;
     let comments = syntax_info(db, file);
     if let Some(comment) =
         crate::selection::type_comment_at_cursor(comments, offset, token, &source)
@@ -290,8 +290,8 @@ fn module_doc(sema: &Source<'_>, file: File) -> Option<Box<str>> {
     let Expr::StringLiteral(_) = stmt.value.as_ref() else {
         return None;
     };
-    if !starpls_syntax::supports_expr(stmt.value.as_ref().into(), parsed.tokens())
-        || expr_range(&stmt.value, stmt.into(), parsed.tokens()) != stmt.value.range()
+    if !starpls_syntax::supports_expr(stmt.value.as_ref().into(), parsed.tokens(sema.db))
+        || expr_range(&stmt.value, stmt.into(), parsed.tokens(sema.db)) != stmt.value.range()
     {
         return None;
     }

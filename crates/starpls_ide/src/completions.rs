@@ -566,9 +566,14 @@ impl<'a> CompletionContext<'a> {
         if index.is_excluded(ruff_text_size::TextRange::empty(offset)) {
             return None;
         }
-        if let Some(context) =
-            string_context(db, file, parsed.syntax(), parsed.tokens(), &source, offset)
-        {
+        if let Some(context) = string_context(
+            db,
+            file,
+            parsed.syntax(),
+            parsed.tokens(db),
+            &source,
+            offset,
+        ) {
             return Some(Self {
                 analysis: CompletionAnalysis::String(context),
             });
@@ -596,7 +601,7 @@ impl<'a> CompletionContext<'a> {
                 _ => None,
             };
             if let Some((body, after)) = suite {
-                if !suite_range(parsed.tokens(), body, after, node.end().max(offset), None)
+                if !suite_range(parsed.tokens(db), body, after, node.end().max(offset), None)
                     .is_some_and(|range| range.contains_inclusive(offset))
                 {
                     return None;

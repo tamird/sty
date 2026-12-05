@@ -90,12 +90,12 @@ if True:
         let (analysis, fixture) = crate::Analysis::from_single_file_fixture(source);
         let parsed =
             starpls_common::parsed_module(&analysis.db, fixture.main_file()).load(&analysis.db);
-        let targets = super::calls(parsed.syntax(), parsed.tokens())
+        let targets = super::calls(parsed.syntax(), parsed.tokens(&analysis.db))
             .filter_map(|call| {
                 let names = super::names(
                     call,
                     source,
-                    parsed.tokens(),
+                    parsed.tokens(&analysis.db),
                     fixture.main_file().source_mode(&analysis.db).string_mode(),
                 )
                 .map(|(name, _)| name)

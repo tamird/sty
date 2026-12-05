@@ -44,7 +44,8 @@ pub(crate) fn signature_help(
     let program_file = db.starlark_program_file(file);
     let parsed = ruff_db::parsed::parsed_module(db, program_file.python_file(db)).load(db);
     let source = file.contents(db);
-    let (expr, active_arg) = call_at_offset(&parsed, &source, u32::from(pos).into())?;
+    let (expr, active_arg) =
+        call_at_offset(&parsed, parsed.tokens(db), &source, u32::from(pos).into())?;
     let model = SemanticModel::new(db, program_file);
     model.scope(expr.into())?;
     let callee_type = expr.func.inferred_type(&model);

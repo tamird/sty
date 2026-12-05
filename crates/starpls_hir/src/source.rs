@@ -132,7 +132,7 @@ fn source_info_impl(db: &dyn Db, file: ruff_db::files::File, mode: SourceMode) -
         file,
         source: &source,
         string_mode: mode.string_mode(),
-        tokens: parsed.tokens(),
+        tokens: parsed.tokens(db),
         comments: &syntax.comments,
         excluded: syntax.excluded.iter().copied().collect(),
         info: SourceInfo {

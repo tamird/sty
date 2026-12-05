@@ -1454,7 +1454,11 @@ fn attribute<'db>(
             let parsed = ruff_db::parsed::parsed_module(db, file.python_file(db)).load(db);
             let source = FileRange::new(
                 file.file(db),
-                starpls_syntax::source::expr_range(expression, call.call().into(), parsed.tokens()),
+                starpls_syntax::source::expr_range(
+                    expression,
+                    call.call().into(),
+                    parsed.tokens(db),
+                ),
             );
             let declaration = call.declaration()?;
             let input = attribute_value_type(
