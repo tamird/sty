@@ -664,12 +664,12 @@
       "contributorReview": {
         "kind": "amendment",
         "status": "pending",
-        "head": "bef0049c005a4b6ebc6e06738c8bd15a383363e6",
+        "head": "9458d7fdd60dee2704ea7ea3daddda0b95337e69",
         "baseHead": "370815600228a45d71ee2509222ad24b298a45cb",
-        "url": "https://github.com/tamird/rules_cc/commit/bef0049c005a4b6ebc6e06738c8bd15a383363e6",
+        "url": "https://github.com/tamird/rules_cc/commit/9458d7fdd60dee2704ea7ea3daddda0b95337e69",
         "title": "Update rules_cc #940 to the conflict-free amendment",
-        "summary": "The refreshed candidate preserves the previous amendment on the new upstream base. The draft needs its substantive argument-contract and source-signature changes to clear the conflict.",
-        "body": "Approve updating [rules_cc #940](https://github.com/bazelbuild/rules_cc/pull/940) from `370815600` to [`bef0049`](https://github.com/tamird/rules_cc/compare/77c8f40af40191024cd39703cc768e4231e92491...bef0049c005a4b6ebc6e06738c8bd15a383363e6)? The PR stays a draft.\n\nThe prior amendment already adapted to upstream removing `ArgsListInfo.by_action`. Its five follow-up patches are equivalent on the new base. The new merge tree is exactly the result of integrating the prior candidate with current upstream. The pinned Sty checks and 110 native tests passed.\n\n`git range-diff af07e548792cea0f81e667f09649bba32d406697..370815600228a45d71ee2509222ad24b298a45cb 77c8f40af40191024cd39703cc768e4231e92491..bef0049c005a4b6ebc6e06738c8bd15a383363e6`\n\n```diff\n 1:  49a5243 =  1:  49a5243 Describe C++ toolchain helpers and providers\n 2:  499a940 =  2:  499a940 Check and distribute rules_cc type contracts\n 3:  137977b =  3:  137977b Keep toolchain contracts beside their source\n 4:  eb77337 =  4:  eb77337 Move tool and repository types into source\n 5:  9726ba3 =  5:  9726ba3 Document the type source for forwarded keywords\n 6:  f7b50c8 =  6:  f7b50c8 Explain the source annotation limits\n 7:  8c03c36 =  7:  8c03c36 Reference sty by release tag\n 8:  77b942c =  8:  77b942c Select the strict sty rules as a group\n 9:  1659eaf =  9:  1659eaf Check rules_cc against released Skylib\n10:  2c2d835 = 10:  2c2d835 Refresh sty and diagnostic names\n11:  4a4d684 = 11:  4a4d684 Use the rebased sty receiver checkpoint\n12:  6640ec5 = 12:  6640ec5 Use the current Starlark checker\n13:  2d2a2f6 = 13:  2d2a2f6 Update the Sty checker\n14:  a5ec858 = 14:  a5ec858 Update the Sty checker\n15:  2cb902f = 15:  2cb902f Refresh sty\n16:  be53102 = 16:  be53102 Update the Sty checker\n17:  a8ab724 = 17:  a8ab724 Update sty to c1f42d68\n18:  a182352 = 18:  a182352 Update sty to 43d26607\n19:  3708156 = 19:  3708156 Update sty to 14d05b98\n -:  ------- > 20:  fbb00d8 Type the rule-based toolchain argument helpers\n -:  ------- > 21:  c555ac6 Check rules_cc with the refreshed Sty checker\n -:  ------- > 22:  3c105d7 Declare the cc_tool_map signature on its implementation\n -:  ------- > 23:  4841307 Move generic helper signatures into their implementations\n -:  ------- > 24:  bef0049 Check the C++ toolchain contracts with Sty 68fff58\n```"
+        "summary": "The conflict resolution passed the hosted check with Sty 783eb48. The only change since bef0049 is the checker pin.",
+        "body": "Approve updating [rules_cc #940](https://github.com/bazelbuild/rules_cc/pull/940) from `370815600` to [`9458d7f`](https://github.com/tamird/rules_cc/compare/77c8f40af40191024cd39703cc768e4231e92491...9458d7fdd60dee2704ea7ea3daddda0b95337e69)? The PR stays a draft.\n\nThe [only change since bef0049](https://github.com/tamird/rules_cc/commit/9458d7fdd60dee2704ea7ea3daddda0b95337e69) is the Sty pin. The [hosted workflow passed](https://github.com/tamird/rules_cc/actions/runs/47546191405).\n\n```diff\n1:  bef0049 = 1:  bef0049 Check the C++ toolchain contracts with Sty 68fff58\n-:  ------- > 2:  9458d7f Update the Sty checker to 783eb48\n```\n\nThe prior amendment already adapted to upstream removing `ArgsListInfo.by_action`. Its five follow-up patches are equivalent on the new base. The new merge tree is exactly the result of integrating the prior candidate with current upstream. The pinned Sty checks and 110 native tests passed.\n\n`git range-diff af07e548792cea0f81e667f09649bba32d406697..370815600228a45d71ee2509222ad24b298a45cb 77c8f40af40191024cd39703cc768e4231e92491..bef0049c005a4b6ebc6e06738c8bd15a383363e6`\n\n```diff\n 1:  49a5243 =  1:  49a5243 Describe C++ toolchain helpers and providers\n 2:  499a940 =  2:  499a940 Check and distribute rules_cc type contracts\n 3:  137977b =  3:  137977b Keep toolchain contracts beside their source\n 4:  eb77337 =  4:  eb77337 Move tool and repository types into source\n 5:  9726ba3 =  5:  9726ba3 Document the type source for forwarded keywords\n 6:  f7b50c8 =  6:  f7b50c8 Explain the source annotation limits\n 7:  8c03c36 =  7:  8c03c36 Reference sty by release tag\n 8:  77b942c =  8:  77b942c Select the strict sty rules as a group\n 9:  1659eaf =  9:  1659eaf Check rules_cc against released Skylib\n10:  2c2d835 = 10:  2c2d835 Refresh sty and diagnostic names\n11:  4a4d684 = 11:  4a4d684 Use the rebased sty receiver checkpoint\n12:  6640ec5 = 12:  6640ec5 Use the current Starlark checker\n13:  2d2a2f6 = 13:  2d2a2f6 Update the Sty checker\n14:  a5ec858 = 14:  a5ec858 Update the Sty checker\n15:  2cb902f = 15:  2cb902f Refresh sty\n16:  be53102 = 16:  be53102 Update the Sty checker\n17:  a8ab724 = 17:  a8ab724 Update sty to c1f42d68\n18:  a182352 = 18:  a182352 Update sty to 43d26607\n19:  3708156 = 19:  3708156 Update sty to 14d05b98\n -:  ------- > 20:  fbb00d8 Type the rule-based toolchain argument helpers\n -:  ------- > 21:  c555ac6 Check rules_cc with the refreshed Sty checker\n -:  ------- > 22:  3c105d7 Declare the cc_tool_map signature on its implementation\n -:  ------- > 23:  4841307 Move generic helper signatures into their implementations\n -:  ------- > 24:  bef0049 Check the C++ toolchain contracts with Sty 68fff58\n```"
       },
       "refinement": {
         "before": {
@@ -678,7 +678,7 @@
         },
         "after": {
           "base": "77c8f40af40191024cd39703cc768e4231e92491",
-          "head": "bef0049c005a4b6ebc6e06738c8bd15a383363e6"
+          "head": "9458d7fdd60dee2704ea7ea3daddda0b95337e69"
         }
       },
       "settledReviews": [
@@ -8857,10 +8857,22 @@
       "task": true,
       "status": "active",
       "updatedAt": "2026-12-04T13:26:41.174751+00:00",
-      "summary": "Qualified issue draft awaiting approval. Toolchain debug output supplies the correct mapping under failed analysis on Bazel 9.3.0. Its selected-platform messages omit consumer label, configuration checksum and execution-group name; cquery’s structured inputs still lack the type association.",
+      "summary": "Qualified issue draft awaiting approval. When toolchain resolution succeeds and the rule fails later, Bazel already has the configured consumer key and an execution-group map of resolved toolchains before it invokes the rule. The debug log prints the mappings without their consumer and group identity. Structured cquery inputs still lack the type association.",
       "nextStep": "Review the revised structured-interface question, including the working debug output and its missing configured-consumer identity.",
       "findings": [],
       "evidence": [
+        {
+          "label": "Dependency context producer has the configured consumer key",
+          "url": "https://github.com/bazelbuild/bazel/blob/c02f8f798ff65c7e37c64296a83109715eeb004f/src/main/java/com/google/devtools/build/lib/analysis/producers/DependencyContextProducerWithCompatibilityCheck.java#L49-L63"
+        },
+        {
+          "label": "Resolved contexts are collected by execution-group name",
+          "url": "https://github.com/bazelbuild/bazel/blob/c02f8f798ff65c7e37c64296a83109715eeb004f/src/main/java/com/google/devtools/build/lib/analysis/producers/UnloadedToolchainContextsProducer.java#L150-L168"
+        },
+        {
+          "label": "Unloaded context already maps toolchain types to resolved labels",
+          "url": "https://github.com/bazelbuild/bazel/blob/c02f8f798ff65c7e37c64296a83109715eeb004f/src/main/java/com/google/devtools/build/lib/skyframe/toolchains/UnloadedToolchainContext.java#L25-L40"
+        },
         {
           "label": "Standalone Bazel 9.3.3 fixture and commands",
           "url": "https://app.buildbuddy.io/invocation/a6c65c28-15ec-4553-9381-48c52dccc9e8"
