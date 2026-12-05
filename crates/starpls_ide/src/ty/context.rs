@@ -1027,14 +1027,19 @@ pub(crate) fn evaluated_buck2_rule_diagnostics(
         return None;
     }
     let location = rule.get("implementation")?;
-    let start = u32::try_from(location.get("start")?.as_u64()?).ok()?.into();
-    let end = u32::try_from(location.get("end")?.as_u64()?).ok()?.into();
-    let program = db.starlark_program_file(file);
-    let parsed = ruff_db::parsed::parsed_module(db, program.python_file(db)).load(db);
-    if start >= end || end > parsed.syntax().range().end() {
+    let start = u32::try_from(location.get("start")?.as_u64()?).ok()?;
+    let end = u32::try_from(location.get("end")?.as_u64()?).ok()?;
+    let signature = location.get("signature")?.as_str()?;
+    let source = ruff_db::source::source_text(db, file.source);
+    if start >= end || source.get(start as usize..end as usize)? != signature {
         return None;
     }
-    let range = TextRange::new(start, end);
+    let range = TextRange::new(start.into(), end.into());
+    let program = db.starlark_program_file(file);
+    let parsed = ruff_db::parsed::parsed_module(db, program.python_file(db)).load(db);
+    if range.end() > parsed.syntax().range().end() {
+        return None;
+    }
     let node = covering_node(parsed.syntax().into(), range)
         .ancestors()
         .find_map(|node| match node {
@@ -2488,7 +2493,11 @@ Artifact()
         );
         let signature_end = callback_source.find('\n').unwrap();
         let evaluated_rule = serde_json::json!({
-            "implementation": { "start": 0, "end": signature_end },
+            "implementation": {
+                "start": 0,
+                "end": signature_end,
+                "signature": &callback_source[..signature_end],
+            },
             "attributes": [{
                 "name": "actual",
                 "analysis_type": {
@@ -2523,6 +2532,15 @@ Artifact()
                     .is_some_and(|range| &changed[range] == "ctx.attrs.actaul")
         });
         assert!(missing_typo, "{diagnostics:?}");
+
+        analysis.update_file(callbacks, changed.replace("def shared", "def shored"));
+        assert!(
+            analysis
+                .snapshot()
+                .evaluated_buck2_rule_diagnostics(callbacks, &evaluated_rule)
+                .unwrap()
+                .is_none()
+        );
     }
 
     #[test]
