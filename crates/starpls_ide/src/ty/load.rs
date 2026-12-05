@@ -1170,6 +1170,9 @@ def unrelated():
     return {"labels": attrs.list(attrs.string())}
 
 buck = struct(labels = _labels)
+Helpers = record(labels = field(typing.Callable), attrs = field(dict[str, Attr]))
+declared_attrs = {"manual": attrs.dep()}
+record_helpers = Helpers(labels = _labels, attrs = declared_attrs)
 "#,
             dialect,
             None,
@@ -1177,8 +1180,8 @@ buck = struct(labels = _labels)
         let caller = fixture.add_file_with_options(
             &mut analysis.db,
             "caller.bzl",
-            r#"load("defs.bzl", "buck")
-attributes = {"actual": attrs.dep()} | buck.labels()
+            r#"load("defs.bzl", "buck", "record_helpers")
+attributes = {"actual": attrs.dep()} | buck.labels() | record_helpers.labels() | record_helpers.attrs
 "#,
             dialect,
             None,
@@ -1200,7 +1203,7 @@ attributes = {"actual": attrs.dep()} | buck.labels()
                 .iter()
                 .map(|item| item.name.as_str())
                 .collect::<Vec<_>>(),
-            ["actual", "labels"],
+            ["actual", "labels", "manual"],
         );
     }
 }

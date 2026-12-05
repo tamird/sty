@@ -1021,6 +1021,9 @@ pub(super) fn result<'db>(
     if !preserves_argument_order(&call.call().arguments) {
         return None;
     }
+    if let Some(record) = buck2_record_instance(db, call) {
+        return Some(record);
+    }
     let source = call.declaration()?;
     let Some(builtin) = declaration(db, source) else {
         let forwarded = BoundRule::bind(db, call, source)?;
@@ -3508,7 +3511,14 @@ fn buck2_record<'db>(
             source: Some(source),
         });
     }
-    buck2_keyword_class(db, call, "record", Box::default(), fields)
+    buck2_keyword_class(
+        db,
+        call,
+        "record",
+        Box::default(),
+        fields,
+        Some(ProvidedData::new(Buck2RecordClass)),
+    )
 }
 
 fn buck2_provider<'db>(db: &'db Database, call: &CheckedCall<'_, 'db>) -> Option<Type<'db>> {
@@ -3582,7 +3592,7 @@ fn buck2_provider<'db>(db: &'db Database, call: &CheckedCall<'_, 'db>) -> Option
             })
             .collect::<Option<Vec<_>>>()?
     };
-    buck2_keyword_class(db, call, "provider", Box::from([base]), fields)
+    buck2_keyword_class(db, call, "provider", Box::from([base]), fields, None)
 }
 
 fn buck2_keyword_class<'db>(
@@ -3591,6 +3601,7 @@ fn buck2_keyword_class<'db>(
     default_name: &str,
     bases: Box<[Type<'db>]>,
     mut fields: Vec<ProvidedField<'db>>,
+    data: Option<ProvidedData>,
 ) -> Option<Type<'db>> {
     let environment = ProgramEnvironment::from_file(call.file());
     let mut parameters = vec![Parameter::positional_only(Some(Name::new("self")))];
@@ -3620,11 +3631,61 @@ fn buck2_keyword_class<'db>(
         )]),
         instance_fields: ProvidedInstanceFields {
             fields: fields.into(),
+            data,
             ..Default::default()
         }
         .into(),
     }
     .into_type_at_expression(db, call.file(), call.call().into())
+}
+
+#[derive(Debug, PartialEq, Eq, Hash, get_size2::GetSize)]
+struct Buck2RecordClass;
+
+pub(super) fn is_buck2_record(
+    db: &Database,
+    env: &ProgramEnvironment<'_>,
+    ty: Type<'_>,
+) -> bool {
+    ty.provided_data(db, env)
+        .is_some_and(|data| data.downcast_ref::<Buck2RecordClass>().is_some())
+}
+
+fn buck2_record_instance<'db>(
+    db: &'db Database,
+    call: &CheckedCall<'_, 'db>,
+) -> Option<Type<'db>> {
+    if call.has_binding_errors() {
+        return None;
+    }
+    let environment = ProgramEnvironment::from_file(call.file());
+    let instance = call.return_type();
+    if !is_buck2_record(db, &environment, instance) {
+        return None;
+    }
+    let fields: Vec<_> = call
+        .call()
+        .arguments
+        .keywords
+        .iter()
+        .filter_map(|keyword| {
+            let name = keyword.arg.as_ref()?;
+            let ty @ Type::FunctionLiteral(_) = call.expression_type(&keyword.value)? else {
+                return None;
+            };
+            Some(ProvidedField {
+                name: name.id.clone(),
+                ty,
+                is_required: true,
+                source: None,
+            })
+        })
+        .collect();
+    if fields.is_empty() {
+        return None;
+    }
+    // Record slots cannot be reassigned. A function stored in a slot retains its identity.
+    instance.with_provided_instance_fields(db, fields.into_boxed_slice(), ProvidedInstanceDisplay::ClassName)
 }
 
 fn keyword_record<'db>(
