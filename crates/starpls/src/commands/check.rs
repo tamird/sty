@@ -932,7 +932,7 @@ mod tests {
                     ("BUILD.bazel", "existing = 1\n"),
                     ("contract.bzli", "missing: int\n"),
                 ],
-                options,
+                *options,
             );
             let root = checker.bazel_info.workspace.clone();
             let report_path = root.join("coverage.json");
