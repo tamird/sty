@@ -746,6 +746,15 @@ impl AnalysisSnapshot {
         self.query(|db| diagnostics::diagnostics(db, file_id))
     }
 
+    /// Check a saved Buck2 callback against the schema of an evaluated rule.
+    pub fn evaluated_buck2_rule_diagnostics(
+        &self,
+        file: File,
+        rule: &serde_json::Value,
+    ) -> Cancellable<Result<Vec<Diagnostic>, &'static str>> {
+        self.query(|db| ty::context::evaluated_buck2_rule_diagnostics(db, file, rule))
+    }
+
     /// Sources selected by active repository rule calls in this MODULE file.
     pub fn diagnostic_loads(&self, file: File) -> Cancellable<Vec<(File, LoadDependency)>> {
         self.query(|db| ty::repository_rule_dependencies(db, file))

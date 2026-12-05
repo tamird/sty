@@ -803,6 +803,155 @@ impl<'a> Visitor<'a> for CallbackUses<'_> {
     }
 }
 
+pub(crate) fn evaluated_buck2_rule_diagnostics(
+    db: &Database,
+    file: starpls_common::File,
+    rule: &serde_json::Value,
+) -> Result<Vec<Diagnostic>, &'static str> {
+    if file.dialect != Dialect::Buck2 {
+        return Err("source is not Buck2 Starlark");
+    }
+    let location = rule
+        .get("implementation")
+        .ok_or("missing callback location")?;
+    let offset = |key| {
+        location
+            .get(key)
+            .and_then(serde_json::Value::as_u64)
+            .and_then(|offset| u32::try_from(offset).ok())
+            .ok_or("invalid callback offset")
+    };
+    let start = offset("start")?;
+    let end = offset("end")?;
+    let signature = location
+        .get("signature")
+        .and_then(serde_json::Value::as_str)
+        .ok_or("missing callback signature")?;
+    let source = ruff_db::source::source_text(db, file.source);
+    if start >= end || source.get(start as usize..end as usize) != Some(signature) {
+        return Err("callback signature differs from selected source");
+    }
+    let range = TextRange::new(start.into(), end.into());
+    let program = db.starlark_program_file(file);
+    let parsed = ruff_db::parsed::parsed_module(db, program.python_file(db)).load(db);
+    if range.end() > parsed.syntax().range().end() {
+        return Err("callback span is outside the parsed module");
+    }
+    let node = covering_node(parsed.syntax().into(), range)
+        .ancestors()
+        .find_map(|node| match node {
+            AnyNodeRef::StmtFunctionDef(function) => Some(function),
+            _ => None,
+        })
+        .ok_or("callback span does not identify a function definition")?;
+    let first_statement = node.body.first().ok_or("callback has no body")?;
+    if range.end() > first_statement.start() {
+        return Err("callback span extends into the function body");
+    }
+
+    let model = SemanticModel::new(db, program);
+    let env = model.program_environment();
+    let definition = node.definition(&model);
+    let function = model
+        .definition_type(definition)
+        .as_function_literal()
+        .ok_or("callback does not resolve to one function")?;
+    let native = db
+        .files
+        .try_virtual_file(&super::native::path(Dialect::Buck2))
+        .ok_or("Buck2 native declarations are unavailable")?;
+    let declarations = ty_python_semantic::Db::program_file(db, native.file());
+    let fields = rule
+        .get("attributes")
+        .and_then(serde_json::Value::as_array)
+        .ok_or("missing evaluated attributes")?
+        .iter()
+        .map(|attribute| {
+            Some(ProvidedField {
+                name: Name::new(attribute.get("name")?.as_str()?),
+                ty: evaluated_buck2_type(db, &model, attribute.get("analysis_type")?)?,
+                is_required: true,
+                source: None,
+            })
+        })
+        .collect::<Option<Box<_>>>()
+        .ok_or("invalid evaluated attribute type")?;
+    let attributes = ProvidedClass {
+        name: Name::new("attrs"),
+        bases: Box::default(),
+        class_members: Box::default(),
+        instance_fields: ProvidedInstanceFields {
+            fields,
+            ..Default::default()
+        }
+        .into(),
+    }
+    .into_type_at_definition(db, definition)
+    .ok_or("cannot anchor the evaluated attributes to the callback")?
+    .to_instance_approximation(db, &env)
+    .ok_or("cannot construct the evaluated attributes")?;
+    let context = factory::specialized_native_instance(
+        db,
+        &env,
+        declarations,
+        "AnalysisContext",
+        vec![attributes],
+    )
+    .ok_or("cannot specialize AnalysisContext")?;
+    ty_python_semantic::types::check_fixed_function_body(db, function, context)
+        .map(|diagnostics| diagnostics.into_iter().collect())
+        .map_err(|_| "the callback body cannot be checked with the evaluated schema")
+}
+
+fn evaluated_buck2_type<'db>(
+    db: &'db Database,
+    model: &SemanticModel<'db>,
+    value: &serde_json::Value,
+) -> Option<Type<'db>> {
+    let env = model.program_environment();
+    let kind = value.get("kind")?.as_str()?;
+    let ty = match kind {
+        "unknown" => Type::unknown(),
+        "none" => Type::none(db, &env),
+        "bool" => KnownClass::Bool.to_instance(db, &env),
+        "int" => KnownClass::Int.to_instance(db, &env),
+        "str" => KnownClass::Str.to_instance(db, &env),
+        "artifact" | "dependency" => model
+            .builtin_type(
+                if kind == "artifact" {
+                    "Artifact"
+                } else {
+                    "Dependency"
+                },
+                BuiltinUsage::Annotation,
+            )?
+            .to_instance_approximation(db, &env)?,
+        "list" => KnownClass::List.to_specialized_instance(
+            db,
+            &env,
+            &[evaluated_buck2_type(db, model, value.get("items")?)?],
+        ),
+        "dict" | "tuple" | "union" => {
+            let types = value
+                .get("items")?
+                .as_array()?
+                .iter()
+                .map(|item| evaluated_buck2_type(db, model, item))
+                .collect::<Option<Vec<_>>>()?;
+            match kind {
+                "dict" if types.len() == 2 => {
+                    KnownClass::Dict.to_specialized_instance(db, &env, &types)
+                }
+                "tuple" => Type::heterogeneous_tuple(db, &env, types),
+                "union" if !types.is_empty() => UnionType::from_elements(db, &env, types),
+                _ => return None,
+            }
+        }
+        _ => return None,
+    };
+    Some(ty)
+}
+
 fn registration_parameter_type<'db>(
     db: &'db Database,
     model: &SemanticModel<'db>,
