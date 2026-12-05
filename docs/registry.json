@@ -5593,7 +5593,7 @@
       "status": "active",
       "updatedAt": "2026-12-04T13:26:41.174751+00:00",
       "summary": "Host-extension design. Sty's loaded names already enter ty's semantic index as lexical bindings. Host-supplied builtins take a separate path at builtin fallback, where Sty distinguishes annotation lookup from runtime lookup.",
-      "nextStep": "Review the qualified file-specific annotation namespace. Evaluate the remaining runtime builtin overrides through their concrete callers.",
+      "nextStep": "Review the qualified file-specific annotation namespace. A per-file runtime scope passed Sty's CLI and editor suites under the current editor policy. Bazel 9.3.1 used the imported repository's own prelude, which Sty's main-workspace-only selection omits. Use the loader's existing source-to-repository mapping to prototype the missing selection before proposing a shared name lookup interface.",
       "findings": [
         {
           "text": "Accept embedded source bindings and builtins — crates/ty_python_core/src/builder.rs, crates/ty_python_core/src/db.rs, crates/ty_python_core/src/definition.rs, crates/ty_python_core/src/lib.rs, crates/ty_python_semantic/src/db.rs, crates/ty_python_semantic/src/lexical_name_path.rs, crates/ty_python_semantic/src/lib.rs, crates/ty_python_semantic/src/place.rs, crates/ty_python_semantic/src/semantic_model.rs, crates/ty_python_semantic/src/types.rs, crates/ty_python_semantic/src/types/context.rs, crates/ty_python_semantic/src/types/definition_resolution.rs, crates/ty_python_semantic/src/types/diagnostic.rs, crates/ty_python_semantic/src/types/generics.rs, crates/ty_python_semantic/src/types/ide_support.rs, crates/ty_python_semantic/src/types/ide_support/unused_bindings.rs, crates/ty_python_semantic/src/types/infer/builder.rs, crates/ty_python_semantic/src/types/infer/builder/imports.rs, crates/ty_python_semantic/src/types/infer/builder/suspicious_conditions/diagnostic.rs, crates/ty_python_semantic/src/types/infer/builder/suspicious_conditions/exemptions.rs, crates/ty_python_semantic/src/types/provided.rs, crates/ty_python_semantic/src/types/provided/source_tests.rs",
@@ -5798,6 +5798,10 @@
           "url": "https://github.com/astral-sh/ruff/pull/29791"
         },
         {
+          "label": "Upstream project and standard builtin scopes are cached per program",
+          "url": "https://github.com/astral-sh/ruff/pull/30884"
+        },
+        {
           "label": "Sty supplies loaded statements to ty's semantic index",
           "url": "https://github.com/tamird/sty/blob/5558465783dfa9db0f331ac619da84d5b2107e76/crates/starpls_ide/src/ty.rs#L567"
         },
@@ -5812,6 +5816,14 @@
         {
           "label": "Sty companion annotation completion on its review branch",
           "url": "https://github.com/tamird/sty/commit/6f71531b11980d2de8e415ca9fa4cb0aa55ddc47"
+        },
+        {
+          "label": "Bazel runtime prelude scope passes Sty CLI and editor tests",
+          "url": "https://app.buildbuddy.io/invocation/8692ab3d-e040-44cd-b666-f918745ef69d"
+        },
+        {
+          "label": "Bazel 9.3.1 resolves separate preludes for the main and imported repositories",
+          "url": "https://app.buildbuddy.io/invocation/72572d9b-3e71-4b4d-9f95-07ad4e450fb1"
         }
       ]
     },
@@ -6584,7 +6596,7 @@
       "status": "active",
       "updatedAt": "2026-12-04T13:26:41.174751+00:00",
       "summary": "Requires current-upstream reconciliation. Type-test results saved in values and tagged dictionary unions retain useful branch facts. Separate general Python flow improvements from Starlark type() string semantics.",
-      "nextStep": "Check whether the qualified saved class comparison can replace the fork's dedicated binding snapshots while preserving Bazel's string-valued type() comparisons. For saved dictionary tags, upstream tracks writes to the same place and receiver rebinding. The fork separately proves that writes through aliases or calls could not change the key after it was read.",
+      "nextStep": "The experiment removes the fork's dedicated binding snapshots and passes Ruff and Sty checks, including the actual Bazel saved-type case. Fold the removal into the fork when the shared ty change lands. For saved dictionary tags, upstream tracks writes to the same place and receiver rebinding. The fork separately proves that writes through aliases or calls could not change the key after it was read.",
       "findings": [
         {
           "text": "[ty] Narrow through saved runtime type tests — crates/ty_python_core/src/builder.rs, crates/ty_python_core/src/use_def.rs, crates/ty_python_semantic/resources/mdtest/narrow/type.md, crates/ty_python_semantic/src/types/ide_support/unused_bindings.rs, crates/ty_python_semantic/src/types/narrow.rs, crates/ty_python_semantic/src/types/provided/tests.rs",
@@ -6690,6 +6702,14 @@
         {
           "label": "Saved class comparisons pass 536 tests but add 6.5 ms on ordinary saved-call identity comparisons",
           "url": "https://app.buildbuddy.io/invocation/10a3509b-ecb7-406b-9d57-db59191b929c"
+        },
+        {
+          "label": "Fork drops binding snapshots and passes the existing host-type and alias tests",
+          "url": "https://app.buildbuddy.io/invocation/46c4b297-39ec-4f9d-b13a-33cf7ae6eaa0"
+        },
+        {
+          "label": "Sty CLI, IDE and Bazel saved-type control pass on experimental Ruff 18d8880",
+          "url": "https://app.buildbuddy.io/invocation/6fafe21b-d0bd-462c-b9bb-ca8b47ebb226"
         }
       ]
     },

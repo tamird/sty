@@ -4813,11 +4813,15 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Review the qualified file-specific annotation namespace. Evaluate the remaining runtime builtin overrides through their concrete callers.",
+    "nextAction": "Review the qualified file-specific annotation namespace. A per-file runtime scope passed Sty's CLI and editor suites under the current editor policy. Bazel 9.3.1 used the imported repository's own prelude, which Sty's main-workspace-only selection omits. Use the loader's existing source-to-repository mapping to prototype the missing selection before proposing a shared name lookup interface.",
     "evidence": [
       {
         "label": "Upstream PlaceLoadResolver refactor #29791",
         "url": "https://github.com/astral-sh/ruff/pull/29791"
+      },
+      {
+        "label": "Upstream project and standard builtin scopes are cached per program",
+        "url": "https://github.com/astral-sh/ruff/pull/30884"
       },
       {
         "label": "Sty supplies loaded statements to ty's semantic index",
@@ -4834,6 +4838,14 @@ const reviewedTyWork = [
       {
         "label": "Sty companion annotation completion on its review branch",
         "url": "https://github.com/tamird/sty/commit/6f71531b11980d2de8e415ca9fa4cb0aa55ddc47"
+      },
+      {
+        "label": "Bazel runtime prelude scope passes Sty CLI and editor tests",
+        "url": "https://app.buildbuddy.io/invocation/8692ab3d-e040-44cd-b666-f918745ef69d"
+      },
+      {
+        "label": "Bazel 9.3.1 resolves separate preludes for the main and imported repositories",
+        "url": "https://app.buildbuddy.io/invocation/72572d9b-3e71-4b4d-9f95-07ad4e450fb1"
       }
     ]
   },
@@ -5179,9 +5191,17 @@ const reviewedTyWork = [
       {
         "label": "Saved class comparisons pass 536 tests but add 6.5 ms on ordinary saved-call identity comparisons",
         "url": "https://app.buildbuddy.io/invocation/10a3509b-ecb7-406b-9d57-db59191b929c"
+      },
+      {
+        "label": "Fork drops binding snapshots and passes the existing host-type and alias tests",
+        "url": "https://app.buildbuddy.io/invocation/46c4b297-39ec-4f9d-b13a-33cf7ae6eaa0"
+      },
+      {
+        "label": "Sty CLI, IDE and Bazel saved-type control pass on experimental Ruff 18d8880",
+        "url": "https://app.buildbuddy.io/invocation/6fafe21b-d0bd-462c-b9bb-ca8b47ebb226"
       }
     ],
-    "nextAction": "Check whether the qualified saved class comparison can replace the fork's dedicated binding snapshots while preserving Bazel's string-valued type() comparisons. For saved dictionary tags, upstream tracks writes to the same place and receiver rebinding. The fork separately proves that writes through aliases or calls could not change the key after it was read."
+    "nextAction": "The experiment removes the fork's dedicated binding snapshots and passes Ruff and Sty checks, including the actual Bazel saved-type case. Fold the removal into the fork when the shared ty change lands. For saved dictionary tags, upstream tracks writes to the same place and receiver rebinding. The fork separately proves that writes through aliases or calls could not change the key after it was read."
   },
   {
     "id": "ty-contextual-empty",
