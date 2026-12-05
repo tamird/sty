@@ -926,12 +926,20 @@ function badge(info, title) {
 function attributeTitle(node) {
   const pr = node.github;
   if (!pr) return "PR attributes have not been fetched.";
-  return `Review: ${reviewInfo(pr, node).text}\nPR checks: ${checkInfo(pr).text} · ${checkInfo(pr).detail}\nLabels: ${pr.labels.join(", ") || "none"}\n${usesImports(pr) ? `${pr.imports.length} verified import PR(s)${pr.importsComplete ? "" : "; lookup incomplete"}` : "Direct repository review; no Copybara import"}\nSnapshot ${date(pr.checkedAt)} · source ${pr.head.slice(0, 9)}`;
+  const imports = usesImports(pr)
+    ? `${pr.imports.length} verified import PR(s)${pr.importsComplete ? "" : "; lookup incomplete"}`
+    : "Import PR lookup disabled for this repository";
+  return `Review: ${reviewInfo(pr, node).text}\nPR checks: ${checkInfo(pr).text} · ${checkInfo(pr).detail}\nLabels: ${pr.labels.join(", ") || "none"}\n${imports}\nSnapshot ${date(pr.checkedAt)} · source ${pr.head.slice(0, 9)}`;
 }
 function importCell(node) {
   const cell = element("td", "import-cell"), pr = node.github;
   if (!pr) { cell.textContent = node.type === "pr" ? "Not fetched" : "—"; return cell; }
-  if (!usesImports(pr)) { cell.textContent = "Not applicable"; return cell; }
+  if (!usesImports(pr)) {
+    const status = pr.checks?.contexts.find(check => isImportStatus(check) && check.name === "import/copybara");
+    cell.textContent = status ? `Copybara · ${status.state.toLowerCase()}` : "—";
+    if (status) cell.title = "Public GitHub import status.";
+    return cell;
+  }
   const labels = pr.labels.filter((name) => /import|ready to pull/i.test(name));
   for (const name of labels) cell.append(badge({ text: name, tone: "label" }, "Actual GitHub label; not an approval or a test result."));
   if (pr.imports.length === 1) {
