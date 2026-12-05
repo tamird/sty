@@ -201,7 +201,7 @@ export const projects = [
  },
  {
    "name": "hermetic-llvm",
-   "nextAction": "Relate the callback’s required fields to the caller’s attribute names inside Skylib’s factory. Sty already preserves a declared field’s generic type through the dictionary copy and writes.",
+   "nextAction": "Validate the forwarded callback with the caller’s reconstructed schema. Keep the companion declaration and the direct rule checks until the wrapper can carry that proof.",
    "repo": "hermeticbuild/hermetic-llvm",
    "number": 835,
    "head": "a81a02d0b3dd5b1d7c28c1ba66cb6760104ece0a",
@@ -220,6 +220,10 @@ export const projects = [
      ]
    ],
    "evidence": [
+     {
+       "label": "Released Skylib probe: omitting the companion callback type adds strict diagnostics",
+       "url": "https://app.buildbuddy.io/invocation/0faa49ee-e430-43b1-b82f-d9f9dc856e3b"
+     },
      {
        "label": "Eight selections at the staged LLVM pin",
        "url": "https://app.buildbuddy.io/invocation/bc927743-6ebd-4f3c-a4b2-3606528f807f"
@@ -3840,8 +3844,12 @@ const reviewedTyWork = [
     "state": "Native constructors verified; documentation fix awaiting review",
     "summary": "Buck2’s pinned native probe accepts direct record/enum annotations and rejects their .type spellings, with defaults and nominal identity checked. A separate one-line Starlark library documentation fix is published on the personal review fork; Sty’s staged record constructor checks the real BuildConfigField import when the prelude is available. A stale expanded cell can reverse the verdict on a caller. Enum bindings and stored mutable field types remain open.",
     "sources": [],
-    "nextAction": "Review the exact record-documentation submission. Sty owns external-cell source loading and the remaining constructor cases. Qualifying the prototype Buck2 source reader awaits permission for a remote Cargo build.",
+    "nextAction": "Review the exact record-documentation submission. Sty owns external-cell loading and the remaining constructor cases. For callback inference, use the evaluated rule’s callback identity and analysis attribute types. The prelude can replace the callback or extend its schema before registration.",
     "evidence": [
+      {
+        "label": "Prelude registration applies attribute changes and callback overrides",
+        "url": "https://github.com/meta/buck2/blob/bd4020c1ee686a65241abeffff69714990aff7c2/prelude/prelude_rule.bzl#L52"
+      },
       {
         "label": "Staged Sty record constructors",
         "url": "https://github.com/tamird/sty/commit/da9a62b09224cdf5f20640ea7322e219bf637ee6"
