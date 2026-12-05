@@ -3642,6 +3642,15 @@ fn buck2_keyword_class<'db>(
 #[derive(Debug, PartialEq, Eq, Hash, get_size2::GetSize)]
 struct Buck2RecordClass;
 
+pub(super) fn is_buck2_record(
+    db: &Database,
+    env: &ProgramEnvironment<'_>,
+    ty: Type<'_>,
+) -> bool {
+    ty.provided_data(db, env)
+        .is_some_and(|data| data.downcast_ref::<Buck2RecordClass>().is_some())
+}
+
 fn buck2_record_instance<'db>(
     db: &'db Database,
     call: &CheckedCall<'_, 'db>,
@@ -3651,9 +3660,9 @@ fn buck2_record_instance<'db>(
     }
     let environment = ProgramEnvironment::from_file(call.file());
     let instance = call.return_type();
-    instance
-        .provided_data(db, &environment)?
-        .downcast_ref::<Buck2RecordClass>()?;
+    if !is_buck2_record(db, &environment, instance) {
+        return None;
+    }
     let fields: Vec<_> = call
         .call()
         .arguments
