@@ -4813,7 +4813,7 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Review the qualified file-specific annotation namespace. Sty now uses each imported BUILD file's own prelude without fetching the repository just to check for one. A follow-up experiment uses the same export lookup for both namespaces. The existing navigation and shadowing tests pass, and a focused test checks companion precedence and prelude fallback. Preserve this behavior when moving the runtime lookup into current upstream ty.",
+    "nextAction": "Review the qualified file-specific annotation namespace. Both the CLI and editor now load preludes from the owning Bazel repository without fetching one just to check for a prelude. The shared export lookup experiment preserves companion precedence, prelude fallback, navigation and shadowing. Preserve this behavior when moving the runtime lookup into upstream ty.",
     "evidence": [
       {
         "label": "Upstream PlaceLoadResolver refactor #29791",
@@ -4866,6 +4866,14 @@ const reviewedTyWork = [
       {
         "label": "Shared lookup gives BUILD.bzli precedence and falls back to the repository prelude",
         "url": "https://app.buildbuddy.io/invocation/59f1e355-f038-41d6-8f6d-1f0205ecbfd6"
+      },
+      {
+        "label": "Sty uses the same tracked prelude lookup in the checker and the editor",
+        "url": "https://github.com/tamird/sty/commit/d91d01c3f43466eeac8fbad72dcb8501437ae0ba"
+      },
+      {
+        "label": "CLI and live editor verify repository preludes with the shared loader",
+        "url": "https://app.buildbuddy.io/invocation/1ac8aa70-0f82-4625-9328-cb727818ee61"
       }
     ]
   },
@@ -5601,7 +5609,7 @@ const reviewedTyWork = [
   {
     "id": "ty-loop-initial-binding",
     "title": "Relate initial bindings across coordinated loop updates",
-    "state": "Old-fork candidate; current-upstream reproduction pending",
+    "state": "Reproduced on current ty; design open",
     "summary": "certifies_predicate and initial_binding_implies_empty preserve an initial binding when a proven untouched empty list and coordinated assignments rule it out after a loop. This is a bounded tracked proof, not general loop invariant inference.",
     "sources": [
       {
@@ -5620,8 +5628,13 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Reproduce the coordinated-update example on current ty; retain partial-write, allocation-mutation, cycle/query-order and incremental edit negatives from loop_bindings.rs. Compare current loop reachability ownership before porting.",
-    "evidence": []
+    "nextAction": "Current ty reports None | str for coordinated and partial updates. The proof needs the incoming binding's path at each back edge and a check that this path cannot overlap a list replacement. Current indexing drops the incoming path. Its ternary conjunction can retain uncertainty from a condition whose runtime outcome must be true or false. Verify a current community caller before adding that reachability operation or porting the 1,126-line fork implementation.",
+    "evidence": [
+      {
+        "label": "Current ty reports the same invalid-explicit-return for coordinated and partial updates",
+        "url": "https://app.buildbuddy.io/invocation/fff18384-29c2-44d4-80c0-63d72b034210"
+      }
+    ]
   },
   {
     "id": "ty-attribute-presence",
@@ -5645,7 +5658,7 @@ const reviewedTyWork = [
   {
     "id": "ty-bound-receiver",
     "title": "Preserve the instance while checking specialized method receivers",
-    "state": "Old-fork candidate; current-upstream reproduction pending",
+    "state": "Captured receiver prototype tested; review held on cost and caller value",
     "summary": "SplitBoundMethodReceiver separates the actual instance used for __self__/typing.Self from the signature receiver used to check an alternative of a bounded union. Its call/methods and legacy generic fixtures are old-fork evidence.",
     "sources": [
       {
@@ -5662,8 +5675,33 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Reproduce bound-union receiver, Self and subscript/typevar examples on current ty. Qualify method binding and generic suites and inspect current descriptor/member policy before extracting a proposal.",
-    "evidence": []
+    "nextAction": "The prototype preserves __self__ and invariant Self signatures and passes 536 upstream test targets. It adds 0.71 ms on 128 union-bounded methods and 3.53 ms on attrs, with overlapping attrs measurements. The current Sty pin already rejects writes through both list[Self] arms. Keep the prototype out of review until a caller beyond an exact type assertion justifies its cost.",
+    "evidence": [
+      {
+        "label": "Current ty exposes (T & A) | (T & B) for a union-bounded method's __self__",
+        "url": "https://app.buildbuddy.io/invocation/b71f81b8-b34e-4988-acfb-24f34893a7e9"
+      },
+      {
+        "label": "Direct reuse of the constrained receiver widens invariant list[Self] returns",
+        "url": "https://app.buildbuddy.io/invocation/0c899fac-7be7-4909-8692-e0d758386290"
+      },
+      {
+        "label": "Separate captured receiver preserves the invariant signatures in three existing fixture targets",
+        "url": "https://app.buildbuddy.io/invocation/7c230fbb-c7ba-4972-9e67-a44be57556ae"
+      },
+      {
+        "label": "Current Sty Ruff pin rejects the mutable Self write on both union arms",
+        "url": "https://app.buildbuddy.io/invocation/f18a6a0e-9b44-4beb-85ba-c4efbcaeaf1a"
+      },
+      {
+        "label": "The exact candidate passes 536 semantic and IDE targets",
+        "url": "https://app.buildbuddy.io/invocation/1dd7b145-239c-4fcf-b89b-f048f9815f50"
+      },
+      {
+        "label": "Matched benchmark shows a small cost on union-bounded method calls",
+        "url": "https://app.buildbuddy.io/invocation/670b82c4-49bb-445d-924a-ce27b25f5293"
+      }
+    ]
   },
   {
     "id": "ty-recursive-protocol-materialization",
