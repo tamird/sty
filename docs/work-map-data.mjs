@@ -34,6 +34,10 @@ export const projects = [
   ],
   "evidence": [
     {
+      "label": "Sty 783eb48 pin-only update passes the root and Gazelle hosted checks",
+      "url": "https://github.com/tamird/bazel-skylib/actions/runs/47545961405"
+    },
+    {
       "label": "Current workflow pin amendment",
       "url": "https://github.com/tamird/bazel-skylib/commit/e63a7101ce142a34f977c37e80d069a8c1614693"
     },
@@ -108,6 +112,10 @@ export const projects = [
      ]
    ],
    "evidence": [
+     {
+       "label": "Staged conflict resolution passes the hosted workflow on Sty 783eb48",
+       "url": "https://github.com/tamird/rules_cc/actions/runs/47546191405"
+     },
      {
        "label": "Refreshed amendment on the personal fork",
        "url": "https://github.com/tamird/rules_cc/commit/bef0049c005a4b6ebc6e06738c8bd15a383363e6"
@@ -232,6 +240,14 @@ export const projects = [
      ]
    ],
    "evidence": [
+     {
+       "label": "Replayed Sty series passes the three affected test targets",
+       "url": "https://app.buildbuddy.io/invocation/0b536328-96bd-431a-9f62-be819d5f5f36"
+     },
+     {
+       "label": "All workflow scopes on the rebased checker",
+       "url": "https://github.com/tamird/hermetic-llvm/actions/runs/47546148903"
+     },
      {
        "label": "LLVM example and incorrect-callback control on the combined tree",
        "url": "https://app.buildbuddy.io/invocation/a82083d1-9cc4-4dc2-b4b4-576d569969f9"
@@ -462,7 +478,7 @@ export const projects = [
    "head": "7173262d16db41fe32577f6add2d1826541e7768",
    "draft": true,
    "summary": "GitHub reports the public draft mergeable. In native probes, a bad production Darwin consumer aborts before an aspect can emit its context, so identifying the selected lipo producer still requires source checking.",
-   "checks": "Personal dd19fbb on upstream cccfb739 and Sty 89a5b1f checks 44 strict files with the same two lipo non-static-type errors; advisory covers all 63 requested roots and 73 total files. This staging qualification is separate from public #668’s original workflow results.",
+   "checks": "The staged source on Sty 783eb48 builds in the hosted action and still reports the two lipo non-static-type errors. Advisory covers all 63 requested roots and 73 total files. This run is separate from public #668’s original workflow results.",
    "followup": "The published checker accepts external registrations exposing LipoInfo or integer 42 at the same label; its companion rejects a wrong in-repo producer return. The investigation can now prove direct external producer results once the graph is prepared. Connecting that proof to the actually selected implementation remains unresolved; the toolchain type declares no provider-field schema and the label-keyed protocol prototype cannot establish arbitrary external selection. Native Bazel probes establish configured selection and distinguish the same exec-group case; connecting those facts to Sty’s lookup remains separate work. Personal staging dd19fbb preserves upstream cccfb739’s removal of the legacy Apple toolchain and moves its annotations into setup.bzl. It is published only on prep/current-apple-contracts; #668 remains at 7173262 and no amendment approval is requested. Native selected labels plus query ruleClassInfo.originKey distinguish same-named internal and external rules, including canonical renamed @@sty_tools+//:other.bzl. A generic wildcard aspect emits contexts for absent/good/bad Linux configurations. On the real Darwin split with the production rule and a small binary, good registration emits context; external lipo_info=42 aborts base analysis at lib/lipo.bzl:68 before the aspect reports. --allow_analysis_failures still yields no context artifact. The original Bazel 9.3.3 cquery fixture omits the within-group type association: registration swaps change native assignments while text edges and configuredRuleInput label/checksum pairs stay identical. Additional Bazel 9.3.0 probes show --toolchain_resolution_debug supplies the correct mappings under failed analysis. A single fastbuild/opt build selects opposite assignments on identical platforms, but selected-platform messages omit the consumer label, configuration checksum and execution-group name. The remaining discovery question asks for a structured result keyed by those identities. Closed Bazel #6015 concerns provider validation, a separate dependency; obtaining selections alone does not declare the lipo field contract. No #668 amendment is qualified.",
    "dependencies": [
      [
@@ -475,6 +491,10 @@ export const projects = [
      ]
    ],
    "evidence": [
+     {
+       "label": "Hosted Sty 783eb48 reproduces the two lipo errors",
+       "url": "https://github.com/tamird/apple_support/actions/runs/47545613930"
+     },
      {
        "label": "Latest upstream/rules_cc 0.2.29 strict and advisory probe",
        "url": "https://app.buildbuddy.io/invocation/dec13dd4-1f22-4704-932a-adf0063a3b91"
@@ -569,6 +589,10 @@ export const projects = [
   "followup": "The withdrawn b64d536/1b5525e pair remains held history. Replacement 18a4c06 changes only the workflow checker pin within the same three-commit source amendment. Corrected checker 3fee40d passes ten native Sty targets and matched rules_cc/rules_rs strict selections, removes the three verified provider false positives, and is integrated on main as 680abd0. Public #269 remains a draft at 406c151a; the amendment is not delivered.",
   "dependencies": [],
   "evidence": [
+    {
+      "label": "Sty 783eb48 pin-only update passes the root and examples hosted checks",
+      "url": "https://github.com/tamird/with_cfg.bzl/actions/runs/47545970610"
+    },
     {
       "label": "Historical two-commit consumer fix; superseded by qualified b64d536",
       "url": "https://github.com/tamird/with_cfg.bzl/compare/406c151afa58f0819383c5b71a8ffaf917794363...48fc488eb267b3fb9a2f64de945dd140ed1cf0f4"
@@ -686,7 +710,7 @@ export const projects = [
 },
  {
   "name": "rules_runfiles_group",
-  "nextAction": "Review the source-signature amendment before updating #23; retain the separate IRS repair decision.",
+  "nextAction": "Qualify the source-signature amendment on Sty 783eb48. Keep the existing source and separate IRS repair decisions visible.",
   "repo": "bazel-contrib/rules_runfiles_group",
   "number": 23,
   "head": "29da5d14f03de50f72c0e7323574912bb865b882",
@@ -696,6 +720,14 @@ export const projects = [
   "followup": "The bb64d86f type-contract update remains published. Five observed hosted matrix jobs fail on the rotated IRS URL. The qualified 4d5b74c repair, with unchanged digest and 28 passing Bazel 9.3.3 example tests, now has a separate upstream-submission decision. It is not an amendment to #23; no repair PR has been opened. Personal 14e4cdd is the independently qualified source-signature amendment; it has not updated the public draft.",
   "dependencies": [],
   "evidence": [
+    {
+      "label": "Sty 783eb48 pin-only update passes the root and example hosted checks",
+      "url": "https://github.com/tamird/rules_runfiles_group/actions/runs/47545559646"
+    },
+    {
+      "label": "Source-signature amendment with Sty 783eb48 qualification",
+      "url": "https://github.com/tamird/rules_runfiles_group/actions/runs/47547164448"
+    },
     {
       "label": "bb64d86f workflow qualification",
       "url": "https://app.buildbuddy.io/invocation/ef607d28-2763-422d-a5c1-808f42805042"
@@ -767,6 +799,10 @@ export const projects = [
   "dependencies": [],
   "evidence": [
     {
+      "label": "Sty 783eb48 passes both hosted workspaces, including the generated Cargo data",
+      "url": "https://github.com/tamird/rules_rs/actions/runs/47545675962"
+    },
+    {
       "label": "bb64d86f full workflow qualification",
       "url": "https://app.buildbuddy.io/invocation/a0cf8c7f-c117-4cd9-bea8-30c44d367fa6"
     },
@@ -822,7 +858,7 @@ export const projects = [
 },
  {
   "name": "bazel_features",
-  "nextAction": "Review the archive-isolation amendment; retain helper annotations as a separate follow-on.",
+  "nextAction": "Review the archive-isolation amendment; the root and BCR example pass on the Sty 783eb48 pin-only candidate.",
   "repo": "bazel-contrib/bazel_features",
   "number": 158,
   "head": "3e73d9226aa2989eed66e54ab412b2a2a9991426",
@@ -832,6 +868,10 @@ export const projects = [
   "followup": "Public #158 remains ready at 3e73d922. New 769a458 registers the same immutable archive through a dev-only module extension; its apparent repository name is unchanged. Direct use_repo_rule is unavailable on supported Bazel 6. The prior 00dabff five-helper amendment is retained as follow-on, with its original native range and qualification. On current 680 its 1 root / 17 BCR errors remain unchanged when combined with this dependency fix.",
   "dependencies": [],
   "evidence": [
+    {
+      "label": "Sty 783eb48 pin-only update passes the root and BCR hosted checks",
+      "url": "https://github.com/tamird/bazel_features/actions/runs/47545959284"
+    },
     {
       "label": "Exact revised action on checker 2a68ef8",
       "url": "https://app.buildbuddy.io/invocation/434da933-215a-46b6-95f6-3d72284b3546"
@@ -3888,13 +3928,14 @@ const reviewedTyWork = [
     "id": "ty-factory-instance-storage",
     "title": "Separate factory instance fields from class descriptors",
     "state": "Host API design",
-    "summary": "Host-created instances need field storage whose callable values remain ordinary fields; class descriptors retain their own binding behavior. Source reviewed at dfe98a7d; extraction and runtime qualification remain incomplete.",
+    "summary": "Host-created instances need field storage whose callable values remain ordinary fields; class descriptors retain their own binding behavior. The current Ruff fork passes instance fields separately when constructing a provided class. Upstream extraction and runtime qualification remain open.",
     "sources": [
       {
-        "commit": "dfe98a7daef8d3e8076f20e55ece2f4a98769331",
+        "commit": "bf258e6740748e66951fdec540dc071c48f96e12",
         "detail": "Separate factory-supplied immutable instance storage from class descriptors",
         "paths": [
-          "crates/ty_python_semantic/src/types/class/dynamic_literal.rs"
+          "crates/ty_python_semantic/src/types/class/dynamic_literal.rs",
+          "crates/ty_python_semantic/src/types/provided.rs"
         ]
       }
     ],
@@ -3902,7 +3943,7 @@ const reviewedTyWork = [
     "evidence": [
       {
         "label": "Reviewed implementation",
-        "url": "https://github.com/tamird/ruff/blob/dfe98a7daef8d3e8076f20e55ece2f4a98769331/crates/ty_python_semantic/src/types/class/dynamic_literal.rs#L3"
+        "url": "https://github.com/tamird/ruff/blob/bf258e6740748e66951fdec540dc071c48f96e12/crates/ty_python_semantic/src/types/provided.rs#L287"
       }
     ]
   },
@@ -5348,7 +5389,7 @@ const reviewedTyWork = [
   "id": "ty-fork-reconciliation",
   "title": "Reconcile the entire pinned Ruff fork",
   "state": "Reconciliation in progress",
-  "summary": "Published checker source 64f76648 pins Ruff 9ab4b289. Six Sty crate targets and all 148 cases in the frozen eight-project corpus passed at this pin. The earlier live-PR corpus run used checker 2a68ef8.",
+  "summary": "Sty main 783eb48 pins Ruff bf258e67, based on Ruff upstream 9950585f. All seven Sty crate and action test targets passed. The prior pin has the frozen eight-project corpus receipt.",
   "sources": [
     {
       "commit": "352ce32f76a8416551cb72d66dfa4f6d75a7c7e9",
@@ -5362,6 +5403,18 @@ const reviewedTyWork = [
     }
   ],
   "evidence": [
+    {
+      "label": "Current Sty pin and deferred-token migration",
+      "url": "https://github.com/tamird/sty/commit/783eb48526e511d3ebb39141c48593986cee5a84"
+    },
+    {
+      "label": "All seven Sty crate and action test targets",
+      "url": "https://app.buildbuddy.io/invocation/03dadfaa-7197-4b78-81fe-c06438a36af6"
+    },
+    {
+      "label": "Optimized Sty build uses the frozen Bazel lockfile",
+      "url": "https://app.buildbuddy.io/invocation/dce9f643-1a0b-4613-ba64-a179eee6b1d0"
+    },
     {
       "label": "All 148 unchanged cases on eight actual PR heads, checker 2a68ef8",
       "url": "https://app.buildbuddy.io/invocation/a98cee85-8b90-44c0-99ea-1919072d6f35"
@@ -5722,13 +5775,13 @@ const standaloneProposals = [
 export const tyWork = [...reviewedTyWork, ...solverInventory.tasks, ...standaloneProposals];
 
 export const inventory = {
-  "pinnedFork": "9ab4b289940b0aedc64711cfbbc68b897d13e4e3",
-  "forkBase": "5db523119033be797d5fef4d3bcb99d42d49b54c",
+  "pinnedFork": "bf258e6740748e66951fdec540dc071c48f96e12",
+  "forkBase": "9950585f2a920a4ce0d60171049ba3708db5bce2",
   "upstreamAudited": "75fabee2e0a069b6bf5a1af4226025afa0324fa5",
-  "divergentCommits": 62,
-  "userAuthoredCommits": 62,
+  "divergentCommits": 23,
+  "userAuthoredCommits": 23,
   "upstreamAuthoredPicks": 0,
-  "status": "Sty pins Ruff 9ab4b28994. All 148 cases in the eight-project corpus and six Sty crate test targets pass. Ruff semantic units, formatting, and selected mdtests pass. The source review below describes earlier frozen comparisons.",
+  "status": "Sty main 783eb48 pins Ruff bf258e67 and passes all seven Sty crate and action test targets. Ruff semantic and IDE units pass on the rebased tree. Thirteen Markdown fixtures fail on both pins, including two generic-function fixtures that overflow the stack when run alone. The frozen corpus and source audit cover earlier revisions.",
   "reviewedCandidate": "dfe98a7daef8d3e8076f20e55ece2f4a98769331",
   "reviewedBase": "6b5b5eca948c05261a3909e78133884cd9e61c9e",
   "sourceReviewComplete": false,
@@ -5801,15 +5854,15 @@ export const inventory = {
     }
   },
   "currentSty": {
-    "revision": "64f76648cf5e2c13eb2888900ca616cf982e8ece",
-    "url": "https://github.com/tamird/sty/commit/64f76648cf5e2c13eb2888900ca616cf982e8ece",
-    "ruffRevision": "9ab4b289940b0aedc64711cfbbc68b897d13e4e3",
-    "testScope": "Six Sty crate test targets and all 148 cases on the eight published corpus pins pass. The separate community PR workflow refresh remains pending. Ruff semantic units, formatting, and selected protocol, built-in, callable, and TypeGuard fixtures pass.",
-    "testsURL": "https://app.buildbuddy.io/invocation/0bc067d0-3407-4590-8489-2030b280076a",
+    "revision": "783eb48526e511d3ebb39141c48593986cee5a84",
+    "url": "https://github.com/tamird/sty/commit/783eb48526e511d3ebb39141c48593986cee5a84",
+    "ruffRevision": "bf258e6740748e66951fdec540dc071c48f96e12",
+    "testScope": "Seven Sty crate and action tests pass on the exact tree published to main. The earlier 148-case frozen corpus run covers the previous Ruff pin.",
+    "testsURL": "https://app.buildbuddy.io/invocation/03dadfaa-7197-4b78-81fe-c06438a36af6",
     "frozenBuildURL": "https://app.buildbuddy.io/invocation/925d227d-b960-4b0f-9c23-ef541b85c661",
     "communityWorkflowExecutionsPlanned": 20,
     "communityRefreshPublished": false,
-    "runtimeCorpusQualified": true,
+    "runtimeCorpusQualified": false,
     "fullRuffMarkdownQualified": false,
     "communityQualification": {
       "revision": "14d05b98238e2c0bf7773c81bbeb209861a7145b",
