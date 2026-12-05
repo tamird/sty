@@ -2629,7 +2629,7 @@ export const upstream = [
     "title": "Simplify residual truthiness guards",
     "state": "Redesign required",
     "source": "7b813717d3098e237cf8beb97eb5f046bf6230bc",
-    "summary": "Prototype combining #27106 with immutable-value guards. Full qualification found lost predicate and exception-type information. Keep this prototype out of Sty; fix the string-splitting bug at its method-binding owner. Nothing has been submitted upstream.",
+    "summary": "Prototype combining #27106 with immutable-value guards. Full qualification found lost predicate and exception-type information. The string-splitting case is now covered by the scoped boolean-fallback fix in Ruff #30761.",
     "qualifiedBase": "f31dd86f222f7d978a65cfc453eaf88f11456ed7",
     "qualifiedHead": "7b813717d3098e237cf8beb97eb5f046bf6230bc",
     "qualifiedURL": "https://github.com/tamird/ruff/commit/7b813717d3098e237cf8beb97eb5f046bf6230bc",
@@ -2655,10 +2655,77 @@ export const upstream = [
         {
           "label": "Current Dulwich and SymPy diagnostic comparison",
           "url": "https://app.buildbuddy.io/invocation/773c2717-bcbf-47f7-a4a6-11f3aa0bf813"
+        },
+        {
+          "label": "Current upstream retains an impossible range arm after testing the saved result",
+          "url": "https://app.buildbuddy.io/invocation/6d6d0978-7649-41d9-b2b1-6ebcd5d98bdd"
+        },
+        {
+          "label": "Preserving the observed range truth value passes boolean and narrowing fixtures",
+          "url": "https://app.buildbuddy.io/invocation/316d6d23-87d7-4240-ae8f-7a96d0b7e020"
+        },
+        {
+          "label": "Scoped proof also checks a mixed range and None operand with the open-int control",
+          "url": "https://app.buildbuddy.io/invocation/ef6508e6-8edd-4b30-be63-b2cb530ca8fc"
+        },
+        {
+          "label": "The current Sty pin retains the broader exact-builtin contradiction rule",
+          "url": "https://github.com/tamird/ruff/blob/bf258e6740748e66951fdec540dc071c48f96e12/crates/ty_python_semantic/src/types/set_theoretic/builder.rs#L3407-L3429"
+        },
+        {
+          "label": "Current Sty accepts the saved range result and diagnoses an actual range returned as str",
+          "url": "https://app.buildbuddy.io/invocation/1511f12f-c793-4d7f-9714-ef747d86d5f8"
+        },
+        {
+          "label": "Scoped upstream range fix passes all 535 selected Markdown and unit targets",
+          "url": "https://app.buildbuddy.io/invocation/0a2fb6b6-183b-450f-8b7a-152cc3875f0e"
         }
       ]
     },
-    "nextAction": "Fix the original string-splitting bug at method binding while preserving internal guards, negative constraints and inference order. This global-removal prototype is not ready for submission."
+    "nextAction": "Keep global guard removal held. The scoped saved-range fix is ready for review. Compare it with the broader rule in the current Sty pin before removing fork behavior."
+  },
+  {
+    "id": "range-short-circuit-truthiness",
+    "ref": "review/range-short-circuit-truthiness",
+    "title": "[ty] Preserve range truthiness through boolean expressions",
+    "state": "Awaiting Tamir review",
+    "source": "d209d07e46213ecfe71d5c8293cb8b16705518ee",
+    "summary": "An empty range returned by an and expression cannot pass a later truthiness check. Ruff currently leaves that range in the true branch and rejects a valid str return.",
+    "qualifiedBase": "123543c43b8b52bbc3737d1ea182c667a4b18811",
+    "qualifiedHead": "d209d07e46213ecfe71d5c8293cb8b16705518ee",
+    "qualifiedCommitCount": 1,
+    "qualifiedURL": "https://github.com/tamird/ruff/commit/d209d07e46213ecfe71d5c8293cb8b16705518ee",
+    "qualification": {
+      "summary": "The current upstream parent fails the saved-range control. The candidate passes 535 Markdown and unit targets, formatting, and strict Clippy. Same-worker optimized CLI medians were 283.554 to 283.204 ms on attrs and 70.383 to 70.651 ms on boolean unions without a range, with overlapping ranges and identical diagnostics across 12 samples per build.",
+      "evidence": [
+        {
+          "label": "Pristine upstream reports the invalid-explicit-return false positive",
+          "url": "https://app.buildbuddy.io/invocation/6d6d0978-7649-41d9-b2b1-6ebcd5d98bdd"
+        },
+        {
+          "label": "Full selected Markdown, semantic and IDE targets",
+          "url": "https://app.buildbuddy.io/invocation/0a2fb6b6-183b-450f-8b7a-152cc3875f0e"
+        },
+        {
+          "label": "Formatting and strict Clippy",
+          "url": "https://app.buildbuddy.io/invocation/a4aea62d-dd99-4523-ad47-f03e0787b951"
+        },
+        {
+          "label": "Matched optimized benchmarks",
+          "url": "https://app.buildbuddy.io/invocation/1d71775d-6db7-4fec-9890-926364009c6a"
+        }
+      ]
+    },
+    "contributorReview": {
+      "kind": "proposal",
+      "status": "pending",
+      "head": "d209d07e46213ecfe71d5c8293cb8b16705518ee",
+      "baseHead": "123543c43b8b52bbc3737d1ea182c667a4b18811",
+      "url": "https://github.com/tamird/ruff/commit/d209d07e46213ecfe71d5c8293cb8b16705518ee",
+      "title": "Review the saved-range truthiness fix for ty",
+      "summary": "Keep the truth value of a range that short-circuits a boolean expression.",
+      "body": "In `saved = mask and payload`, the result can be the range only if the range was empty. A subsequent `if saved` can therefore exclude the range. The patch records that fact when the boolean expression returns the range, including a range arm in a union. The open-int control still reports the error because an int subclass can change its truthiness. The existing #30761 proposal concerns string fallback inference and applies cleanly with this commit."
+    }
   },
   {
     "id": "related-upstream-27106",
@@ -2666,7 +2733,7 @@ export const upstream = [
     "number": 27106,
     "state": "Related upstream work",
     "author": "carljm",
-    "summary": "Draft global guard-removal proposal. Full qualification found lost predicate and exception information. A separate method-binding fix for the original string-splitting bug now passes all 532 default Markdown cases with guards retained; current Dulwich and SymPy diagnostics are unchanged."
+    "summary": "Draft global guard-removal proposal. Full qualification found lost predicate and exception information. The first #30761 revision tried method binding for the string-splitting case; the current revision addresses it at boolean fallback inference and retains the guards."
   },
   {
     "id": "call-completion-key-lifetime",
@@ -5051,7 +5118,7 @@ const reviewedTyWork = [
         "url": "https://app.buildbuddy.io/invocation/a35b07c9-e754-4b32-a922-9afd35d10364"
       }
     ],
-    "nextAction": "Reject global guard removal: full upstream Markdown has 24 new failing fixtures and current project checks add diagnostics. Fix the original string-splitting bug without discarding internal guards. Saved runtime type tests and tagged-union mechanisms still need separate reconciliation."
+    "nextAction": "Reject global guard removal: full upstream Markdown has 24 new failing fixtures and current project checks add diagnostics. Ruff #30761 separately handles the string-splitting case. Saved runtime type tests and tagged-union mechanisms still need separate reconciliation."
   },
   {
     "id": "ty-contextual-empty",
