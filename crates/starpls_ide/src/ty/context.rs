@@ -1046,7 +1046,7 @@ pub(crate) fn evaluated_buck2_rule_diagnostics(
             AnyNodeRef::StmtFunctionDef(function) => Some(function),
             _ => None,
         })?;
-    if end > node.body.first()?.start() {
+    if range.end() > node.body.first()?.start() {
         return None;
     }
 
