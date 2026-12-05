@@ -2335,6 +2335,26 @@ def macro(name: str, launcher, expose: bool = ..., **kwargs: Unpack[Options]) ->
         assert_eq!(*target_file_id, types.source);
         assert_eq!(&types_text[*target_selection_range], "Entry");
 
+        for (token, visible) in [("_Entry", true), ("return values", false)] {
+            let completions = analysis
+                .snapshot()
+                .completions(
+                    FilePosition {
+                        file_id: source,
+                        pos: (source_text.find(token).unwrap() as u32 + token.len() as u32 - 1)
+                            .into(),
+                    },
+                    None,
+                )
+                .unwrap()
+                .expect(token);
+            assert_eq!(
+                completions.iter().any(|item| item.label == "_Entry"),
+                visible,
+                "{token}",
+            );
+        }
+
         analysis.update_file(source, source_text.replace("append('ok')", "append(42)"));
         let diagnostics = analysis.snapshot().diagnostics(source).unwrap();
         assert!(

@@ -10,6 +10,7 @@ use ty_python_core::definition::Definition;
 use ty_python_core::definition::ProvidedStatement;
 use ty_python_core::program::Program;
 use ty_python_core::program::ProgramSettings;
+use ty_python_core::scope::FileScopeId;
 use ty_python_core::ProgramFile;
 use ty_python_semantic::dependency::DependencyMetadata;
 use ty_python_semantic::lint::LintRegistry;
@@ -311,6 +312,18 @@ impl Database {
         use starpls_hir::Db;
 
         if matches!(usage, BuiltinUsage::Annotation) || file.is_type_interface(self) {
+            let is_type = |ty| {
+                matches!(
+                    ty,
+                    Some(
+                        Type::ClassLiteral(_)
+                            | Type::GenericAlias(_)
+                            | Type::KnownInstance(KnownInstanceType::TypeAliasType(_))
+                            | Type::Dynamic(_)
+                            | Type::SpecialForm(_)
+                    )
+                )
+            };
             let definitions = self.get_builtin_defs(&file.dialect);
             let candidates = definitions
                 .builtins(self)
@@ -346,21 +359,26 @@ impl Database {
                 )
                 .chain(native::TYPING_ANNOTATIONS.iter().copied())
                 .chain(native::COMMON_RULE_ATTRS.iter().map(|(name, _)| *name));
-            return candidates
-                .filter(|name| {
-                    matches!(
-                        self.annotation_builtin(file, name),
-                        Some(
-                            Type::ClassLiteral(_)
-                                | Type::GenericAlias(_)
-                                | Type::KnownInstance(KnownInstanceType::TypeAliasType(_))
-                                | Type::Dynamic(_)
-                                | Type::SpecialForm(_)
-                        )
-                    )
-                })
+            let mut names: std::collections::BTreeMap<_, _> = candidates
+                .filter(|name| is_type(self.annotation_builtin(file, name)))
                 .map(|name| (name.to_owned(), false))
                 .collect();
+            if matches!(usage, BuiltinUsage::Annotation) {
+                if let Some((_, companion)) = interface::pair_for_source(self, file) {
+                    let model = ty_python_semantic::SemanticModel::new(
+                        self,
+                        self.starlark_program_file(companion),
+                    );
+                    for binding in model.lexical_completions(FileScopeId::global()) {
+                        if is_type(binding.ty) {
+                            names.insert(binding.name.to_string(), false);
+                        } else {
+                            names.remove(binding.name.as_str());
+                        }
+                    }
+                }
+            }
+            return names;
         }
 
         let mut names: std::collections::BTreeMap<_, _> = starpls_bazel::BUILTINS_VALUES_DENY_LIST

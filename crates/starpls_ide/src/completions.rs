@@ -12,6 +12,7 @@ use ruff_python_ast::ModModule;
 use ruff_text_size::Ranged;
 use rustc_hash::FxHashMap;
 use starpls_common::parsed_module;
+use starpls_common::syntax_info;
 use starpls_common::Db as _;
 use starpls_common::File;
 use starpls_common::LoadItemCandidateKind;
@@ -37,6 +38,7 @@ use ty_python_semantic::ObjectMembers;
 use ty_python_semantic::SemanticModel;
 
 use crate::selection::Selection;
+use crate::util::navigation_token;
 use crate::util::pick_source_token;
 use crate::util::CursorToken;
 use crate::Database;
@@ -575,6 +577,36 @@ impl<'a> CompletionContext<'a> {
         }
         if matches!(trigger_character.as_deref(), Some("/" | ":" | "@")) {
             return None;
+        }
+        let comments = syntax_info(db, file);
+        if !comments.is_empty()
+            && navigation_token(&source, parsed.tokens(), offset).is_some_and(|token| {
+                crate::selection::type_comment_at_cursor(comments, offset, token, &source).is_some()
+            })
+        {
+            let owner = Source::new(db).type_comment_owner(file, offset)?;
+            let model = SemanticModel::new(db, program_file);
+            let (annotation, model) = model.enter_provided_annotation(owner)?;
+            let token = navigation_token(&source, annotation.tokens(), offset)?;
+            let node = covering_node(annotation.expr().into(), token.range());
+            let analysis = match crate::selection::classify(&node, token.range())? {
+                Selection::Reference(name) => {
+                    let scope = model.scope(name.into())?;
+                    CompletionAnalysis::NameRef(NameRefContext {
+                        names: lexical_names(db, file, &model, scope, BuiltinUsage::Annotation),
+                        params: Vec::new(),
+                        is_lone_expr: false,
+                        is_in_def: false,
+                        is_in_for: false,
+                        is_annotation: true,
+                    })
+                }
+                Selection::Attribute(attribute) => CompletionAnalysis::Name(NameContext::Dot {
+                    receiver_ty: attribute.value.inferred_type(&model)?,
+                }),
+                _ => return None,
+            };
+            return Some(Self { analysis });
         }
         let cursor = CompletionCursor::new(&parsed, &source, offset)?;
         if cursor.is_in_string()
