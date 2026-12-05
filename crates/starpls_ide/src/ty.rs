@@ -619,7 +619,10 @@ impl ty_python_semantic::Db for Database {
         value_type: Type<'db>,
         _definition: Option<Definition<'db>>,
     ) -> Option<Type<'db>> {
-        self.starlark_file(file)?;
+        let source = self.starlark_file(file)?;
+        if source.dialect == Dialect::Buck2 && matches!(value_type, Type::TypeForm(_)) {
+            return value_type.try_project_type_form(self, &ProgramEnvironment::from_file(file));
+        }
         factory::common_rule_attrs(self, file, value_type)
             .or_else(|| context::target_type_reference(self, file, value_type))
             .or_else(|| providers::constructor_instance(self, value_type, file))
