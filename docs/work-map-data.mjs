@@ -3381,7 +3381,7 @@ export const bazelFeedback = [
     "summary": "BUILD-loaded files can use Ctx. On Bazel 10.0.0rc4, the same annotation fails through use_extension. The requested context and metadata names are still missing.",
     "state": "open",
     "updatedAt": "2026-11-04T21:26:56Z",
-    "nextAction": "Review the qualified module-load fix, then track the missing annotation names separately.",
+    "nextAction": "Review the two-commit series that fixes MODULE loading and adds the five requested annotation types.",
     "retest": {
       "label": "Official RC4 and 11 prerelease annotation controls",
       "summary": "Official Bazel 10.0.0rc4 and 11.0.0-pre.20261117.1 accept Ctx. Both lack module_ctx, repository_ctx, extension_metadata, repo_metadata and ModuleExtension.",
@@ -5418,26 +5418,28 @@ const reviewedTyWork = [
 const standaloneProposals = [
   {
     "id": "bazel-module-load-types",
-    "title": "Resolve annotations in MODULE-loaded .bzl files",
+    "title": "Type-check module extensions and repository rules",
     "repo": "bazelbuild/bazel",
     "group": "bazel",
     "state": "Qualified, awaiting review",
     "summary": "The same Ctx annotation passes when a .bzl file is loaded by BUILD and fails when it is loaded by use_extension.",
     "sources": [],
-    "nextAction": "Review the patch for MODULE-loaded files.",
+    "nextAction": "Review the two commits for upstream submission.",
     "evidence": [
+      { "label": "Both commits", "url": "https://github.com/tamird/bazel/compare/c02f8f798ff65c7e37c64296a83109715eeb004f...194cc79b5a0f2d00ef29a5c8bc1f98b538168e1b" },
       { "label": "Official Bazel 10.0.0rc4 reproduction and controls", "url": "https://app.buildbuddy.io/invocation/e517d7b4-514e-4f67-90cc-b09a3db2ed57" },
-      { "label": "BzlLoadFunctionTest on the proposed patch", "url": "https://app.buildbuddy.io/invocation/d8e09fa1-d524-446d-a204-721f36de8f4b" }
+      { "label": "BzlLoadFunctionTest on the loader fix", "url": "https://app.buildbuddy.io/invocation/d8e09fa1-d524-446d-a204-721f36de8f4b" },
+      { "label": "Existing download integration test with all five types", "url": "https://app.buildbuddy.io/invocation/49ee6315-054e-45c1-8423-fa9cb437f653" }
     ],
     "contributorReview": {
       "kind": "proposal",
       "status": "pending",
-      "head": "50355c1c68fa9e5df9ec6526d0ea4197751d95d8",
+      "head": "194cc79b5a0f2d00ef29a5c8bc1f98b538168e1b",
       "baseHead": "c02f8f798ff65c7e37c64296a83109715eeb004f",
-      "url": "https://github.com/tamird/bazel/commit/50355c1c68fa9e5df9ec6526d0ea4197751d95d8",
-      "title": "Submit the Bazel MODULE-load fix?",
-      "summary": "Make registered annotation types available when checking .bzl files loaded by MODULE.",
-      "body": "The MODULE loader now selects its environment with the same extra type constructors that compilation already sees. The loader test passes with builtins injection enabled and disabled. The missing names in Bazel #32020 are separate."
+      "url": "https://github.com/tamird/bazel/commit/194cc79b5a0f2d00ef29a5c8bc1f98b538168e1b",
+      "title": "Submit the Bazel module and repository typing series?",
+      "summary": "Fix annotation lookup for MODULE-loaded .bzl files and expose the five types requested in Bazel #32020.",
+      "body": "[First commit](https://github.com/tamird/bazel/commit/50355c1c68fa9e5df9ec6526d0ea4197751d95d8): use the registered annotation types in the MODULE loader. [Second commit](https://github.com/tamird/bazel/commit/194cc79b5a0f2d00ef29a5c8bc1f98b538168e1b): expose module_ctx, repository_ctx, extension_metadata, repo_metadata and ModuleExtension. The loader test passes with and without builtins injection, and the existing download integration test passes with all five annotations enabled."
     }
   },
   {
