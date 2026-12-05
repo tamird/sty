@@ -953,12 +953,9 @@ fn buck2_wrapper_diagnostics<'db>(
     }
     let wrapper = call.func.inferred_type(model)?.as_function_literal()?;
     let definition = wrapper.definition(db);
-    super::load::loaded_function_at_call(
-        db,
-        ty_python_core::global_scope(db, model.program_file()),
-        &call.func,
-        definition,
-    )?;
+    let index = ty_python_core::semantic_index(db, model.program_file());
+    let scope = index.try_expression_scope_id(&ruff_python_ast::ExprRef::Call(call))?;
+    super::load::loaded_function_at_call(db, index.scope_id(scope), &call.func, definition)?;
     let DefinitionKind::Function(node) = definition.kind(db) else {
         return None;
     };
@@ -982,7 +979,10 @@ fn buck2_wrapper_diagnostics<'db>(
         .map(|argument| argument.inferred_type(model))
         .collect::<Option<Vec<_>>>()?;
     let view = ty_python_semantic::types::infer_fixed_function_body(db, wrapper, &inputs).ok()?;
-    if !view.is_reachable(registration.range()) {
+    let callee = view
+        .expression_type(&registration.func)?
+        .as_function_literal()?;
+    if callee.definition(db) != declaration || !view.is_reachable(registration.range()) {
         return None;
     }
     view.call_input_types(registration).ok()?;
