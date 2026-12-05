@@ -3848,7 +3848,9 @@ aliased(name="ok", fixed="yes")
         assert!(
             !factory_diagnostics.iter().any(|diagnostic| {
                 diagnostic.id().as_str() == "invalid-argument-type"
-                    && diagnostic.range().is_some_and(|range| &factory[range] == "cb")
+                    && diagnostic
+                        .range()
+                        .is_some_and(|range| &factory[range] == "cb")
             }),
             "{factory_diagnostics:?}"
         );
