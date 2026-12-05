@@ -3512,11 +3512,16 @@ export const additionalProjects = [
     "title": "Construct java_common with explicit fields",
     "head": "ddd484a4dc5e46879bca1df691f6648fa274d63d",
     "draft": false,
-    "summary": "Expose unconditional struct fields directly while preserving conditional-field values and evaluation order.",
-    "checks": "PR reports a downstream sty check resolves provider key/callable signatures; provider-level current check receipts are not collected here.",
-    "followup": "sty loses field types across the unannotated java_common factory. This is a support refactor, not a claim that all rules_java sources are type checked.",
-    "nextAction": "Recheck factory inference before retaining the source refactor workaround.",
-    "dependencies": []
+    "summary": "rules_java imported the approved patch as f39d03d8 and closed #388. The landed diff matches the submitted changes.",
+    "checks": "Verified the changed lines against the Copybara commit and confirmed the explicit fields are present on master.",
+    "followup": "The upstream fix exposes the provider key and callable fields of java_common.",
+    "dependencies": [],
+    "evidence": [
+      {
+        "label": "Landed Copybara commit",
+        "url": "https://github.com/bazelbuild/rules_java/commit/f39d03d8e5c934755393194cfd3ffc27a1aadcea"
+      }
+    ]
   }
 ];
 
@@ -4068,9 +4073,9 @@ const reviewedTyWork = [
     "id": "host-buck2-rule-context",
     "title": "Buck2 rule callback types",
     "state": "Qualified locally",
-    "summary": "Sty checks direct Buck2 rule callbacks against their attribute schemas. A closed schema flags a misspelled field and retains Buck2’s implicit name attribute. A staged same-module prototype checks a shared public callback with each direct registration’s schema without specializing its declared signature.",
+    "summary": "Sty prototypes recover a closed attribute map from frozen Buck2 records and check loaded callbacks against the attributes that reach native rule(). A wrapper that removes a field triggers a diagnostic at the registration and identifies the field access in the callback.",
     "sources": [],
-    "nextAction": "Carry the concrete callback and attribute map through the prelude_rule record and make_rules into native rule(). Verify that the bundled alias’s licenses, labels, and contacts helpers retain their fixed keys through their call results. Account for clone_rule’s extra attributes and callback overrides before treating the schema as complete.",
+    "nextAction": "Check the bundled prelude’s make_rules and make_rule together. Carry the frozen record fields through the wrapper, including its empty default, dictionary copy and overrides. Verify the original alias and a misspelled field against native Buck2.",
     "evidence": [
       {
         "label": "Earlier Sty misses the mismatch that Buck2 rejects",
@@ -4103,6 +4108,22 @@ const reviewedTyWork = [
       {
         "label": "Sty prototype: shared callback with valid and invalid direct registrations",
         "url": "https://app.buildbuddy.io/invocation/5aa8a6e4-e699-4fc4-a338-89b920423dc9"
+      },
+      {
+        "label": "Loaded struct helpers preserve dictionary keys",
+        "url": "https://app.buildbuddy.io/invocation/62e09118-18dd-4039-a7a8-10ff3f756157"
+      },
+      {
+        "label": "Frozen record keys recovered and stale keys discarded after mutation",
+        "url": "https://app.buildbuddy.io/invocation/cd7f5b5c-0389-4eb3-bc8e-9743ed86ba7a"
+      },
+      {
+        "label": "Loaded callback checked after a wrapper mutates the registration attributes",
+        "url": "https://app.buildbuddy.io/invocation/4756419f-2174-49d6-bed7-701d74fd395c"
+      },
+      {
+        "label": "Wrapper arguments and defaults survive a finite tuple loop",
+        "url": "https://app.buildbuddy.io/invocation/5548ea38-f3a2-42e5-aa18-2fb5fea0381f"
       }
     ]
   },

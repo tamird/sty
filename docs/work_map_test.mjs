@@ -252,8 +252,9 @@ for (const item of [...projects, ...additionalProjects]) {
       assert.ok(tracker.attentionReasons(node, 'tamird').some(reason => reason.owner === 'user'));
     }
   }
-  if (item.contributorReview?.status === 'pending') {
-    assert.equal(node.followup, undefined, 'A pending contributor decision has no duplicate agent task');
+  if (item.contributorReview?.status === 'pending' || !item.nextAction) {
+    assert.equal(node.followup, undefined);
+    assert.ok(!tracker.attentionReasons(node, 'tamird').some(reason => reason.id === 'agent-recorded-followup'));
   } else {
     assert.equal(node.followup.sourceHead, item.head);
     assert.equal(node.followup.nextAction, item.nextAction);
