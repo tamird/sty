@@ -1245,14 +1245,12 @@ impl DefaultFileLoader {
 }
 
 impl FileLoader for DefaultFileLoader {
-    fn external_build_prelude(&self, db: &dyn Db, file: File) -> anyhow::Result<Option<File>> {
-        let Some(repository) = self
-            .repository_for_path(file.path(db))?
-            .filter(|repository| !repository.name.is_empty())
-        else {
+    fn build_prelude(&self, db: &dyn Db, file: File) -> anyhow::Result<Option<File>> {
+        let Some(repository) = self.repository_for_path(file.path(db))? else {
             return Ok(None);
         };
         let path = repository.root.join(BAZEL_PRELUDE_PATH);
+        let is_external = !repository.name.is_empty();
         // Probing for an optional prelude must not fetch an external repository.
         self.record_repository(&path, Some(repository))?;
         File::from_path(
@@ -1261,7 +1259,7 @@ impl FileLoader for DefaultFileLoader {
             Dialect::Bazel,
             Some(FileInfo::Bazel {
                 api_context: starpls_bazel::APIContext::Prelude,
-                is_external: true,
+                is_external,
                 bundled_cc_common: false,
             }),
         )

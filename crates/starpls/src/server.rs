@@ -8,7 +8,6 @@ use std::time::Duration;
 
 use log::debug;
 use log::error;
-use log::info;
 use lsp_server::Connection;
 use lsp_server::ReqQueue;
 use lsp_types::notification::Notification;
@@ -18,9 +17,7 @@ use starpls_bazel::build_language::decode_rules;
 use starpls_bazel::client::BazelCLI;
 use starpls_bazel::client::BazelClient;
 use starpls_bazel::decode_builtins;
-use starpls_bazel::APIContext;
 use starpls_bazel::Builtins;
-use starpls_common::Dialect;
 use starpls_common::File;
 use starpls_common::FileInfo;
 use starpls_ide::Analysis;
@@ -187,19 +184,6 @@ impl Server {
             },
         )?;
         analysis.set_builtin_defs(load_bazel_builtins(None), Default::default())?;
-        let prelude = workspace.join(crate::document::BAZEL_PRELUDE_PATH);
-        if let Ok(file) = analysis.file(
-            &prelude,
-            Dialect::Bazel,
-            Some(FileInfo::Bazel {
-                api_context: APIContext::Prelude,
-                is_external: false,
-                bundled_cc_common: false,
-            }),
-        ) {
-            info!("found prelude file at {:?}", prelude);
-            analysis.set_bazel_prelude_file(file);
-        }
         let analysis_debounce_interval = config.args.analysis_debounce_interval;
         let mut server = Server {
             config: Arc::new(config),
@@ -294,8 +278,7 @@ impl Server {
             is_external: !path.starts_with(&self.workspace),
             bundled_cc_common: false,
         });
-        let file = self
-            .analysis
+        self.analysis
             .open_document(path, dialect, info, contents, version)?;
         if self.analysis.invalidate_bazel_builtin_extension()? {
             self.configuration.edited_builtin_extension = Some(path.to_path_buf());
@@ -304,9 +287,6 @@ impl Server {
                 "Bazel builtin declarations changed. Save or close the file to reload them.",
             );
             self.refresh_editor_semantics();
-        }
-        if api_context == Some(APIContext::Prelude) && file.is_external() == Some(false) {
-            self.analysis.set_bazel_prelude_file(file);
         }
         self.invalidate_diagnostics();
         Ok(())
