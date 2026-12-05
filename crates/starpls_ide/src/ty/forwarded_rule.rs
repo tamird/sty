@@ -190,6 +190,27 @@ pub(super) struct ForwardedRule<'db> {
     requires_load: bool,
 }
 
+pub(super) fn forwards_registration_callback<'db>(
+    db: &'db Database,
+    call: &CheckedCall<'_, 'db>,
+    native: Definition<'db>,
+) -> Option<()> {
+    let file = call.file();
+    let model = SemanticModel::new(db, file);
+    let scope = model.scope(call.call().into())?.to_scope_id(db, file);
+    let function = scope.node(db).as_function()?;
+    let parsed = ruff_db::parsed::parsed_module(db, file.python_file(db)).load(db);
+    let function = function.node(&parsed);
+    let Stmt::Return(returned) = function.body.last()? else {
+        return None;
+    };
+    if returned.value.as_deref()?.as_call_expr()?.range() != call.call().range() {
+        return None;
+    }
+    let summary = definition(db, function.definition(&model)).as_ref()?;
+    (summary.native == native && summary.implementation.is_some()).then_some(())
+}
+
 #[salsa::tracked(returns(ref), cycle_result=|_, _, _| None)]
 pub(super) fn definition<'db>(
     db: &'db dyn Db,

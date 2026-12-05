@@ -294,6 +294,10 @@ pub(super) fn call_diagnostics<'db>(
     if ty.is_assignable_to(db, &environment, invocation) {
         return Vec::new();
     }
+    // The wrapper's callers supply both the callback and its attribute schema.
+    if super::forwarded_rule::forwards_registration_callback(db, call, declaration).is_some() {
+        return Vec::new();
+    }
     vec![callback_diagnostic(
         db,
         &environment,
@@ -3795,7 +3799,7 @@ def nested():
 
     #[test]
     fn rule_factory_merges_attributes_into_a_fresh_caller_mapping() {
-        let factory = r#"def make(cb, attrs={}):
+        let factory = r#"def make(cb: Callable[[ctx[Never, Never]], object], attrs={}):
     attrs = dict(attrs)
     options = {}
     if cb:
@@ -3836,10 +3840,15 @@ aliased(name="ok", fixed="yes")
 "#;
         let (mut analysis, loader) = Analysis::new_for_test();
         let mut fixture = starpls_hir::Fixture::new(&mut analysis.db);
-        fixture.add_file(&mut analysis.db, "factory.bzl", factory);
+        let factory_file = fixture.add_file(&mut analysis.db, "factory.bzl", factory);
         let file = fixture.add_file(&mut analysis.db, "defs.bzl", source);
         loader.add_files_from_fixture(&fixture);
         enable_context(&mut analysis);
+        assert!(analysis
+            .snapshot()
+            .diagnostics(factory_file)
+            .unwrap()
+            .is_empty());
         let diagnostics = analysis.snapshot().diagnostics(file).unwrap();
         let mut sites = diagnostics
             .iter()
