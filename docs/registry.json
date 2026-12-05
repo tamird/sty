@@ -496,7 +496,7 @@
       "status": "draft",
       "url": "https://github.com/bazelbuild/bazel-skylib/pull/641",
       "head": "72653c47516d08d74c05df23288b0d478b7e55d5",
-      "summary": "Helper, collection, partial, provider and rule contracts.\n\nRecorded checks: The d70d12b action check passed both automatic tracked-bzl inventories with complete coverage. Root checked 88 files with 36 dependencies and reported two warnings. Gazelle checked five files with 25 dependencies and reported no diagnostics.\n\nThe review commit changes only the action pin to Sty d70d12b. The public draft is still at 72653c47.",
+      "summary": "Helper, collection, partial, provider and rule contracts.\n\nRecorded checks: The hosted root and Gazelle scopes both passed with Sty 783eb48.\n\nThe candidate changes only the Sty action pin. The public draft is still at 72653c47.",
       "evidence": [
         {
           "label": "Skylib #643",
@@ -516,7 +516,7 @@
         },
         {
           "label": "Current workflow pin amendment",
-          "url": "https://github.com/tamird/bazel-skylib/commit/e63a7101ce142a34f977c37e80d069a8c1614693"
+          "url": "https://github.com/tamird/bazel-skylib/commit/09efd31e234a7de2cd1a94b1cc6c5510f295282d"
         },
         {
           "label": "Root and Gazelle action checks on Sty d70d12b",
@@ -550,12 +550,12 @@
       "contributorReview": {
         "kind": "amendment",
         "status": "pending",
-        "head": "e63a7101ce142a34f977c37e80d069a8c1614693",
+        "head": "09efd31e234a7de2cd1a94b1cc6c5510f295282d",
         "baseHead": "72653c47516d08d74c05df23288b0d478b7e55d5",
-        "url": "https://github.com/tamird/bazel-skylib/commit/e63a7101ce142a34f977c37e80d069a8c1614693",
+        "url": "https://github.com/tamird/bazel-skylib/commit/09efd31e234a7de2cd1a94b1cc6c5510f295282d",
         "title": "Update #641 to the current published checker",
-        "summary": "Update the workflow to Sty d70d12b. The automatic root and Gazelle checks both passed with complete coverage.",
-        "body": "Approve updating [Skylib #641](https://github.com/bazelbuild/bazel-skylib/pull/641) to [e63a710](https://github.com/tamird/bazel-skylib/commit/e63a7101ce142a34f977c37e80d069a8c1614693)? It changes the Sty action pin from `bb64d86f` to current Sty `d70d12b` in `.github/workflows/sty.yaml`.\n\nBoth workflow scopes passed on the current draft source at `72653c47`. The root checked 88 files with 36 dependencies and reported two warnings. Gazelle checked five files with 25 dependencies and reported no diagnostics. [BuildBuddy workflow checks](https://app.buildbuddy.io/invocation/28834dc4-1436-4441-9a40-dc74177bc965)\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 0d67032913356f4e43f700a5e04b1efa20af96ae..72653c47516d08d74c05df23288b0d478b7e55d5 0d67032913356f4e43f700a5e04b1efa20af96ae..e63a7101ce142a34f977c37e80d069a8c1614693\n```\n\n```diff\n1:  72653c4 = 1:  72653c4 Update the Sty checker to bb64d86f\n-:  ------- > 2:  e63a710 Update the Sty workflow pin\n```\n\n```diff\ncommit e63a7101ce142a34f977c37e80d069a8c1614693\nAuthor:     Tamir Duberstein <tamird@gmail.com>\nAuthorDate: Fri Dec 4 20:44:38 2026 -0500\nCommit:     Tamir Duberstein <tamird@gmail.com>\nCommitDate: Fri Dec 4 20:44:38 2026 -0500\n\n    Update the Sty workflow pin\n\ndiff --git a/.github/workflows/sty.yaml b/.github/workflows/sty.yaml\nindex 1bba80d..01d11be 100644\n--- a/.github/workflows/sty.yaml\n+++ b/.github/workflows/sty.yaml\n@@ -28,7 +28,7 @@ jobs:\n         with:\n           persist-credentials: false\n       # https://github.com/tamird/sty/blob/ed623d51f9aa44b5f3c9d0b165aa3369e6037d56/docs/github-actions.md\n-      - uses: tamird/sty@bb64d86f857c970d18b73b8255a40106fbf813ce\n+      - uses: tamird/sty@d70d12bb37fb660f2705859b39fd9cad1bcad60e\n         with:\n           working-directory: ${{ matrix.workspace }}\n           bazel-version: '8.8.1'\n```\n"
+        "summary": "Update the workflow to Sty 783eb48. The hosted root and Gazelle checks both passed.",
+        "body": "Approve updating [Skylib #641](https://github.com/bazelbuild/bazel-skylib/pull/641) to [09efd31](https://github.com/tamird/bazel-skylib/commit/09efd31e234a7de2cd1a94b1cc6c5510f295282d) and keeping it as a draft?\n\nThe only source change is the checker pin in .github/workflows/sty.yaml. [The hosted root and Gazelle scopes both passed](https://github.com/tamird/bazel-skylib/actions/runs/47545961405).\n\nRange-diff from the previous candidate\n\n```diff\n1:  e63a710 ! 1:  09efd31 Update the Sty workflow pin\n    @@ Metadata\n     Author: Tamir Duberstein <tamird@gmail.com>\n     \n      ## Commit message ##\n    -    Update the Sty workflow pin\n    +    Update the Sty checker to 783eb48\n     \n      ## .github/workflows/sty.yaml ##\n     @@ .github/workflows/sty.yaml: jobs:\n    @@ .github/workflows/sty.yaml: jobs:\n                persist-credentials: false\n            # https://github.com/tamird/sty/blob/ed623d51f9aa44b5f3c9d0b165aa3369e6037d56/docs/github-actions.md\n     -      - uses: tamird/sty@bb64d86f857c970d18b73b8255a40106fbf813ce\n    -+      - uses: tamird/sty@d70d12bb37fb660f2705859b39fd9cad1bcad60e\n    ++      - uses: tamird/sty@783eb48526e511d3ebb39141c48593986cee5a84\n              with:\n                working-directory: ${{ matrix.workspace }}\n                bazel-version: '8.8.1'\n```"
       },
       "refinement": {
         "before": {
@@ -564,7 +564,7 @@
         },
         "after": {
           "base": "0d67032913356f4e43f700a5e04b1efa20af96ae",
-          "head": "e63a7101ce142a34f977c37e80d069a8c1614693"
+          "head": "09efd31e234a7de2cd1a94b1cc6c5510f295282d"
         }
       }
     },
@@ -714,6 +714,18 @@
         {
           "label": "rules_cc #940",
           "url": "https://github.com/bazelbuild/rules_cc/pull/940"
+        },
+        {
+          "label": "Released-root artifact with the exact Skylib callback diagnostic",
+          "url": "https://github.com/tamird/hermetic-llvm/actions/runs/47546148903/artifacts/15944162042"
+        },
+        {
+          "label": "CLI and IDE suites pass on the forwarded-callback fix",
+          "url": "https://app.buildbuddy.io/invocation/d2877fbb-21ba-441c-9050-7e903292b45d"
+        },
+        {
+          "label": "Released-root workflow on the callback fix",
+          "url": "https://github.com/tamird/hermetic-llvm/actions/runs/47550825929"
         },
         {
           "label": "Replayed Sty series passes the three affected test targets",
@@ -947,7 +959,7 @@
       "followup": {
         "owner": "Agent",
         "sourceHead": "a81a02d0b3dd5b1d7c28c1ba66cb6760104ece0a",
-        "nextAction": "After the Sty promotion is approved, refresh the LLVM pin and qualify all workflow scopes on the unchanged staged source."
+        "nextAction": "Verify the released root on the callback fix before refreshing the Sty promotion decision."
       }
     },
     {
