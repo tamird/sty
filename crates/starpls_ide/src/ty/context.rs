@@ -956,7 +956,7 @@ fn buck2_registered_body_diagnostics<'db>(
     let context =
         buck2_registration_context(db, model, call, &signature, declaration.program_file(db))?;
     let diagnostics =
-        ty_python_semantic::types::check_fixed_function_body(db, function, context).ok()?;
+        ty_python_semantic::types::check_fixed_function_body(db, function, &[context]).ok()?;
     Some(
         diagnostics
             .into_iter()

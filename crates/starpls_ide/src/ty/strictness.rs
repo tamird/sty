@@ -27,7 +27,7 @@ use ty_python_semantic::types::ide_support::CallInputError;
 use ty_python_semantic::types::ide_support::UnreachableRange;
 use ty_python_semantic::types::CallableTypeKind;
 use ty_python_semantic::types::OverloadBodyAnalysis;
-use ty_python_semantic::types::OverloadBodyView;
+use ty_python_semantic::types::FunctionBodyView;
 use ty_python_semantic::types::Type;
 use ty_python_semantic::Db as _;
 use ty_python_semantic::HasType;
@@ -92,7 +92,7 @@ struct Checks<'a, 'db> {
     non_static: bool,
     unreachable: &'a [UnreachableRange],
     overload_bodies: &'a [OverloadBodyAnalysis<'db>],
-    domain: Option<OverloadBodyView<'db>>,
+    domain: Option<FunctionBodyView<'db>>,
     diagnostics: Vec<Diagnostic>,
 }
 
