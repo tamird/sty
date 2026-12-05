@@ -919,6 +919,49 @@ export const goals = [
 
 export const upstream = [
 {
+  "id": "annotation-namespace",
+  "ref": "review/annotation-namespace",
+  "title": "[ty] Resolve file-specific annotation names",
+  "state": "Awaiting Tamir review",
+  "source": "7a4549ed0c437e9986498eef00f8c06a944f7475",
+  "summary": "Add an optional per-file type namespace. Inference and editor navigation use the same export and reachability rules.",
+  "qualifiedBase": "a99c87125c84166b5abdefc3929bc0fd62f7f95b",
+  "qualifiedHead": "7a4549ed0c437e9986498eef00f8c06a944f7475",
+  "qualifiedCommitCount": 1,
+  "qualifiedURL": "https://github.com/tamird/ruff/commit/7a4549ed0c437e9986498eef00f8c06a944f7475",
+  "qualification": {
+    "summary": "Full upstream semantic and IDE units, strict Clippy and rustfmt passed. Same-runner Python diagnostics matched. Wall time changed +0.34% on Ruff’s vendored workload and −1.63% on the builtin-heavy fixture.",
+    "evidence": [
+      {
+        "label": "Full semantic and IDE units",
+        "url": "https://app.buildbuddy.io/invocation/08ea4c55-8c42-4bde-86cf-24c8147fdd3c"
+      },
+      {
+        "label": "Strict Clippy and rustfmt",
+        "url": "https://app.buildbuddy.io/invocation/66a42fe1-03f1-43d5-a156-3fe47584bd86"
+      },
+      {
+        "label": "Exact same-runner Python benchmark",
+        "url": "https://app.buildbuddy.io/invocation/f0981a8e-c8b5-42d6-a855-02c64b2d59db"
+      },
+      {
+        "label": "Sty companion-stub adapter proof",
+        "url": "https://app.buildbuddy.io/invocation/e8cd9249-15f3-4ae5-9f39-4ed1ca6923df"
+      }
+    ]
+  },
+  "contributorReview": {
+    "kind": "proposal",
+    "status": "pending",
+    "head": "7a4549ed0c437e9986498eef00f8c06a944f7475",
+    "baseHead": "a99c87125c84166b5abdefc3929bc0fd62f7f95b",
+    "url": "https://github.com/tamird/ruff/commit/7a4549ed0c437e9986498eef00f8c06a944f7475",
+    "title": "Review file-specific annotation names for ty",
+    "summary": "Review the exact source for upstream submission. Astral asks contributors to write the upstream PR in their own words.",
+    "body": "[Review the commit](https://github.com/tamird/ruff/commit/7a4549ed0c437e9986498eef00f8c06a944f7475) · [Open the GitHub PR form](https://github.com/astral-sh/ruff/compare/main...tamird:review/annotation-namespace?expand=1&title=%5Bty%5D%20Resolve%20file-specific%20annotation%20names)\n\nAn implementation can get its type names from a separate declaration file. An explicit import would also introduce a runtime binding, and project-wide builtins would expose the name in other files. The opt-in database hook lets a host supply a namespace for type expressions in one file. Ordinary lexical bindings take precedence. Inference and navigation share the lookup, including quoted annotations, aliases, and re-exports selected by version guards.\n\nThe [upstream tests](https://app.buildbuddy.io/invocation/08ea4c55-8c42-4bde-86cf-24c8147fdd3c) and [style checks](https://app.buildbuddy.io/invocation/66a42fe1-03f1-43d5-a156-3fe47584bd86) passed. The [exact benchmark](https://app.buildbuddy.io/invocation/f0981a8e-c8b5-42d6-a855-02c64b2d59db) measured +0.34% median paired wall time on Ruff’s vendored workload (95% interval −0.31% to +0.72%) and −1.63% on the builtin-heavy fixture. The separate [Sty adapter proof](https://app.buildbuddy.io/invocation/e8cd9249-15f3-4ae5-9f39-4ed1ca6923df) used the pinned fork and exercised the companion-stub editor workflow.\n\nAstral’s [contribution policy](https://github.com/astral-sh/.github/blob/main/AI_POLICY.md) asks you to describe the change in your own words. The form pre-fills the title."
+  }
+},
+{
   "id": "shared-overload-argument-context",
   "ref": "prep/shared-overload-argument-context",
   "title": "[ty] Use the shared overload context when checking an argument",
@@ -4108,7 +4151,7 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Find the smallest builtin-lookup seam shared by inference and editor queries. Preserve lexical precedence and trace annotation-only names through a real host caller before proposing the interface.",
+    "nextAction": "Review the qualified file-specific annotation namespace. Evaluate the remaining runtime builtin overrides through their concrete callers.",
     "evidence": [
       {
         "label": "Upstream PlaceLoadResolver refactor #29791",
@@ -4121,6 +4164,14 @@ const reviewedTyWork = [
       {
         "label": "Pinned ty resolves supplied builtins at builtin fallback",
         "url": "https://github.com/tamird/ruff/blob/9ab4b289940b0aedc64711cfbbc68b897d13e4e3/crates/ty_python_semantic/src/place.rs#L730"
+      },
+      {
+        "label": "Qualified file-specific annotation namespace",
+        "url": "https://github.com/tamird/ruff/commit/7a4549ed0c437e9986498eef00f8c06a944f7475"
+      },
+      {
+        "label": "Sty companion annotation completion on its review branch",
+        "url": "https://github.com/tamird/sty/commit/6f71531b11980d2de8e415ca9fa4cb0aa55ddc47"
       }
     ]
   },
