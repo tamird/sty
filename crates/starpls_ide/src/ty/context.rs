@@ -44,6 +44,7 @@ use ty_python_semantic::types::DictionaryExtraItems;
 use ty_python_semantic::types::DictionaryFirstEntry;
 use ty_python_semantic::types::DictionaryItem;
 use ty_python_semantic::types::DictionaryItems;
+use ty_python_semantic::types::FunctionType;
 use ty_python_semantic::types::KnownClass;
 use ty_python_semantic::types::Parameter;
 use ty_python_semantic::types::ParameterKind;
@@ -608,7 +609,10 @@ pub(super) fn diagnostics(db: &Database, file: starpls_common::File) -> Vec<Diag
             calls
                 .calls
                 .into_iter()
-                .filter_map(|call| buck2_registered_body_diagnostics(db, &model, call))
+                .filter_map(|call| {
+                    buck2_registered_body_diagnostics(db, &model, call)
+                        .or_else(|| buck2_wrapper_diagnostics(db, &model, call))
+                })
                 .flatten(),
         );
     }
@@ -817,14 +821,10 @@ fn buck2_registration_context<'db>(
     db: &'db Database,
     model: &SemanticModel<'db>,
     call: &ExprCall,
-    signature: &CallSignatureDetails<'db>,
+    mapping: DictionaryItems<'db>,
     declarations: ProgramFile<'db>,
 ) -> Option<Type<'db>> {
     let environment = model.program_environment();
-    let Argument::Expression(expr) = argument(call, signature, "attrs").ok()?? else {
-        return None;
-    };
-    let mapping = model.dictionary_items(expr)?;
     let export = |name| {
         ty_python_semantic::provided::ProvidedBindingValue::Export {
             value: None,
@@ -927,6 +927,92 @@ fn buck2_registered_body_diagnostics<'db>(
     let Type::FunctionLiteral(function) = callback.inferred_type(model)? else {
         return None;
     };
+    let Argument::Expression(attrs) = argument(call, &signature, "attrs").ok()?? else {
+        return None;
+    };
+    let mapping = model.dictionary_items(attrs)?;
+    let context =
+        buck2_registration_context(db, model, call, mapping, declaration.program_file(db))?;
+    buck2_callback_diagnostics(
+        db,
+        model.program_file(),
+        callback.range(),
+        function,
+        context,
+    )
+}
+
+fn buck2_wrapper_diagnostics<'db>(
+    db: &'db Database,
+    model: &SemanticModel<'db>,
+    call: &ExprCall,
+) -> Option<Vec<Diagnostic>> {
+    if !call.arguments.keywords.is_empty() || call.arguments.args.iter().any(Expr::is_starred_expr)
+    {
+        return None;
+    }
+    let wrapper = call.func.inferred_type(model)?.as_function_literal()?;
+    let definition = wrapper.definition(db);
+    super::load::loaded_function_at_call(
+        db,
+        ty_python_core::global_scope(db, model.program_file()),
+        &call.func,
+        definition,
+    )?;
+    let DefinitionKind::Function(node) = definition.kind(db) else {
+        return None;
+    };
+    let file = definition.program_file(db);
+    let parsed = ruff_db::parsed::parsed_module(db, file.python_file(db)).load(db);
+    let Stmt::Return(returned) = node.node(&parsed).body.last()? else {
+        return None;
+    };
+    let registration = returned.value.as_deref()?.as_call_expr()?;
+    let wrapper_model = SemanticModel::new(db, file);
+    let signature = resolved_call_signature(&wrapper_model, registration)?;
+    let (declaration, BuiltinFunction::Buck2Rule, parameter) =
+        constructor(db, signature.definition?)?
+    else {
+        return None;
+    };
+    let inputs = call
+        .arguments
+        .args
+        .iter()
+        .map(|argument| argument.inferred_type(model))
+        .collect::<Option<Vec<_>>>()?;
+    let view = ty_python_semantic::types::infer_fixed_function_body(db, wrapper, &inputs).ok()?;
+    if !view.is_reachable(registration.range()) {
+        return None;
+    }
+    view.call_input_types(registration).ok()?;
+    let Argument::Expression(callback) =
+        argument(registration, &signature, parameter.as_str()).ok()??
+    else {
+        return None;
+    };
+    let function = view.expression_type(callback)?.as_function_literal()?;
+    let Argument::Expression(attrs) = argument(registration, &signature, "attrs").ok()?? else {
+        return None;
+    };
+    let mapping = view.dictionary_argument(registration, attrs)?;
+    let context = buck2_registration_context(
+        db,
+        &wrapper_model,
+        registration,
+        mapping,
+        declaration.program_file(db),
+    )?;
+    buck2_callback_diagnostics(db, model.program_file(), call.range(), function, context)
+}
+
+fn buck2_callback_diagnostics<'db>(
+    db: &'db Database,
+    file: ProgramFile<'db>,
+    range: TextRange,
+    function: FunctionType<'db>,
+    context: Type<'db>,
+) -> Option<Vec<Diagnostic>> {
     let mut overloads = function.iter_overloads_and_implementation(db);
     let overload = overloads.next()?;
     if overloads.next().is_some() {
@@ -954,22 +1040,18 @@ fn buck2_registered_body_diagnostics<'db>(
     {
         return None;
     }
-    let context =
-        buck2_registration_context(db, model, call, &signature, declaration.program_file(db))?;
     let diagnostics =
         ty_python_semantic::types::check_fixed_function_body(db, function, &[context]).ok()?;
     Some(
         diagnostics
             .into_iter()
             .map(|mut diagnostic| {
-                if callback_file == model.program_file() {
+                if callback_file == file {
                     return diagnostic;
                 }
                 if let Some(primary) = diagnostic.primary_annotation_mut() {
                     let original = primary.get_span().clone();
-                    primary.set_span(
-                        Span::from(model.program_file().file(db)).with_range(callback.range()),
-                    );
+                    primary.set_span(Span::from(file.file(db)).with_range(range));
                     diagnostic
                         .annotate(Annotation::secondary(original).message("In this callback"));
                 }
@@ -2120,6 +2202,7 @@ mod tests {
     #[test]
     fn buck2_rule_context_preserves_attribute_and_provider_types() {
         let source = r#"load("callbacks.bzl", "shared")
+load("wrapper.bzl", "register")
 
 def profiles(value: dict[str, int | None]) -> None: pass
 def sources(value: dict[str, Artifact] | list[Artifact]) -> None: pass
@@ -2182,7 +2265,7 @@ rule(impl = _other_context, attrs = {"source": attrs.source()})
 escaped = _other_context
 
 rule(impl = shared, attrs = {"actual": attrs.dep()})
-rule(impl = shared, attrs = {})
+register(shared)
 Artifact()
 "#;
         let (mut analysis, loader) = Analysis::new_for_test();
@@ -2192,6 +2275,13 @@ Artifact()
     undefined_name
     return []
 "#;
+        fixture.add_file_with_options(
+            &mut analysis.db,
+            "wrapper.bzl",
+            "def register(callback):\n    return rule(impl = callback, attrs = {})\n",
+            starpls_common::Dialect::Buck2,
+            None,
+        );
         let callbacks = fixture.add_file_with_options(
             &mut analysis.db,
             "callbacks.bzl",
@@ -2257,7 +2347,7 @@ Artifact()
                 ("ctx.attrs.source.short_path", "invalid-argument-type"),
                 ("ctx.attrs.soruce", "missing-attribute"),
                 ("ctx.attrs.source.short_path", "invalid-argument-type"),
-                ("shared", "missing-attribute"),
+                ("register(shared)", "missing-attribute"),
                 ("Artifact()", "missing-argument"),
             ],
         );
