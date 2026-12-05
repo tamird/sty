@@ -2486,6 +2486,40 @@ Artifact()
                 ("Artifact()", "missing-argument"),
             ],
         );
+        let signature_end = callback_source.find('\n').unwrap();
+        let evaluated_rule = serde_json::json!({
+            "implementation": { "start": 0, "end": signature_end },
+            "attributes": [{
+                "name": "actual",
+                "analysis_type": {
+                    "kind": "union",
+                    "items": [{ "kind": "dependency" }, { "kind": "none" }],
+                },
+            }],
+        });
+        let diagnostics = analysis
+            .snapshot()
+            .evaluated_buck2_rule_diagnostics(callbacks, &evaluated_rule)
+            .unwrap()
+            .unwrap();
+        assert!(
+            diagnostics
+                .iter()
+                .all(|diagnostic| diagnostic.id().as_str() != "missing-attribute"),
+            "{diagnostics:?}"
+        );
+
+        let changed = callback_source.replace("ctx.attrs.actual", "ctx.attrs.actaul");
+        analysis.update_file(callbacks, changed.clone());
+        let diagnostics = analysis
+            .snapshot()
+            .evaluated_buck2_rule_diagnostics(callbacks, &evaluated_rule)
+            .unwrap()
+            .unwrap();
+        assert!(diagnostics.iter().any(|diagnostic| {
+            diagnostic.id().as_str() == "missing-attribute"
+                && diagnostic.range().is_some_and(|range| &changed[range] == "ctx.attrs.actaul")
+        }), "{diagnostics:?}");
     }
 
     #[test]
