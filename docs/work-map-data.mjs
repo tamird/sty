@@ -3951,8 +3951,8 @@ const reviewedTyWork = [
   {
     "id": "ty-factory-instance-storage",
     "title": "Separate factory instance fields from class descriptors",
-    "state": "Host API design",
-    "summary": "Host-created instances need field storage whose callable values remain ordinary fields; class descriptors retain their own binding behavior. Intersecting the native namespace with an existing readonly protocol lost the native.glob argument error and failed 24 IDE tests. Keep nominal instance storage for this consumer.",
+    "state": "Awaiting Tamir review",
+    "summary": "The proposed ty API models fields that an embedding application installs directly on an instance. Sty’s native.glob calls, hover, overload verification, and presence checks pass with the API.",
     "sources": [
       {
         "commit": "bf258e6740748e66951fdec540dc071c48f96e12",
@@ -3963,8 +3963,28 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Extract an eager, source-anchored callable field and use native.glob as the first consumer. Qualify ordinary calls and navigation against the existing fixture. Deferred recursive fields and field implications can follow once this API works.",
+    "nextAction": "Review the exact Ruff commit for upstream submission.",
     "evidence": [
+      {
+        "label": "Ruff semantic tests, method mdtest, and formatting pass on the prototype",
+        "url": "https://app.buildbuddy.io/invocation/fd1b071a-a1cd-4840-8e21-a5c68a72cb8b"
+      },
+      {
+        "label": "Full Ruff Markdown harness, IDE suite, and strict Clippy pass",
+        "url": "https://app.buildbuddy.io/invocation/10248b95-3f12-4a97-91d6-537ebdd393ca"
+      },
+      {
+        "label": "Sty IDE suite passes with the new constructor supplying native.glob",
+        "url": "https://app.buildbuddy.io/invocation/6db16563-6656-42fc-9a6d-c04de5cd1ffa"
+      },
+      {
+        "label": "Paired Python benchmark on one runner: 39.311 ms upstream, 38.879 ms with the prototype",
+        "url": "https://app.buildbuddy.io/invocation/a289e10e-e12a-4be0-9ed2-abcd098855a9"
+      },
+      {
+        "label": "Generated staticmethod passes direct glob checks but fails overload and presence checks",
+        "url": "https://app.buildbuddy.io/invocation/6acc20f4-a45e-4096-baa3-de4c7a29750f"
+      },
       {
         "label": "Readonly-protocol control loses native namespace contracts",
         "url": "https://app.buildbuddy.io/invocation/5102b6d5-6c1c-4451-882c-0643e9312183"
@@ -3978,10 +3998,24 @@ const reviewedTyWork = [
         "url": "https://github.com/astral-sh/ruff/blob/9950585f2a920a4ce0d60171049ba3708db5bce2/crates/ty_python_semantic/src/types/class/dynamic_literal.rs#L457-L475"
       },
       {
+        "label": "Upstream instance lookup stops at a definite declaration",
+        "url": "https://github.com/astral-sh/ruff/pull/29709"
+      },
+      {
         "label": "Reviewed implementation",
         "url": "https://github.com/tamird/ruff/blob/bf258e6740748e66951fdec540dc071c48f96e12/crates/ty_python_semantic/src/types/provided.rs#L287"
       }
-    ]
+    ],
+    "contributorReview": {
+      "kind": "proposal",
+      "status": "pending",
+      "head": "a2fd712b6a419c0c3f1cb16193be9d6f7c162d68",
+      "baseHead": "9950585f2a920a4ce0d60171049ba3708db5bce2",
+      "url": "https://github.com/tamird/ruff/commit/a2fd712b6a419c0c3f1cb16193be9d6f7c162d68",
+      "title": "Submit the API for host-supplied instance fields to Ruff?",
+      "summary": "Review the API that models a required, read-only instance field and preserves the binding behavior of a stored callable.",
+      "body": "An application embedding ty can know that a callable is already stored on an object. In that case, reading the attribute returns the callable unchanged, even if a base class defines a method with the same name. An inherited data descriptor still takes precedence.\n\nThe patch adds one constructor for a nominal instance backed by a source declaration. The caller supplies the field types up front. The semantic test exercises both the method and property cases. Sty’s existing native.glob fixtures pass through this constructor, including overload verification and hasattr.\n\nThe Ruff semantic, Markdown, and IDE suites, formatting, and strict Clippy pass. Thirty paired runs on one machine produced identical diagnostics on the vendored Python inputs, with medians of 39.311 ms for the upstream parent and 38.879 ms for the proposed commit. [Benchmark](https://app.buildbuddy.io/invocation/a289e10e-e12a-4be0-9ed2-abcd098855a9) · [Sty integration](https://app.buildbuddy.io/invocation/6db16563-6656-42fc-9a6d-c04de5cd1ffa)"
+    }
   },
   {
   "id": "host-buck2-source-modes",
