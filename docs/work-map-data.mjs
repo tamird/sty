@@ -4813,7 +4813,7 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Review the qualified file-specific annotation namespace. A per-file runtime scope passed Sty's CLI and editor suites under the current editor policy. Bazel 9.3.1 used the imported repository's own prelude, which Sty's main-workspace-only selection omits. Use the loader's existing source-to-repository mapping to prototype the missing selection before proposing a shared name lookup interface.",
+    "nextAction": "Review the qualified file-specific annotation namespace. Sty now uses each imported BUILD file's own prelude without fetching the repository just to check for one. A follow-up experiment uses the same export lookup for both namespaces. The existing navigation and shadowing tests pass, and a focused test checks companion precedence and prelude fallback. Preserve this behavior when moving the runtime lookup into current upstream ty.",
     "evidence": [
       {
         "label": "Upstream PlaceLoadResolver refactor #29791",
@@ -4846,6 +4846,26 @@ const reviewedTyWork = [
       {
         "label": "Bazel 9.3.1 resolves separate preludes for the main and imported repositories",
         "url": "https://app.buildbuddy.io/invocation/72572d9b-3e71-4b4d-9f95-07ad4e450fb1"
+      },
+      {
+        "label": "Current Sty finds the main prelude but returns no definition in the imported BUILD file",
+        "url": "https://app.buildbuddy.io/invocation/1549d360-b635-48f7-a568-92c4b792b14e"
+      },
+      {
+        "label": "Sty main resolves preludes from the owning Bazel repository",
+        "url": "https://github.com/tamird/sty/commit/0fa75c1ef202c01923675c542ac497023103f51e"
+      },
+      {
+        "label": "Live LSP test verifies both repository definitions and an unsaved imported-prelude edit",
+        "url": "https://app.buildbuddy.io/invocation/c0171db1-33ad-406a-905b-141768e36943"
+      },
+      {
+        "label": "The annotation namespace export rule also passes Sty's runtime prelude tests",
+        "url": "https://app.buildbuddy.io/invocation/3d5900e9-95a1-402b-8686-2fa68510fdf4"
+      },
+      {
+        "label": "Shared lookup gives BUILD.bzli precedence and falls back to the repository prelude",
+        "url": "https://app.buildbuddy.io/invocation/59f1e355-f038-41d6-8f6d-1f0205ecbfd6"
       }
     ]
   },
