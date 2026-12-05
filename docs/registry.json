@@ -4856,6 +4856,32 @@
       ]
     },
     {
+      "id": "investigation:host-buck2-rule-context",
+      "title": "Buck2 rule callback types",
+      "group": "ty",
+      "owner": "Agent",
+      "task": true,
+      "status": "active",
+      "updatedAt": "2026-12-04T13:26:41.174751+00:00",
+      "summary": "Qualified locally. Sty accepts Buck2’s original export_file rule and rejects passing a path string where DefaultInfo expects an artifact. For a callback annotated with bare AnalysisContext, Sty uses the rule schema when the callback is private and every use is a verified registration.",
+      "nextStep": "Check a real prelude rule before proposing to integrate the staged Buck2 callback and provider support.",
+      "findings": [],
+      "evidence": [
+        {
+          "label": "Earlier Sty misses the mismatch that Buck2 rejects",
+          "url": "https://app.buildbuddy.io/invocation/47e4937d-5e47-4d59-8473-9793a40db233"
+        },
+        {
+          "label": "Sty accepts the original rule and flags the artifact mismatch",
+          "url": "https://app.buildbuddy.io/invocation/2dab3dfb-4d6f-498d-976b-33a11de9d48e"
+        },
+        {
+          "label": "IDE and CLI suites on local Sty de66e14",
+          "url": "https://app.buildbuddy.io/invocation/c38802fd-31b1-4d95-9c45-27554a8c75e9"
+        }
+      ]
+    },
+    {
       "id": "investigation:host-buck2-type-constructors",
       "title": "Buck2 record and enum contracts",
       "group": "language",
