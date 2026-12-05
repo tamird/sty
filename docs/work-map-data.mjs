@@ -1359,9 +1359,10 @@ export const upstream = [
     "id": "host-program-file-kind",
     "ref": "review/system-source-type-20261202",
     "title": "[ty] Honor the source type reported by the system",
-    "state": "Submitted",
-    "source": "f640dffedaf15cb546824ec7ffa20199e5ec3144",
-    "summary": "Actual f640dffe disposition: the cumulative upstream diff changes only the notebook parse branch and an E2E test. Notebook cells use IPython grammar; non-notebooks retain path-based file.source_type(db). The original System override from 05d1 is gone. No .bzli host support was delivered. Tamir posted this distinction and the separate host-stub-classification question to Micha.",
+    "state": "Merged",
+    "source": "794a1d538b851719f626109b9a16be69a71d94c7",
+    "merge": "2db7585973c7407fd9ce76d99162ab3e5954ac11",
+    "summary": "Ruff #31322 landed. Its final two-file diff applies IPython grammar to notebook cells and tests an untitled notebook URI. The separate host stub-classification work remains open.",
     "qualifiedBase": "fbabe4c5e1cecd9d5df65c027a4bfb81606a578a",
     "qualifiedHead": "05d1e81b9ee51e8971f5ba831fce8e20e686dc5b",
     "qualifiedCommitCount": 1,
@@ -1616,9 +1617,10 @@ export const upstream = [
     "id": "vendored-archive-root",
     "ref": "review/vendored-root-20261125",
     "title": "List entries at the root of vendored archives",
-    "state": "Submitted",
+    "state": "Merged",
     "source": "7c83ee2994c4833edc7d0cda06c5a305d9b29aca",
-    "summary": "The approved reply to Micha is posted: Sty walks the archive root while copying and replacing bundled stubs, and an empty root listing prevents type-checker initialization. The published response links the project and immutable production caller.",
+    "merge": "d471ea9e943f42648abb32d87de0ae8c4388ae00",
+    "summary": "Ruff #31327 landed the archive-root listing fix. Sty walks that root when copying the bundled stubs and replacing entries such as stdlib/builtins.pyi.",
     "qualifiedBase": "aacccdff29525ed04398d400f4444a478f15d6aa",
     "qualifiedHead": "7c83ee2994c4833edc7d0cda06c5a305d9b29aca",
     "qualifiedCommitCount": 1,
@@ -1701,8 +1703,7 @@ export const upstream = [
         "postedURL": "https://github.com/astral-sh/ruff/pull/31327#issuecomment-7388002507",
         "postedAt": "2026-12-03T18:21:02Z"
       }
-    ],
-    "nextAction": "Monitor maintainer feedback on Ruff #31327 after the published use-case explanation."
+    ]
   },
   {
     "id": "typed-dict-get-key-groups",
@@ -2502,17 +2503,29 @@ export const upstream = [
     "ref": "review/iteration-extraction-investigation",
     "title": "[ty] Preserve literals in loop unpacking",
     "state": "Submitted",
-    "source": "12ba8f452d3563f55e2bf208042d0653b8a343e3",
-    "summary": "Approved 12ba8f452d is delivered on PR #30848. Current public CI and CodSpeed pass. The CodSpeed report updated Dec 3 at 18:51:29 UTC says no performance change: 363 untouched benchmarks and 92 skipped, comparing 12ba8f4 with ca6904d. Earlier regression and matched repair measurements remain historical evidence.",
-    "qualifiedBase": "bbc17f6c6dae286c6e6aa61fd13fad9e222ce494",
-    "qualifiedHead": "12ba8f452d3563f55e2bf208042d0653b8a343e3",
+    "source": "fb36c268c0b3aecb09073ef9abbaf2db4cd0fb40",
+    "summary": "PR #30848 is mergeable after rebasing onto a99c871. The conflict resolution keeps the alias-free cache optimization on the original inference path and preserves upstream’s recursive union mapping. Public CI is running on the rebased head.",
+    "qualifiedBase": "a99c87125c84166b5abdefc3929bc0fd62f7f95b",
+    "qualifiedHead": "fb36c268c0b3aecb09073ef9abbaf2db4cd0fb40",
     "qualifiedCommitCount": 1,
-    "qualifiedURL": "https://github.com/tamird/ruff/commit/12ba8f452d3563f55e2bf208042d0653b8a343e3",
+    "qualifiedURL": "https://github.com/tamird/ruff/commit/fb36c268c0b3aecb09073ef9abbaf2db4cd0fb40",
     "qualification": {
-      "summary": "Exact 12ba8f452d passes semantic/IDE suites, Markdown tests, strict Clippy and canonical hooks/rustfmt. Direct same-worker upstream base→amended merge ABBA measured 38.034→37.999 ms (−0.09%) on inherited_method_union_256, 30 samples per phase. Separate old-PR→amendment measurements were −8.0% on that case, −4.9% on generic_union_type_form_256 and +1.0% on recursive_typed_dict_union_assignability. These scoped comparisons make no general speedup claim. Earlier receipts below retain their original head scope.",
+      "summary": "Exact fb36c268c0 passed the semantic, IDE and Markdown suites on RBE. The prior 12ba8f4 revision passed Clippy and formatting, and its same-worker upstream comparison measured 38.034→37.999 ms on inherited_method_union_256. Those measurements belong to the previous head.",
       "evidence": [
         {
-          "label": "Current 12ba CodSpeed: no regression, 363 untouched and 92 skipped",
+          "label": "Delivered conflict rebase",
+          "url": "https://github.com/tamird/ruff/commit/fb36c268c0b3aecb09073ef9abbaf2db4cd0fb40"
+        },
+        {
+          "label": "Rebased head: full semantic and IDE suites",
+          "url": "https://app.buildbuddy.io/invocation/22b8a57a-84ac-4b7a-b621-d58a87a93341"
+        },
+        {
+          "label": "Rebased head: full Markdown suite",
+          "url": "https://app.buildbuddy.io/invocation/02c97270-fe26-4f6d-98e1-11de70b41b43"
+        },
+        {
+          "label": "Previous 12ba CodSpeed: no regression, 363 untouched and 92 skipped",
           "url": "https://github.com/astral-sh/ruff/pull/30848#issuecomment-7383376602"
         },
         {
@@ -2635,10 +2648,12 @@ export const upstream = [
     },
     "refinement": {
       "before": {
-        "head": "17b43235f2331dafc19ed3e53e3419ae95127228"
+        "base": "bbc17f6c6dae286c6e6aa61fd13fad9e222ce494",
+        "head": "12ba8f452d3563f55e2bf208042d0653b8a343e3"
       },
       "after": {
-        "head": "12ba8f452d3563f55e2bf208042d0653b8a343e3"
+        "base": "a99c87125c84166b5abdefc3929bc0fd62f7f95b",
+        "head": "fb36c268c0b3aecb09073ef9abbaf2db4cd0fb40"
       }
     },
     "number": 30848,
@@ -2711,9 +2726,21 @@ export const upstream = [
         "body": "PR #30848 still publishes 17b43235. The reported inherited_method_union_256 slowdown reproduces on matched actual CI trees: 37.77→40.83 ms (+8.1% wall time). The cause was isolated independently of literal promotion.\n\nThis amendment adds seven lines and replaces one: wide unions with no aliases share the ordinary cached result, while nested and recursive aliases keep the existing handling.\n\nIn matched old-PR→amendment RBE ABBA runs (30 samples per phase), inherited_method_union_256 changed from 50.87→46.79 ms (−8.0%), generic_union_type_form_256 improved 4.9%, and recursive_typed_dict_union_assignability changed from 68.56→69.27 ms (+1.0%). These are three measured workloads, not a general speedup claim. [Matched measurements](https://app.buildbuddy.io/invocation/1e587bd8-ab02-46a8-82da-d8c729771881).\n\nA direct same-worker ABBA comparison of actual upstream base 8af2925 against the merge with this amendment measured 38.034→37.999 ms (−0.09%) on inherited_method_union_256, with 30 samples per phase. The earlier slowdown is absent in this workload; this is not a general performance claim. [Direct upstream comparison](https://app.buildbuddy.io/invocation/d7b8a74f-e8cc-4126-ae7c-e864513b8ff9).\n\nSemantic and IDE unit suites, Markdown tests and strict Clippy pass. [Native qualification](https://app.buildbuddy.io/invocation/d40ffae5-5739-427a-b16e-41f44dea397b) · [Canonical hooks and rustfmt](https://app.buildbuddy.io/invocation/33c8e620-ca97-4f90-a71c-4e42c1bfa2d2). Public CI has not run on this fork-only candidate.\n\nApprove updating #30848 to exact 12ba8f452d? The live PR has not changed.\n\n```sh\ngit range-diff --no-color --no-dual-color --creation-factor=999 17b43235f2331dafc19ed3e53e3419ae95127228^! 12ba8f452d3563f55e2bf208042d0653b8a343e3^!\n```\n\n```diff\n1:  17b43235f2 ! 1:  12ba8f452d [ty] Preserve literals in loop unpacking\n    @@ Commit message\n         types. Keep ordinary iteration results and errors instead of discarding\n         variable-length results and iterating again.\n     \n    +    Collection inference and loop inference can construct the same wide\n    +    union. If the element types contain no aliases, reuse the ordinary union\n    +    normalization for both. Check type arguments as well. An alias inside a\n    +    generic type can affect whether ty combines two union members.\n    +\n      ## crates/ty_python_semantic/resources/mdtest/unpacking.md ##\n     @@ crates/ty_python_semantic/resources/mdtest/unpacking.md: for a, b in ((1, 2), (3, 4)):\n          reveal_type(b)  # revealed: Literal[2, 4]\n    @@ crates/ty_python_semantic/src/types/iteration.rs: impl<'db> Type<'db> {\n              db: &'db dyn Db,\n              env: &ProgramEnvironment<'db>,\n     \n    + ## crates/ty_python_semantic/src/types/set_theoretic.rs ##\n    +@@ crates/ty_python_semantic/src/types/set_theoretic.rs: impl<'db> UnionType<'db> {\n    +                 && matches!(elements.peek(), Some(Type::Union(union)) if union.elements(db).len() >= WIDE_UNION))\n    +         {\n    +             let elements = elements.collect::<Box<[_]>>();\n    ++            // A wide union can reuse ordinary normalization when none of its members\n    ++            // contain aliases, including aliases nested in type arguments.\n    ++            let unpack_aliases = min >= WIDE_UNION\n    ++                && !elements\n    ++                    .iter()\n    ++                    .any(|&ty| visitor::any_over_type(db, env, ty, false, Type::is_alias_like));\n    +             return OrderedUnionInput::new(\n    +                 db,\n    +                 env.program(db),\n    +                 elements,\n    +-                false,\n    ++                unpack_aliases,\n    +                 RecursivelyDefined::No,\n    +             )\n    +             .normalize(db);\n    +\n      ## crates/ty_python_semantic/src/types/unpacker.rs ##\n     @@ crates/ty_python_semantic/src/types/unpacker.rs: use ruff_python_ast::{self as ast, AnyNodeRef};\n      use ruff_text_size::Ranged;\n```\n\nDeveloped with Codex assistance.",
         "outcome": "posted",
         "postedURL": "https://github.com/astral-sh/ruff/pull/30848"
+      },
+      {
+        "kind": "amendment",
+        "status": "settled",
+        "head": "fb36c268c0b3aecb09073ef9abbaf2db4cd0fb40",
+        "baseHead": "12ba8f452d3563f55e2bf208042d0653b8a343e3",
+        "url": "https://github.com/tamird/ruff/commit/fb36c268c0b3aecb09073ef9abbaf2db4cd0fb40",
+        "title": "Delivered the patch-equivalent conflict rebase",
+        "summary": "Delivered under standing rebase authorization to clear the verified conflict. The prior exact approval remains recorded at 12ba8f4.",
+        "body": "The rebase keeps the alias-free cache optimization at its original call boundary and preserves upstream recursive mapping.\n\n```diff\n1:  12ba8f452d ! 1:  fb36c268c0 [ty] Preserve literals in loop unpacking\n    @@ crates/ty_python_semantic/src/types/iteration.rs: impl<'db> Type<'db> {\n              env: &ProgramEnvironment<'db>,\n     \n      ## crates/ty_python_semantic/src/types/set_theoretic.rs ##\n    +@@ crates/ty_python_semantic/src/types/set_theoretic.rs: impl<'db> UnionType<'db> {\n    +             env,\n    +             elements.into_iter().map(Into::into),\n    +             RecursivelyDefined::No,\n    ++            true,\n    +         )\n    +     }\n    + \n    +@@ crates/ty_python_semantic/src/types/set_theoretic.rs: impl<'db> UnionType<'db> {\n    +         env: &ProgramEnvironment<'db>,\n    +         elements: impl Iterator<Item = Type<'db>>,\n    +         recursively_defined: RecursivelyDefined,\n    ++        reuse_alias_free_union: bool,\n    +     ) -> Type<'db> {\n    +         let mut elements = elements.peekable();\n    +         let (min, max) = elements.size_hint();\n     @@ crates/ty_python_semantic/src/types/set_theoretic.rs: impl<'db> UnionType<'db> {\n                      && matches!(elements.peek(), Some(Type::Union(union)) if union.elements(db).len() >= WIDE_UNION))\n              {\n                  let elements = elements.collect::<Box<[_]>>();\n     +            // A wide union can reuse ordinary normalization when none of its members\n     +            // contain aliases, including aliases nested in type arguments.\n    -+            let unpack_aliases = min >= WIDE_UNION\n    ++            let unpack_aliases = reuse_alias_free_union\n    ++                && min >= WIDE_UNION\n     +                && !elements\n     +                    .iter()\n     +                    .any(|&ty| visitor::any_over_type(db, env, ty, false, Type::is_alias_like));\n    @@ crates/ty_python_semantic/src/types/set_theoretic.rs: impl<'db> UnionType<'db> {\n                      elements,\n     -                false,\n     +                unpack_aliases,\n    -                 RecursivelyDefined::No,\n    +                 recursively_defined,\n                  )\n                  .normalize(db);\n    +@@ crates/ty_python_semantic/src/types/set_theoretic.rs: impl<'db> UnionType<'db> {\n    +         };\n    +         let recursive = self.recursively_defined(db);\n    +         if expanded {\n    +-            Self::normalize_leave_aliases(db, visitor.env, mapped.into_iter(), recursive)\n    ++            Self::normalize_leave_aliases(db, visitor.env, mapped.into_iter(), recursive, false)\n    +         } else {\n    +             Type::Union(Self::new(db, mapped, recursive))\n    +         }\n    +@@ crates/ty_python_semantic/src/types/set_theoretic.rs: impl<'db> UnionType<'db> {\n    +         let Some(mapped) = self.map_changed_elements(db, transform_fn) else {\n    +             return Type::Union(self);\n    +         };\n    +-        Self::normalize_leave_aliases(db, env, mapped, self.recursively_defined(db))\n    ++        Self::normalize_leave_aliases(db, env, mapped, self.recursively_defined(db), false)\n    +     }\n    + \n    +     /// Return the mapped elements only if at least one element changed.\n     \n      ## crates/ty_python_semantic/src/types/unpacker.rs ##\n     @@ crates/ty_python_semantic/src/types/unpacker.rs: use ruff_python_ast::{self as ast, AnyNodeRef};\n```",
+        "outcome": "posted",
+        "postedURL": "https://github.com/astral-sh/ruff/pull/30848"
       }
     ],
-    "nextAction": "Monitor current-head CI and maintainer feedback after delivery of the approved union-cache repair."
+    "nextAction": "Verify GitHub CI and CodSpeed on the rebased head, then follow maintainer review."
   },
   {
     "id": "related-upstream-29027",
