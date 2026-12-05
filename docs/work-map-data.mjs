@@ -4068,9 +4068,9 @@ const reviewedTyWork = [
     "id": "host-buck2-rule-context",
     "title": "Buck2 rule callback types",
     "state": "Qualified locally",
-    "summary": "Sty accepts Buck2’s original export_file rule and rejects passing a path string where DefaultInfo expects an artifact. For a callback annotated with bare AnalysisContext, Sty uses the rule schema when the callback is private and every use is a verified registration.",
+    "summary": "Sty checks direct Buck2 rule callbacks against their attribute schemas. A closed schema flags a misspelled field and retains Buck2’s implicit name attribute. A staged same-module prototype checks a shared public callback with each direct registration’s schema without specializing its declared signature.",
     "sources": [],
-    "nextAction": "Recover the schema from the registration in the prelude’s make_rule path. The shipped alias uses a shared callback and passes its schema through a record. Buck2 rejects a misspelled attribute there and Sty misses it.",
+    "nextAction": "Carry the concrete callback and attribute map through the prelude_rule record and make_rules into native rule(). Verify that the bundled alias’s licenses, labels, and contacts helpers retain their fixed keys through their call results. Account for clone_rule’s extra attributes and callback overrides before treating the schema as complete.",
     "evidence": [
       {
         "label": "Earlier Sty misses the mismatch that Buck2 rejects",
@@ -4091,6 +4091,18 @@ const reviewedTyWork = [
       {
         "label": "IDE suite for the Dependency.providers type on local Sty 2141eb1",
         "url": "https://app.buildbuddy.io/invocation/3c6177c3-1b8f-470c-a57a-29c2a45f5202"
+      },
+      {
+        "label": "Closed direct schemas and implicit name field: Sty IDE suite",
+        "url": "https://app.buildbuddy.io/invocation/3391fd8f-5143-409b-8774-d24901b19bcb"
+      },
+      {
+        "label": "Ruff prototype: isolated callback-body checks",
+        "url": "https://app.buildbuddy.io/invocation/b3baefe9-9545-4a30-8f85-6834fc529cc6"
+      },
+      {
+        "label": "Sty prototype: shared callback with valid and invalid direct registrations",
+        "url": "https://app.buildbuddy.io/invocation/5aa8a6e4-e699-4fc4-a338-89b920423dc9"
       }
     ]
   },
