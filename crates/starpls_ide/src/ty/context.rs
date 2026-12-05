@@ -2516,10 +2516,13 @@ Artifact()
             .evaluated_buck2_rule_diagnostics(callbacks, &evaluated_rule)
             .unwrap()
             .unwrap();
-        assert!(diagnostics.iter().any(|diagnostic| {
+        let missing_typo = diagnostics.iter().any(|diagnostic| {
             diagnostic.id().as_str() == "missing-attribute"
-                && diagnostic.range().is_some_and(|range| &changed[range] == "ctx.attrs.actaul")
-        }), "{diagnostics:?}");
+                && diagnostic
+                    .range()
+                    .is_some_and(|range| &changed[range] == "ctx.attrs.actaul")
+        });
+        assert!(missing_typo, "{diagnostics:?}");
     }
 
     #[test]

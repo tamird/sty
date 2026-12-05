@@ -32,7 +32,7 @@ struct Cli {
 #[derive(Subcommand)]
 enum Commands {
     /// Analyze the specified Starlark files and report errors.
-    Check(CheckCommand),
+    Check(Box<CheckCommand>),
 
     /// Start the language server.
     Server(ServerCommand),
