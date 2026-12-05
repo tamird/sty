@@ -283,7 +283,7 @@ pub(super) fn call_diagnostics<'db>(
     ) {
         return args_map_each_diagnostics(db, call);
     }
-    let Some((_, _, parameter)) = call
+    let Some((declaration, factory, parameter)) = call
         .declaration()
         .and_then(|source| constructor(db, source))
     else {
@@ -292,6 +292,10 @@ pub(super) fn call_diagnostics<'db>(
     let CheckedArgument::Value { ty, expression } = call.argument(parameter.as_str()) else {
         return Vec::new();
     };
+    if factory == BuiltinFunction::Buck2Rule {
+        return buck2_registered_body_diagnostics(db, call, declaration, ty, expression)
+            .unwrap_or_default();
+    }
     let Some(invocation) = registration_invocation(db, call) else {
         return Vec::new();
     };
@@ -576,9 +580,9 @@ pub(super) fn diagnostics(db: &Database, file: starpls_common::File) -> Vec<Diag
     let environment = model.program_environment();
     let mut calls = RegistrationCalls::default();
     calls.visit_body(parsed.suite());
-    let mut diagnostics: Vec<_> = calls
+    calls
         .calls
-        .iter()
+        .into_iter()
         .filter_map(|call| {
             let CallbackContract {
                 argument,
@@ -602,17 +606,7 @@ pub(super) fn diagnostics(db: &Database, file: starpls_common::File) -> Vec<Diag
                 invocation,
             ))
         })
-        .collect();
-    if file.dialect == Dialect::Buck2 {
-        diagnostics.extend(
-            calls
-                .calls
-                .into_iter()
-                .filter_map(|call| buck2_registered_body_diagnostics(db, &model, call))
-                .flatten(),
-        );
-    }
-    diagnostics
+        .collect()
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -815,16 +809,11 @@ impl<'a> Visitor<'a> for CallbackUses<'_> {
 
 fn buck2_registration_context<'db>(
     db: &'db Database,
-    model: &SemanticModel<'db>,
-    call: &ExprCall,
-    signature: &CallSignatureDetails<'db>,
+    environment: &ProgramEnvironment<'db>,
     declarations: ProgramFile<'db>,
+    mapping: &DictionaryItems<'db>,
+    class_type: impl FnOnce(ProvidedClass<'db>) -> Option<Type<'db>>,
 ) -> Option<Type<'db>> {
-    let environment = model.program_environment();
-    let Argument::Expression(expr) = argument(call, signature, "attrs").ok()?? else {
-        return None;
-    };
-    let mapping = model.dictionary_items(expr)?;
     let export = |name| {
         ty_python_semantic::provided::ProvidedBindingValue::Export {
             value: None,
@@ -834,8 +823,8 @@ fn buck2_registration_context<'db>(
         .resolve_type(db)
     };
     let (descriptor, _) = export("Attr")?
-        .to_instance_approximation(db, &environment)?
-        .class_specialization(db, &environment)?;
+        .to_instance_approximation(db, environment)?
+        .class_specialization(db, environment)?;
     let closed = matches!(mapping.extra_items, DictionaryExtraItems::Closed);
     let mut fields = Vec::new();
     for item in mapping
@@ -845,7 +834,7 @@ fn buck2_registration_context<'db>(
     {
         let ty = item
             .ty
-            .base_class_specialization(db, &environment, descriptor)
+            .base_class_specialization(db, environment, descriptor)
             .and_then(|spec| spec.types(db).first().copied())
             .unwrap_or_else(Type::unknown);
         fields.push(ProvidedField {
@@ -860,7 +849,7 @@ fn buck2_registration_context<'db>(
         // even when the user-supplied rule schema is empty.
         fields.extend(
             [
-                ("name", KnownClass::Str.to_instance(db, &environment)),
+                ("name", KnownClass::Str.to_instance(db, environment)),
                 ("default_target_platform", Type::unknown()),
                 ("target_compatible_with", Type::unknown()),
                 ("compatible_with", Type::unknown()),
@@ -880,28 +869,26 @@ fn buck2_registration_context<'db>(
             }),
         );
     }
-    let attributes = model
-        .provided_class_at_call(
-            call,
-            ProvidedClass {
-                name: Name::new("attrs"),
-                bases: if closed {
-                    Box::default()
-                } else {
-                    Box::from([export("_Buck2Open")?])
-                },
-                class_members: Box::default(),
-                instance_fields: ProvidedInstanceFields {
-                    fields: fields.into(),
-                    ..Default::default()
-                }
-                .into(),
-            },
-        )?
-        .to_instance_approximation(db, &environment)?;
+    let attributes = class_type(
+    ProvidedClass {
+        name: Name::new("attrs"),
+        bases: if closed {
+            Box::default()
+        } else {
+            Box::from([export("_Buck2Open")?])
+        },
+        class_members: Box::default(),
+        instance_fields: ProvidedInstanceFields {
+            fields: fields.into(),
+            ..Default::default()
+        }
+        .into(),
+    },
+    )?
+        .to_instance_approximation(db, environment)?;
     factory::specialized_native_instance(
         db,
-        &environment,
+        environment,
         declarations,
         "AnalysisContext",
         vec![attributes],
@@ -910,65 +897,41 @@ fn buck2_registration_context<'db>(
 
 fn buck2_registered_body_diagnostics<'db>(
     db: &'db Database,
-    model: &SemanticModel<'db>,
-    call: &ExprCall,
+    call: &CheckedCall<'_, 'db>,
+    declaration: Definition<'db>,
+    ty: Type<'db>,
+    expression: Option<&Expr>,
 ) -> Option<Vec<Diagnostic>> {
-    let signature = resolved_call_signature(model, call)?;
-    let (declaration, BuiltinFunction::Buck2Rule, parameter_name) =
-        constructor(db, signature.definition?)?
-    else {
-        return None;
-    };
-    let Argument::Expression(callback) = argument(call, &signature, parameter_name.as_str()).ok()??
-    else {
-        return None;
-    };
-    let Type::FunctionLiteral(function) = callback.inferred_type(model)? else {
-        return None;
-    };
-    let mut overloads = function.iter_overloads_and_implementation(db);
-    let overload = overloads.next()?;
-    if overloads.next().is_some() {
+    if !db.environment().options(db).infer_ctx_attributes {
         return None;
     }
-    let callback_signature = overload.signature(db);
-    let [parameter] = callback_signature.parameters().iter().as_slice() else {
+    let Type::FunctionLiteral(function) = ty else {
         return None;
     };
-    let definition = overload.definition(db);
-    let DefinitionKind::Function(node) = definition.kind(db) else {
-        return None;
-    };
-    let callback_file = definition.program_file(db);
-    let parsed = ruff_db::parsed::parsed_module(db, callback_file.python_file(db)).load(db);
-    let source_parameter = node
-        .node(&parsed)
-        .parameters
-        .iter_non_variadic_params()
-        .next()?;
-    let callback_model = SemanticModel::new(db, callback_file);
-    // The ordinary body check already has the schema for a locally inferred callback.
-    if callback_model.definition_type(source_parameter.parameter.definition(&callback_model))
-        != parameter.annotated_type()
-    {
-        return None;
-    }
-    let context =
-        buck2_registration_context(db, model, call, &signature, declaration.program_file(db))?;
+    let callback_file = function.iter_overloads_and_implementation(db).next()?
+        .definition(db).program_file(db);
+    let environment = ProgramEnvironment::from_file(call.file());
+    let mapping = call.dictionary_argument(db, "attrs")?;
+    let context = buck2_registration_context(
+        db,
+        &environment,
+        declaration.program_file(db),
+        &mapping,
+        |class| Some(call.class_type(db, class)),
+    )?;
     let diagnostics =
         ty_python_semantic::types::check_fixed_function_body(db, function, context).ok()?;
     Some(
         diagnostics
             .into_iter()
             .map(|mut diagnostic| {
-                if callback_file == model.program_file() {
+                if callback_file == call.file() {
                     return diagnostic;
                 }
                 if let Some(primary) = diagnostic.primary_annotation_mut() {
                     let original = primary.get_span().clone();
-                    primary.set_span(
-                        Span::from(model.program_file().file(db)).with_range(callback.range()),
-                    );
+                    let range = expression.map_or_else(|| call.call().range(), Ranged::range);
+                    primary.set_span(Span::from(call.file().file(db)).with_range(range));
                     diagnostic.annotate(Annotation::secondary(original).message("In this callback"));
                 }
                 diagnostic
@@ -997,7 +960,13 @@ fn registration_parameter_type<'db>(
             {
                 return None;
             }
-            return buck2_registration_context(db, model, call, signature, declarations);
+            let Argument::Expression(expr) = argument(call, signature, "attrs").ok()?? else {
+                return None;
+            };
+            let mapping = model.dictionary_items(expr)?;
+            return buck2_registration_context(db, &environment, declarations, &mapping, |class| {
+                model.provided_class_at_call(call, class)
+            });
         }
         BuiltinFunction::Macro => {
             let result = call.inferred_type(model)?;
@@ -2180,7 +2149,10 @@ rule(impl = _other_context, attrs = {"source": attrs.source()})
 escaped = _other_context
 
 rule(impl = shared, attrs = {"actual": attrs.dep()})
-rule(impl = shared, attrs = {})
+def register_without_actual():
+    attributes = {"actual": attrs.dep()}
+    attributes.clear()
+    return rule(impl = shared, attrs = attributes)
 Artifact()
 "#;
         let (mut analysis, loader) = Analysis::new_for_test();
