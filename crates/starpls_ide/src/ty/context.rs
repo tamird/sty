@@ -158,12 +158,22 @@ pub(super) fn contextual_parameters(db: &Database, definition: Definition<'_>) -
     if !db.environment().options(db).infer_ctx_attributes {
         return Box::default();
     }
-    match constructor(db, definition) {
-        Some((_, BuiltinFunction::Rule { repository: _ } | BuiltinFunction::Aspect, parameter)) => {
-            Box::from([parameter])
-        }
-        _ => Box::default(),
-    }
+    registration_constructor(db, definition)
+        .map_or_else(Box::default, |(_, _, parameter)| Box::from([parameter]))
+}
+
+fn registration_constructor<'db>(
+    db: &'db Database,
+    definition: Definition<'db>,
+) -> Option<(Definition<'db>, ContextKind, Name)> {
+    let (declaration, factory, parameter) = constructor(db, definition)?;
+    let kind = match factory {
+        BuiltinFunction::Rule { repository: true } => ContextKind::Repository,
+        BuiltinFunction::Rule { repository: false } => ContextKind::Build,
+        BuiltinFunction::Aspect => ContextKind::Aspect,
+        _ => return None,
+    };
+    Some((declaration, kind, parameter))
 }
 
 pub(super) fn argument_context<'db>(
@@ -174,7 +184,7 @@ pub(super) fn argument_context<'db>(
     if !db.environment().options(db).infer_ctx_attributes {
         return None;
     }
-    let (_, _, implementation) = constructor(db, call.declaration()?)?;
+    let (declaration, kind, implementation) = registration_constructor(db, call.declaration()?)?;
     if parameter != implementation.as_str() {
         return None;
     }
@@ -185,29 +195,16 @@ pub(super) fn argument_context<'db>(
         }
     }
     let result = factory::result(db, call, &mut Vec::new()).unwrap_or_else(|| call.return_type());
-    registration_invocation(db, call, result)
+    registration_invocation(db, call, declaration, kind, result)
 }
 
 fn registration_invocation<'db>(
     db: &'db Database,
     call: &CheckedCall<'_, 'db>,
+    declaration: Definition<'db>,
+    kind: ContextKind,
     result: Type<'db>,
 ) -> Option<Type<'db>> {
-    if !db.environment().options(db).infer_ctx_attributes {
-        return None;
-    }
-    let (declaration, factory, _) = constructor(db, call.declaration()?)?;
-    let kind = match factory {
-        BuiltinFunction::Rule { repository } => {
-            if repository {
-                ContextKind::Repository
-            } else {
-                ContextKind::Build
-            }
-        }
-        BuiltinFunction::Aspect => ContextKind::Aspect,
-        _ => return None,
-    };
     // Factory schemas depend on sibling arguments, never on the callback body or call result.
     let context = context_type(
         db,
@@ -277,9 +274,12 @@ pub(super) fn call_diagnostics<'db>(
     ) {
         return args_map_each_diagnostics(db, call);
     }
-    let Some((_, _, parameter)) = call
+    if !db.environment().options(db).infer_ctx_attributes {
+        return Vec::new();
+    }
+    let Some((declaration, kind, parameter)) = call
         .declaration()
-        .and_then(|source| constructor(db, source))
+        .and_then(|source| registration_constructor(db, source))
     else {
         return Vec::new();
     };
@@ -287,7 +287,7 @@ pub(super) fn call_diagnostics<'db>(
         return Vec::new();
     };
     let result = result.unwrap_or_else(|| call.return_type());
-    let Some(invocation) = registration_invocation(db, call, result) else {
+    let Some(invocation) = registration_invocation(db, call, declaration, kind, result) else {
         return Vec::new();
     };
     let environment = ProgramEnvironment::from_file(call.file());
