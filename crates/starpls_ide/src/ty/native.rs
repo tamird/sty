@@ -28,9 +28,6 @@ use ty_python_core::scope::NodeWithScopeKind;
 use ty_python_core::ProgramFile;
 use ty_python_semantic::provided::BuiltinUsage;
 use ty_python_semantic::provided::ProvidedBindingValue;
-use ty_python_semantic::provided::ProvidedClass;
-use ty_python_semantic::provided::ProvidedField;
-use ty_python_semantic::provided::ProvidedInstanceFields;
 use ty_python_semantic::types::Type as SemanticType;
 use ty_python_semantic::types::TypeDefinition;
 use ty_python_semantic::types::TypedDictFieldBuilder;
@@ -39,7 +36,6 @@ use ty_python_semantic::types::TypedDictSchema;
 use ty_python_semantic::types::TypedDictType;
 use ty_python_semantic::types::UnionType;
 use ty_python_semantic::ProgramEnvironment;
-use ty_python_semantic::ResolvedDefinition;
 
 // These host values remain immutable across Bazel evaluation boundaries.
 const IMMUTABLE_ATOMS: [&str; 4] = ["Label", "File", "DottedVersion", "depset"];
@@ -236,29 +232,16 @@ pub(super) fn namespace<'db>(
     };
     let base = export("_starpls_annotation_native")?;
     let environment = ProgramEnvironment::from_file(declarations);
-    let TypeDefinition::Function(glob_definition) = glob.definition(db, &environment)? else {
-        return None;
-    };
     let TypeDefinition::StaticClass(definition) = base.definition(db, &environment)? else {
         return None;
     };
-    ProvidedClass {
-        name: Name::new("native"),
-        bases: Box::from([base]),
-        class_members: Box::default(),
-        instance_fields: ProvidedInstanceFields {
-            fields: Box::from([ProvidedField {
-                name: Name::new("glob"),
-                ty: glob,
-                is_required: true,
-                source: Some(ResolvedDefinition::Definition(glob_definition).focus_range(db)),
-            }]),
-            ..Default::default()
-        }
-        .into(),
-    }
-    .into_type_at_definition(db, definition)?
-    .to_instance_approximation(db, &environment)
+    Some(SemanticType::instance_with_read_only_fields(
+        db,
+        definition,
+        Name::new("native"),
+        base,
+        Box::new([(Name::new("glob"), glob)]),
+    ))
 }
 
 /// The bundled struct's fields are audited against Bazel 9.3.0rc2's
