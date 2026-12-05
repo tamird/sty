@@ -1872,7 +1872,7 @@
       "group": "bazel",
       "status": "Feedback filed",
       "url": "https://github.com/bazelbuild/bazel/issues/32024",
-      "summary": "Real configured and source-file targets report Target, while complete field clones report struct; dynamic argument checking rejects each real/copy pair identically.\n\nEvaluate the Structure/getStarlarkType boundary while preserving structural consumers.\n\nOn master a5d5d42, type(dep) is Target for both real dependency kinds and type(copy) is struct after cloning every dir(dep) field. Dynamic checking gives byte-identical rejection for each real/copy pair. Target annotations wrap TransitiveInfoCollectionApi, while ConfiguredTarget extends Structure; its inherited getStarlarkType supplies a field map before the nominal fallback.",
+      "summary": "Real configured and source-file targets report Target, while complete field clones report struct; dynamic argument checking rejects each real/copy pair identically.\n\nPrototype a Target runtime type with two existing supertypes: the public Target annotation and the field map returned today. Verify real rule and source-file targets against Target and a structural annotation, and keep the complete field clone as the negative Target control.\n\nOn master a5d5d42, type(dep) is Target for both real dependency kinds and type(copy) is struct after cloning every dir(dep) field. Dynamic checking gives byte-identical rejection for each real/copy pair. Target annotations wrap TransitiveInfoCollectionApi, while ConfiguredTarget extends Structure; its inherited getStarlarkType supplies a field map before the nominal fallback.",
       "evidence": [
         {
           "label": "Master actual Target values versus complete field clones",
@@ -1901,6 +1901,10 @@
         {
           "label": "Structure field-map type before nominal fallback",
           "url": "https://github.com/bazelbuild/bazel/blob/a5d5d42a53d665a7b582d6360191c9b4f01e699e/src/main/java/net/starlark/java/eval/Structure.java#L91-L104"
+        },
+        {
+          "label": "Existing assignability support for two supertypes",
+          "url": "https://github.com/bazelbuild/bazel/blob/b80003b4821a9b0d30b8fda72f34cafa41f5b0b2/src/main/java/net/starlark/java/syntax/StarlarkType.java#L98-L114"
         }
       ]
     },
@@ -4864,7 +4868,7 @@
       "status": "active",
       "updatedAt": "2026-12-04T13:26:41.174751+00:00",
       "summary": "Qualified locally. Sty accepts Buck2’s original export_file rule and rejects passing a path string where DefaultInfo expects an artifact. For a callback annotated with bare AnalysisContext, Sty uses the rule schema when the callback is private and every use is a verified registration.",
-      "nextStep": "Check a real prelude rule before proposing to integrate the staged Buck2 callback and provider support.",
+      "nextStep": "Recover the schema from the registration in the prelude’s make_rule path. The shipped alias uses a shared callback and passes its schema through a record. Buck2 rejects a misspelled attribute there and Sty misses it.",
       "findings": [],
       "evidence": [
         {
@@ -4878,6 +4882,14 @@
         {
           "label": "IDE and CLI suites on local Sty de66e14",
           "url": "https://app.buildbuddy.io/invocation/c38802fd-31b1-4d95-9c45-27554a8c75e9"
+        },
+        {
+          "label": "Native and Sty comparison on Buck2’s bundled alias",
+          "url": "https://app.buildbuddy.io/invocation/1ff03c6d-635f-49b4-947f-f53e2b9f4171"
+        },
+        {
+          "label": "IDE suite for the Dependency.providers type on local Sty 2141eb1",
+          "url": "https://app.buildbuddy.io/invocation/3c6177c3-1b8f-470c-a57a-29c2a45f5202"
         }
       ]
     },
