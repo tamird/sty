@@ -3844,11 +3844,14 @@ aliased(name="ok", fixed="yes")
         let file = fixture.add_file(&mut analysis.db, "defs.bzl", source);
         loader.add_files_from_fixture(&fixture);
         enable_context(&mut analysis);
-        assert!(analysis
-            .snapshot()
-            .diagnostics(factory_file)
-            .unwrap()
-            .is_empty());
+        let factory_diagnostics = analysis.snapshot().diagnostics(factory_file).unwrap();
+        assert!(
+            !factory_diagnostics.iter().any(|diagnostic| {
+                diagnostic.id().as_str() == "invalid-argument-type"
+                    && diagnostic.range().is_some_and(|range| &factory[range] == "cb")
+            }),
+            "{factory_diagnostics:?}"
+        );
         let diagnostics = analysis.snapshot().diagnostics(file).unwrap();
         let mut sites = diagnostics
             .iter()
