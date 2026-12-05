@@ -931,6 +931,41 @@ export const goals = [
 
 export const upstream = [
 {
+  "id": "type-form-projection",
+  "ref": "review/type-form-projection",
+  "title": "[ty] Expose type-form projection without a fallback",
+  "state": "Awaiting Tamir review",
+  "source": "fbb639049478843a7f19a89512c48c50378899c1",
+  "summary": "Read the type denoted by an inferred value when that value represents a type form.",
+  "qualifiedBase": "5ef3c890f402c9c41f44b979591af5bf1aa336e8",
+  "qualifiedHead": "fbb639049478843a7f19a89512c48c50378899c1",
+  "qualifiedCommitCount": 1,
+  "qualifiedURL": "https://github.com/tamird/ruff/commit/fbb639049478843a7f19a89512c48c50378899c1",
+  "qualification": {
+    "summary": "Ruff semantic and Markdown tests, formatting, and strict Clippy passed. Sty's IDE and CLI suites passed with the same API used to read type forms in Buck2 provider fields.",
+    "evidence": [
+      {
+        "label": "Ruff qualification",
+        "url": "https://app.buildbuddy.io/invocation/d0bb6c92-1991-4fa1-9171-51107ede7596"
+      },
+      {
+        "label": "Buck2 provider field qualification",
+        "url": "https://app.buildbuddy.io/invocation/61c56425-0d74-4b9c-9098-c296dbc37033"
+      }
+    ]
+  },
+  "contributorReview": {
+    "kind": "proposal",
+    "status": "pending",
+    "head": "fbb639049478843a7f19a89512c48c50378899c1",
+    "baseHead": "5ef3c890f402c9c41f44b979591af5bf1aa336e8",
+    "url": "https://github.com/tamird/ruff/commit/fbb639049478843a7f19a89512c48c50378899c1",
+    "title": "Review the type-form projection API",
+    "summary": "Review the exact commit before proposing it upstream.",
+    "body": "A caller that reads types from inferred runtime values needs to know whether a value denotes a type. This method exposes ty’s existing projection for class objects, `TypeForm` values and compound forms. It returns `None` when no component denotes a type. Existing internal callers retain their identity fallback.\n\n[Review the exact commit](https://github.com/tamird/ruff/commit/fbb639049478843a7f19a89512c48c50378899c1) · [Open the GitHub PR form](https://github.com/astral-sh/ruff/compare/main...tamird:review/type-form-projection?expand=1&title=%5Bty%5D%20Expose%20type-form%20projection%20without%20a%20fallback)"
+  }
+},
+{
   "id": "class-literal-specialization",
   "ref": "review/class-literal-specialization",
   "title": "[ty] Specialize a class literal from its type arguments",
