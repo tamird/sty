@@ -1112,6 +1112,7 @@ pub(crate) fn evaluated_buck2_rule_diagnostics(
     )
     .ok_or("cannot specialize AnalysisContext")?;
     ty_python_semantic::types::check_fixed_function_body(db, function, &[context])
+        .map(|diagnostics| diagnostics.into_iter().collect())
         .map_err(|_| "the callback body cannot be checked with the evaluated schema")
 }
 
