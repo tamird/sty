@@ -38,6 +38,15 @@ impl Cells {
         })
     }
 
+    pub(crate) fn audit_rule(&self, module: &str, rule: &str) -> anyhow::Result<serde_json::Value> {
+        let output = buck2(
+            &self.workspace,
+            &["audit", "starlark", "module", module, "--rule", rule],
+        )?;
+        serde_json::from_slice(&output)
+            .with_context(|| format!("Invalid Buck2 rule metadata for {module}#{rule}"))
+    }
+
     pub(crate) fn roots(&self) -> &[PathBuf] {
         &self.roots
     }

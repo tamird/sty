@@ -94,6 +94,10 @@ pub(crate) struct CheckCommand {
     #[clap(long, value_name = "SOURCE=JSON")]
     buck2_rule_schema: Vec<SourceOverlay>,
 
+    /// Ask Buck2 for the exported rule's schema and check its saved callback at SOURCE.
+    #[clap(long, value_name = "SOURCE=MODULE#RULE")]
+    buck2_rule: Vec<Buck2Rule>,
+
     /// Select Bazel sources and .bzli interfaces.
     #[clap(long)]
     bazel_only: bool,
@@ -206,6 +210,31 @@ impl FromStr for SourceOverlay {
         Ok(Self {
             logical: logical.into(),
             physical: physical.into(),
+        })
+    }
+}
+
+#[derive(Clone, Debug)]
+struct Buck2Rule {
+    source: PathBuf,
+    module: String,
+    rule: String,
+}
+
+impl FromStr for Buck2Rule {
+    type Err = &'static str;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        let invalid = "expected SOURCE=MODULE#RULE with no empty components";
+        let (source, registration) = value.split_once('=').ok_or(invalid)?;
+        let (module, rule) = registration.rsplit_once('#').ok_or(invalid)?;
+        if source.is_empty() || module.is_empty() || rule.is_empty() {
+            return Err(invalid);
+        }
+        Ok(Self {
+            source: source.into(),
+            module: module.into(),
+            rule: rule.into(),
         })
     }
 }
@@ -5570,6 +5599,28 @@ impl Checker {
                 .with_context(|| format!("Reading {}", mapping.physical.display()))?;
             let rule = serde_json::from_slice(&json)
                 .with_context(|| format!("Reading {}", mapping.physical.display()))?;
+            paths.push(source.to_string_lossy().into_owned());
+            buck2_rule_schemas.entry(source).or_default().push(rule);
+        }
+        for registration in &options.buck2_rule {
+            let cells = loader
+                .buck2
+                .as_ref()
+                .context("--buck2-rule requires --host buck2")?;
+            let source = starpls_common::absolute_path(&registration.source)?;
+            let rule = cells.audit_rule(&registration.module, &registration.rule)?;
+            let implementation = rule["implementation"]["file"]
+                .as_str()
+                .context("Buck2 did not report the rule's callback file")?;
+            let implementation = cells.workspace.join(implementation);
+            anyhow::ensure!(
+                implementation == source,
+                "Buck2 reported callback {} for {}#{}, expected {}",
+                implementation.display(),
+                registration.module,
+                registration.rule,
+                source.display()
+            );
             paths.push(source.to_string_lossy().into_owned());
             buck2_rule_schemas.entry(source).or_default().push(rule);
         }
