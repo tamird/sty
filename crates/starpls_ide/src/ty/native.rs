@@ -28,25 +28,20 @@ use ty_python_core::scope::NodeWithScopeKind;
 use ty_python_core::ProgramFile;
 use ty_python_semantic::provided::BuiltinUsage;
 use ty_python_semantic::provided::ProvidedBindingValue;
-use ty_python_semantic::provided::ProvidedClass;
-use ty_python_semantic::provided::ProvidedField;
-use ty_python_semantic::provided::ProvidedInstanceFields;
 use ty_python_semantic::types::Type as SemanticType;
-use ty_python_semantic::types::TypeDefinition;
 use ty_python_semantic::types::TypedDictFieldBuilder;
 use ty_python_semantic::types::TypedDictOpenness;
 use ty_python_semantic::types::TypedDictSchema;
 use ty_python_semantic::types::TypedDictType;
 use ty_python_semantic::types::UnionType;
 use ty_python_semantic::ProgramEnvironment;
-use ty_python_semantic::ResolvedDefinition;
 
 // These host values remain immutable across Bazel evaluation boundaries.
 const IMMUTABLE_ATOMS: [&str; 4] = ["Label", "File", "DottedVersion", "depset"];
 
 const STANDARD_PATH: &str = "starpls-native:standard.pyi";
 const BAZEL_PATH: &str = "starpls-native:bazel.pyi";
-const STORED_GLOB: &str = "_starpls_native_stored_glob";
+pub(super) const NATIVE_WITH_GLOB: &str = "_starpls_native_with_glob";
 const GROUP_TARGET_PROVIDER_BOUND_NAME: &str = "_starpls_group_target_provider_bound";
 const GROUP_TARGET_PROVIDER_BOUND: &str = "_starpls_types.DefaultInfo[_starpls_types.depset[_starpls_types.File], None] | _starpls_types.PackageSpecificationInfo";
 const EXISTING_RULE_VIEW: &str = "_ExistingRuleView";
@@ -215,50 +210,6 @@ pub(super) fn subscript_result_bound<'db>(
 
 pub(super) fn export_name(context: APIContext, name: &str) -> String {
     format!("_starpls_{context:?}_{name}")
-}
-
-/// Bazel stores BUILD globals as immutable fields of the native namespace.
-#[salsa::tracked(returns(copy))]
-pub(super) fn namespace<'db>(
-    db: &'db dyn ty_python_semantic::Db,
-    declarations: ProgramFile<'db>,
-) -> Option<SemanticType<'db>> {
-    let export = |name| {
-        ProvidedBindingValue::Export {
-            file: declarations,
-            name: Name::new(name),
-            value: None,
-        }
-        .resolve_type(db)
-    };
-    let glob @ SemanticType::FunctionLiteral(_) = export(STORED_GLOB)? else {
-        return None;
-    };
-    let base = export("_starpls_annotation_native")?;
-    let environment = ProgramEnvironment::from_file(declarations);
-    let TypeDefinition::Function(glob_definition) = glob.definition(db, &environment)? else {
-        return None;
-    };
-    let TypeDefinition::StaticClass(definition) = base.definition(db, &environment)? else {
-        return None;
-    };
-    ProvidedClass {
-        name: Name::new("native"),
-        bases: Box::from([base]),
-        class_members: Box::default(),
-        instance_fields: ProvidedInstanceFields {
-            fields: Box::from([ProvidedField {
-                name: Name::new("glob"),
-                ty: glob,
-                is_required: true,
-                source: Some(ResolvedDefinition::Definition(glob_definition).focus_range(db)),
-            }]),
-            ..Default::default()
-        }
-        .into(),
-    }
-    .into_type_at_definition(db, definition)?
-    .to_instance_approximation(db, &environment)
 }
 
 /// The bundled struct's fields are audited against Bazel 9.3.0rc2's
@@ -2413,7 +2364,7 @@ class _LegacyProviderInstance(_starpls_types.ProviderInstance):
     if stored_glob {
         writeln!(
             output,
-            "{STORED_GLOB} = {}",
+            "class _StarplsNativeWithGlob(_starpls_annotation_native):\n    glob = _starpls_builtins.staticmethod({})\n{NATIVE_WITH_GLOB}: _StarplsNativeWithGlob",
             export_name(APIContext::Build, "glob")
         )?;
     }
