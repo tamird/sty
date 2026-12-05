@@ -32,7 +32,7 @@ use crate::Database;
 
 mod annotations;
 mod buck2_data;
-mod context;
+pub(super) mod context;
 mod diagnostics;
 mod factory;
 mod forwarded_rule;

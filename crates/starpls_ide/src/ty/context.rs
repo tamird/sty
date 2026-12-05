@@ -1018,6 +1018,125 @@ fn buck2_wrapper_diagnostics<'db>(
     buck2_callback_diagnostics(db, model.program_file(), call.range(), function, context)
 }
 
+pub(crate) fn evaluated_buck2_rule_diagnostics(
+    db: &Database,
+    file: starpls_common::File,
+    rule: &serde_json::Value,
+) -> Option<Vec<Diagnostic>> {
+    if file.dialect != Dialect::Buck2 {
+        return None;
+    }
+    let location = rule.get("implementation")?;
+    let start = u32::try_from(location.get("start")?.as_u64()?).ok()?.into();
+    let end = u32::try_from(location.get("end")?.as_u64()?).ok()?.into();
+    let program = db.starlark_program_file(file);
+    let parsed = ruff_db::parsed::parsed_module(db, program.python_file(db)).load(db);
+    if start >= end || end > parsed.syntax().range().end() {
+        return None;
+    }
+    let range = TextRange::new(start, end);
+    let node = covering_node(parsed.syntax().into(), range)
+        .ancestors()
+        .find_map(|node| match node {
+            AnyNodeRef::StmtFunctionDef(function) => Some(function),
+            _ => None,
+        })?;
+    if end > node.body.first()?.start() {
+        return None;
+    }
+
+    let model = SemanticModel::new(db, program);
+    let env = model.program_environment();
+    let definition = node.definition(&model);
+    let function = model.definition_type(definition).as_function_literal()?;
+    let native = db
+        .files
+        .try_virtual_file(&super::native::path(Dialect::Buck2))?;
+    let declarations = ty_python_semantic::Db::program_file(db, native.file());
+    let fields = rule
+        .get("attributes")?
+        .as_array()?
+        .iter()
+        .map(|attribute| {
+            Some(ProvidedField {
+                name: Name::new(attribute.get("name")?.as_str()?),
+                ty: evaluated_buck2_type(db, &model, attribute.get("analysis_type")?)?,
+                is_required: true,
+                source: None,
+            })
+        })
+        .collect::<Option<Box<_>>>()?;
+    let attributes = ProvidedClass {
+        name: Name::new("attrs"),
+        bases: Box::default(),
+        class_members: Box::default(),
+        instance_fields: ProvidedInstanceFields {
+            fields,
+            ..Default::default()
+        }
+        .into(),
+    }
+    .into_type_at_definition(db, definition)?
+    .to_instance_approximation(db, &env)?;
+    let context = factory::specialized_native_instance(
+        db,
+        &env,
+        declarations,
+        "AnalysisContext",
+        vec![attributes],
+    )?;
+    buck2_callback_diagnostics(db, program, range, function, context)
+}
+
+fn evaluated_buck2_type<'db>(
+    db: &'db Database,
+    model: &SemanticModel<'db>,
+    value: &serde_json::Value,
+) -> Option<Type<'db>> {
+    let env = model.program_environment();
+    let kind = value.get("kind")?.as_str()?;
+    let ty = match kind {
+        "unknown" => Type::unknown(),
+        "none" => Type::none(db, &env),
+        "bool" => KnownClass::Bool.to_instance(db, &env),
+        "int" => KnownClass::Int.to_instance(db, &env),
+        "str" => KnownClass::Str.to_instance(db, &env),
+        "artifact" | "dependency" => model
+            .builtin_type(
+                if kind == "artifact" {
+                    "Artifact"
+                } else {
+                    "Dependency"
+                },
+                BuiltinUsage::Annotation,
+            )?
+            .to_instance_approximation(db, &env)?,
+        "list" => KnownClass::List.to_specialized_instance(
+            db,
+            &env,
+            &[evaluated_buck2_type(db, model, value.get("items")?)?],
+        ),
+        "dict" | "tuple" | "union" => {
+            let types = value
+                .get("items")?
+                .as_array()?
+                .iter()
+                .map(|item| evaluated_buck2_type(db, model, item))
+                .collect::<Option<Vec<_>>>()?;
+            match kind {
+                "dict" if types.len() == 2 => {
+                    KnownClass::Dict.to_specialized_instance(db, &env, &types)
+                }
+                "tuple" => Type::heterogeneous_tuple(db, &env, types),
+                "union" if !types.is_empty() => UnionType::from_elements(db, &env, types),
+                _ => return None,
+            }
+        }
+        _ => return None,
+    };
+    Some(ty)
+}
+
 fn buck2_callback_diagnostics<'db>(
     db: &'db Database,
     file: ProgramFile<'db>,

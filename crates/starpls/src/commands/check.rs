@@ -90,6 +90,10 @@ pub(crate) struct CheckCommand {
     #[clap(long, value_name = "LOGICAL=PHYSICAL")]
     source_overlay: Vec<SourceOverlay>,
 
+    /// Check a saved Buck2 callback using an evaluated rule schema.
+    #[clap(long, value_name = "SOURCE=JSON")]
+    buck2_rule_schema: Vec<SourceOverlay>,
+
     /// Select Bazel sources and .bzli interfaces.
     #[clap(long)]
     bazel_only: bool,
@@ -5350,6 +5354,7 @@ struct CoverageReport<'a> {
 }
 
 struct Checker {
+    buck2_rule_schemas: BTreeMap<PathBuf, Vec<serde_json::Value>>,
     analysis: Analysis,
     bazel_info: BazelInfo,
     files: indexmap::IndexSet<File>,
@@ -5554,7 +5559,22 @@ impl Checker {
         } else {
             None
         };
+        let mut buck2_rule_schemas = BTreeMap::<_, Vec<_>>::new();
+        for mapping in &options.buck2_rule_schema {
+            anyhow::ensure!(
+                loader.buck2.is_some(),
+                "--buck2-rule-schema requires --host buck2"
+            );
+            let source = starpls_common::absolute_path(&mapping.logical)?;
+            let json = std::fs::read(&mapping.physical)
+                .with_context(|| format!("Reading {}", mapping.physical.display()))?;
+            let rule = serde_json::from_slice(&json)
+                .with_context(|| format!("Reading {}", mapping.physical.display()))?;
+            paths.push(source.to_string_lossy().into_owned());
+            buck2_rule_schemas.entry(source).or_default().push(rule);
+        }
         let mut checker = Self {
+            buck2_rule_schemas,
             analysis,
             bazel_info,
             files: Default::default(),
@@ -6330,6 +6350,7 @@ impl Checker {
                 bazel_info: _,
                 files,
                 selected_interface_sources: _,
+                buck2_rule_schemas,
                 exclusions: _,
                 input_errors: _,
                 ignored_paths: _,
@@ -6348,7 +6369,18 @@ impl Checker {
             let diagnostics = files
                 .into_par_iter()
                 .map_with(analysis.snapshot(), |snapshot, file| {
-                    let diagnostics = snapshot.diagnostics(file)?;
+                    let mut diagnostics = snapshot.diagnostics(file)?;
+                    if let Some(schemas) = buck2_rule_schemas.get(snapshot.path(file)) {
+                        for schema in schemas {
+                            diagnostics.extend(
+                                snapshot.evaluated_buck2_rule_diagnostics(file, schema)?
+                                    .with_context(|| format!(
+                                        "Cannot match evaluated Buck2 schema to a callback in {}",
+                                        snapshot.path(file).display()
+                                    ))?,
+                            );
+                        }
+                    }
                     if *progress {
                         let mut completed = completed.lock().expect("check progress poisoned");
                         *completed += 1;
@@ -6365,7 +6397,7 @@ impl Checker {
                     }
                     Ok((file, diagnostics))
                 })
-                .collect::<starpls_ide::Cancellable<Vec<_>>>()?;
+                .collect::<anyhow::Result<Vec<_>>>()?;
             log::debug!(
                 target: "sty::timing",
                 "Collected diagnostics: {:?}; pass={pass}; files={}; diagnostics={}",
