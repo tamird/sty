@@ -652,6 +652,14 @@ impl ty_python_semantic::Db for Database {
             .or_else(|| providers::parameter_type(self, definition))
     }
 
+    fn provided_annotated_parameter_entry<'db>(
+        &'db self,
+        definition: Definition<'db>,
+        declared: Type<'db>,
+    ) -> Option<Type<'db>> {
+        context::registered_parameter_type(self, definition, Some(declared))
+    }
+
     fn provided_function_return_type<'db>(
         &'db self,
         definition: Definition<'db>,

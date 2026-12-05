@@ -15,9 +15,11 @@ use ruff_python_ast::AnyNodeRef;
 use ruff_python_ast::ArgOrKeyword;
 use ruff_python_ast::Expr;
 use ruff_python_ast::ExprCall;
+use ruff_python_ast::ExprContext;
 use ruff_python_ast::Stmt;
 use ruff_text_size::Ranged;
 use ruff_text_size::TextRange;
+use rustc_hash::FxHashSet;
 use starpls_bazel::attr::AttributeKind;
 use starpls_common::Dialect;
 use starpls_hir::Db as _;
@@ -26,6 +28,7 @@ use ty_python_core::definition::DefinitionKind;
 use ty_python_core::definition::ParameterDefinitionNodeKind;
 use ty_python_core::scope::FileScopeId;
 use ty_python_core::ProgramFile;
+use ty_python_semantic::provided::BuiltinUsage;
 use ty_python_semantic::provided::ProvidedClass;
 use ty_python_semantic::provided::ProvidedData;
 use ty_python_semantic::provided::ProvidedField;
@@ -613,15 +616,26 @@ pub(super) fn parameter_type<'db>(
     db: &'db Database,
     definition: Definition<'db>,
 ) -> Option<Type<'db>> {
+    registered_parameter_type(db, definition, None)
+}
+
+pub(super) fn registered_parameter_type<'db>(
+    db: &'db Database,
+    definition: Definition<'db>,
+    declared: Option<Type<'db>>,
+) -> Option<Type<'db>> {
     if !db.environment().options(db).infer_ctx_attributes {
+        return None;
+    }
+    if declared.is_some()
+        && db.starlark_file(definition.program_file(db))?.dialect != Dialect::Buck2
+    {
         return None;
     }
     let definition = super::interface::source_parameter(db, definition).unwrap_or(definition);
     let file = definition.program_file(db);
-    if !matches!(
-        db.starlark_file(file)?.dialect,
-        Dialect::Bazel | Dialect::Buck2
-    ) {
+    let dialect = db.starlark_file(file)?.dialect;
+    if !matches!(dialect, Dialect::Bazel | Dialect::Buck2) {
         return None;
     }
     let DefinitionKind::Parameter(parameter) = definition.kind(db) else {
@@ -641,11 +655,31 @@ pub(super) fn parameter_type<'db>(
     let model = SemanticModel::new(db, file);
     let implementation = function.definition(&model);
     let environment = model.program_environment();
+    if let Some(declared) = declared {
+        let bare_context = model
+            .builtin_type("AnalysisContext", BuiltinUsage::Annotation)?
+            .to_instance_approximation(db, &environment)?;
+        if declared != bare_context
+            || parameter.annotation().is_none()
+            || !implementation.file_scope(db).is_global()
+            || !function.name.id.as_str().starts_with('_')
+            || !function.decorator_list.is_empty()
+            || function
+                .parameters
+                .iter_non_variadic_params()
+                .find(|candidate| candidate.parameter.name.id == parameter.name().id)?
+                .default
+                .is_some()
+        {
+            return None;
+        }
+    }
     let mut calls = RegistrationCalls::default();
     for statement in parsed.suite() {
         calls.visit_stmt(statement);
     }
     let mut parameter_types = Vec::new();
+    let mut registered_uses = FxHashSet::default();
     for call in calls.calls {
         let Some(signature) = resolved_call_signature(&model, call) else {
             continue;
@@ -669,10 +703,11 @@ pub(super) fn parameter_type<'db>(
         }
         // An unknown expansion could register this callback with another schema;
         // every possible body contract must be accounted for.
-        let Some(argument) = argument(call, &signature, parameter_name.as_str()).ok()? else {
+        let Some(callback_argument) = argument(call, &signature, parameter_name.as_str()).ok()?
+        else {
             continue;
         };
-        let ty = match argument {
+        let ty = match callback_argument {
             Argument::Expression(argument) => {
                 // An inline lambda is a distinct callback from this named function.
                 if matches!(argument, Expr::Lambda(_)) {
@@ -701,6 +736,21 @@ pub(super) fn parameter_type<'db>(
         if target != implementation {
             continue;
         }
+        if declared.is_some() {
+            let Argument::Expression(Expr::Name(name)) = callback_argument else {
+                return None;
+            };
+            if name.id != function.name.id
+                || !matches!(factory, BuiltinFunction::Buck2Rule)
+                || !matches!(
+                    argument(call, &signature, "attrs").ok()?,
+                    Some(Argument::Expression(Expr::Dict(_)))
+                )
+            {
+                return None;
+            }
+            registered_uses.insert(name.range());
+        }
         parameter_types.push(registration_parameter_type(
             db,
             &model,
@@ -714,8 +764,43 @@ pub(super) fn parameter_type<'db>(
     if parameter_types.is_empty() {
         return None;
     }
+    // Private functions cannot be loaded by another module. Any other read in
+    // this module could expose the function to a caller with a different context.
+    if declared.is_some() {
+        let mut uses = CallbackUses {
+            name: &function.name.id,
+            registrations: &registered_uses,
+            escaped: false,
+        };
+        uses.visit_body(parsed.suite());
+        if uses.escaped {
+            return None;
+        }
+    }
     // A shared implementation must accept the context from every registration.
     Some(UnionType::from_elements(db, &environment, parameter_types))
+}
+
+struct CallbackUses<'a> {
+    name: &'a Name,
+    registrations: &'a FxHashSet<TextRange>,
+    escaped: bool,
+}
+
+impl<'a> Visitor<'a> for CallbackUses<'_> {
+    fn visit_expr(&mut self, expression: &'a Expr) {
+        if self.escaped {
+            return;
+        }
+        if matches!(expression, Expr::Name(name)
+            if name.ctx == ExprContext::Load && &name.id == self.name
+                && !self.registrations.contains(&name.range()))
+        {
+            self.escaped = true;
+        } else {
+            visitor::walk_expr(self, expression);
+        }
+    }
 }
 
 fn registration_parameter_type<'db>(
@@ -1951,6 +2036,19 @@ example = rule(
         "toolchain": attrs.toolchain_dep(),
     },
 )
+
+def _registered_context(ctx: AnalysisContext) -> list[DefaultInfo]:
+    count(ctx.attrs.source.short_path)
+    return []
+
+rule(impl = _registered_context, attrs = {"source": attrs.source()})
+
+def _other_context(ctx: AnalysisContext) -> list[DefaultInfo]:
+    count(ctx.attrs.source.short_path)
+    return []
+
+rule(impl = _other_context, attrs = {"source": attrs.source()})
+escaped = _other_context
 Artifact()
 "#;
         let (mut analysis, loader) = Analysis::new_for_test();
@@ -1992,6 +2090,7 @@ Artifact()
                     "invalid-argument-type",
                 ),
                 ("ctx.attrs.dep.get(AndroidInfo)", "invalid-argument-type"),
+                ("ctx.attrs.source.short_path", "invalid-argument-type"),
                 ("Artifact()", "missing-argument"),
             ],
         );
