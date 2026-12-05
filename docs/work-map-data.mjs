@@ -931,6 +931,45 @@ export const goals = [
 
 export const upstream = [
 {
+  "id": "class-literal-specialization",
+  "ref": "review/class-literal-specialization",
+  "title": "[ty] Specialize a class literal from its type arguments",
+  "state": "Awaiting Tamir review",
+  "source": "4224ed69d7109a87a6d32d2bb47935fe95caf6b5",
+  "summary": "Construct a generic alias from its class and type arguments with the same arity check used for known classes.",
+  "qualifiedBase": "df19aa604761ff48ee26aee882ab7deea511c543",
+  "qualifiedHead": "4224ed69d7109a87a6d32d2bb47935fe95caf6b5",
+  "qualifiedCommitCount": 1,
+  "qualifiedURL": "https://github.com/tamird/ruff/commit/4224ed69d7109a87a6d32d2bb47935fe95caf6b5",
+  "qualification": {
+    "summary": "Ruff semantic tests, Markdown tests, formatting, and strict Clippy passed. Sty's IDE suite passed with the interface used for Bazel attribute descriptors and provider key types.",
+    "evidence": [
+      {
+        "label": "Ruff qualification",
+        "url": "https://app.buildbuddy.io/invocation/9524a028-a473-431c-94d7-f1fa1335ff6e"
+      },
+      {
+        "label": "Sty caller changes",
+        "url": "https://github.com/tamird/sty/commit/ce2213d664dce2e4e5d61251b37b2b83481104fd"
+      },
+      {
+        "label": "Sty IDE tests",
+        "url": "https://app.buildbuddy.io/invocation/e8106eeb-dad1-46eb-bf6d-413ad0dc9543"
+      }
+    ]
+  },
+  "contributorReview": {
+    "kind": "proposal",
+    "status": "pending",
+    "head": "4224ed69d7109a87a6d32d2bb47935fe95caf6b5",
+    "baseHead": "df19aa604761ff48ee26aee882ab7deea511c543",
+    "url": "https://github.com/tamird/ruff/commit/4224ed69d7109a87a6d32d2bb47935fe95caf6b5",
+    "title": "Review the generic class specialization constructor",
+    "summary": "Review the exact commit before proposing it upstream.",
+    "body": "Given a class literal and its type arguments, a client can construct the generic alias directly. The method returns `None` for a non-generic class or an argument count mismatch. Callers supply types that satisfy bounds and constraints. Ty's existing known-class path uses the same constructor and retains its fallback for different stub arity.\n\n[Review the exact commit](https://github.com/tamird/ruff/commit/4224ed69d7109a87a6d32d2bb47935fe95caf6b5) · [Open the GitHub PR form](https://github.com/astral-sh/ruff/compare/main...tamird:review/class-literal-specialization?expand=1&title=%5Bty%5D%20Specialize%20a%20class%20literal%20from%20its%20type%20arguments)"
+  }
+},
+{
   "id": "annotation-namespace",
   "ref": "review/annotation-namespace",
   "title": "[ty] Resolve file-specific annotation names",
