@@ -2023,6 +2023,7 @@ def impl(ctx):
     path(ctx.attrs.dep[AndroidInfo].manifest.short_path)
     count(ctx.attrs.dep[AndroidInfo].manifest.short_path)
     provider_value(ctx.attrs.dep.get(AndroidInfo))
+    count(ctx.attrs.dep.providers[0])
     return [DefaultInfo(default_outputs = [ctx.attrs.source])]
 
 example = rule(
@@ -2090,6 +2091,7 @@ Artifact()
                     "invalid-argument-type",
                 ),
                 ("ctx.attrs.dep.get(AndroidInfo)", "invalid-argument-type"),
+                ("ctx.attrs.dep.providers[0]", "invalid-argument-type"),
                 ("ctx.attrs.source.short_path", "invalid-argument-type"),
                 ("Artifact()", "missing-argument"),
             ],
