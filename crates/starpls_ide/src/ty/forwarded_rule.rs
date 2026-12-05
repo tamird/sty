@@ -132,9 +132,12 @@ pub(super) fn definition<'db>(
     }
     let returned = result.value.as_deref()?;
     let call = returned.as_call_expr()?;
-    if !call.arguments.args.is_empty() {
-        return None;
-    }
+    let keyword_implementation = call.arguments.find_keyword("implementation");
+    let implementation_argument = match (call.arguments.args.as_ref(), keyword_implementation) {
+        ([], Some(keyword)) => &keyword.value,
+        ([argument], None) => argument,
+        _ => return None,
+    };
     let parameter = |expr: &Expr| {
         let name = &expr.as_name_expr()?.id;
         function
@@ -142,7 +145,7 @@ pub(super) fn definition<'db>(
             .iter_non_variadic_params()
             .find(|p| p.parameter.name.id == *name)
     };
-    let implementation = parameter(&call.arguments.find_keyword("implementation")?.value)?;
+    let implementation = parameter(implementation_argument)?;
     let model = SemanticModel::new(db, file);
     let scope = model.scope(call.into())?.to_scope_id(db, file);
     let name = &call.func.as_name_expr()?.id;
@@ -310,18 +313,22 @@ pub(super) fn definition<'db>(
             FixedFragments::Source(source(Some(&keyword.value)))
         }
     });
+    let mut supplied: Vec<_> = call
+        .arguments
+        .keywords
+        .iter()
+        .filter_map(|keyword| keyword.arg.as_ref().map(|name| name.id.clone()))
+        .collect();
+    if keyword_implementation.is_none() {
+        supplied.push(Name::new("implementation"));
+    }
     Some(ForwardedRule {
         native,
         native_type,
         fragments,
         sequence_parameters: sequence_parameters.into_boxed_slice(),
         requires_load,
-        supplied: call
-            .arguments
-            .keywords
-            .iter()
-            .filter_map(|keyword| keyword.arg.as_ref().map(|name| name.id.clone()))
-            .collect(),
+        supplied: supplied.into_boxed_slice(),
         implementation: implementation.parameter.name.id.clone(),
         attrs: attrs.parameter.name.id.clone(),
         empty_default: attrs
