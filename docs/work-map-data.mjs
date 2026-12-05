@@ -4455,11 +4455,7 @@ const reviewedTyWork = [
         "url": "https://github.com/tamird/ruff/commit/164bf47dc76ef37036adcd726bb5d33a560652a6"
       },
       {
-        "label": "Submitted RuffPR #31322",
-        "url": "https://github.com/astral-sh/ruff/pull/31322"
-      },
-      {
-        "label": "Submitted ready PR #31322",
+        "label": "Merged notebook grammar fix #31322",
         "url": "https://github.com/astral-sh/ruff/pull/31322"
       },
       {
@@ -4744,6 +4740,22 @@ const reviewedTyWork = [
   ],
   "nextAction": "Keep the required-label delivery separate from the Apple field-contract investigation. Establish an enforced field ABI; forcing mandatory registration or enumerating selected producers does not declare one.",
   "evidence": [
+    {
+      "label": "Bazel #32443 tracks static indexing for ToolchainContext; the proposed operators match Sty's three key types and leave the indexed value as Any",
+      "url": "https://github.com/bazelbuild/bazel/issues/32443"
+    },
+    {
+      "label": "Proposed signatures for builtin operators, including ToolchainContext indexing and membership",
+      "url": "https://bazel-review.googlesource.com/c/bazel/+/389642"
+    },
+    {
+      "label": "The builtin protobuf used by Sty exports named fields and methods; it has no operator signature field",
+      "url": "https://github.com/bazelbuild/bazel/blob/9.3.0/src/main/protobuf/builtin.proto"
+    },
+    {
+      "label": "ApiExporter already receives the builtin documentation page and writes its protobuf type record",
+      "url": "https://github.com/bazelbuild/bazel/blob/7efb327c1c81477f50f048126cf2228a9da9bf98/src/main/java/com/google/devtools/build/docgen/ApiExporter.java#L56"
+    },
     {
       "label": "Bazel 9.3.1 selected-toolchain replacement probe",
       "url": "https://app.buildbuddy.io/invocation/d9603257-a7df-4706-a3ce-254d442e9b86"
@@ -5073,11 +5085,43 @@ const reviewedTyWork = [
         ]
       }
     ],
-    "nextAction": "Find a smaller callback-inference change that preserves the shared-TypeVar TypedDict case, then measure it on current upstream. Keep the stored-collection overlap with #27665 separate.",
+    "nextAction": "The qualified follow-up fixes both nested-list cases and preserves the valid call with a wider sibling union. Against the bounded-list patch, same-worker medians were 326.568 to 331.263 ms on attrs and 46.742 to 44.350 ms on the no-TypedDict workload, with overlapping ranges and identical diagnostics. Keep this follow-up behind the bounded-list review and keep stored collections and #27665 separate.",
     "evidence": [
       {
         "label": "Merged empty collection peer inference #29131",
         "url": "https://github.com/astral-sh/ruff/pull/29131"
+      },
+      {
+        "label": "Current upstream covers both direct argument orders and records the two nested-list failures",
+        "url": "https://github.com/astral-sh/ruff/blob/123543c43b8b52bbc3737d1ea182c667a4b18811/crates/ty_python_semantic/resources/mdtest/bidirectional.md#L3365-L3385"
+      },
+      {
+        "label": "Inference trace: the first round's dict type persists through the invariant list context",
+        "url": "https://app.buildbuddy.io/invocation/40b07cf8-f772-42ba-8a3e-e7dfa9f80e6e"
+      },
+      {
+        "label": "Exploratory element context fixes both nested cases in the bidirectional fixture",
+        "url": "https://app.buildbuddy.io/invocation/716044ac-f7d7-4d49-be97-f0f459d569d7"
+      },
+      {
+        "label": "A valid call requiring the union fails with the exploratory element context",
+        "url": "https://app.buildbuddy.io/invocation/8a03b779-b3c2-4083-bab3-6d21876e31d6"
+      },
+      {
+        "label": "First-pass sibling context passes both nested cases and the wider-union control",
+        "url": "https://app.buildbuddy.io/invocation/26248b61-50ce-4c70-97fa-dbe92fcdd031"
+      },
+      {
+        "label": "Same-runner attrs and generic-list benchmarks with native unit and Markdown tests",
+        "url": "https://app.buildbuddy.io/invocation/c62974b5-ff86-4c55-b7f4-e6d82010b40b"
+      },
+      {
+        "label": "Qualified nested-list follow-up on the bounded-list patch",
+        "url": "https://github.com/tamird/ruff/commit/e07cb6d51f6d9736b6fa220e50565d84fc973668"
+      },
+      {
+        "label": "Formatting and strict Clippy pass for the exact follow-up",
+        "url": "https://app.buildbuddy.io/invocation/dcfad1ad-e00a-43ea-9bfd-ebb895493384"
       }
     ]
   },
