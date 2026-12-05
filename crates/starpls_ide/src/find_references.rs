@@ -518,12 +518,14 @@ pub(crate) fn rename(
         return Ok(None);
     };
     if let Some(name) = new_name {
-        let parsed = ruff_python_parser::parse_module(name)
-            .map_err(|_| anyhow::anyhow!("`{name}` is not a Starlark identifier"))?;
+        let (parsed, tokens) = ruff_python_parser::parse_module(name)
+            .map_err(|_| anyhow::anyhow!("`{name}` is not a Starlark identifier"))?
+            .into_parts();
         let mut errors = Vec::new();
         starpls_syntax::validate(
             name,
             &parsed,
+            &tokens,
             starpls_syntax::AnnotationMode::Source,
             file.source_mode(db).string_mode(),
             &mut |error| errors.push(error),

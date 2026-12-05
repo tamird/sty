@@ -14,7 +14,7 @@ use ruff_python_ast::HasNodeIndex;
 use ruff_python_ast::NodeIndex;
 use ruff_python_ast::Stmt;
 use ruff_python_parser::ParseErrorType;
-use ruff_python_parser::Parsed;
+use ruff_python_parser::ParsedSyntax;
 use ruff_python_parser::UnsupportedSyntaxErrorKind;
 use ruff_text_size::Ranged;
 use ruff_text_size::TextRange;
@@ -35,15 +35,16 @@ pub enum AnnotationMode {
 /// siblings remain available to semantic analysis.
 pub fn validate(
     source: &str,
-    parsed: &Parsed<py::ModModule>,
+    parsed: &ParsedSyntax<py::ModModule>,
+    tokens: &Tokens,
     annotation_mode: AnnotationMode,
     string_mode: StringMode,
     errors: &mut dyn FnMut(SyntaxError),
 ) -> Vec<NodeIndex> {
-    crate::lexical::validate(source, parsed.tokens(), string_mode, errors);
+    crate::lexical::validate(source, tokens, string_mode, errors);
     let mut validator = Validator {
         source,
-        tokens: parsed.tokens(),
+        tokens,
         errors,
         loads: Vec::new(),
         excluded: Vec::new(),

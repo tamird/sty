@@ -472,14 +472,16 @@ fn syntax_info_impl(db: &dyn Db, file: ruff_db::files::File, mode: SourceMode) -
             [],
         ));
     };
+    let tokens = parsed.tokens(db);
     let excluded = starpls_syntax::validate(
         &contents,
         &parsed,
+        tokens,
         mode.annotation_mode(),
         mode.string_mode(),
         &mut errors,
     );
-    let comments = starpls_syntax::parse_type_comments(&contents, parsed.tokens(), &mut errors);
+    let comments = starpls_syntax::parse_type_comments(&contents, tokens, &mut errors);
     SyntaxInfo {
         comments,
         excluded,
